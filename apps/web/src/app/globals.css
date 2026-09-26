@@ -1,0 +1,2161 @@
+@import "tailwindcss";
+
+@import "../styles/auth.css";
+@import "../styles/workspace.css";
+@import "../styles/admin.css";
+@import "../styles/notifications.css";
+@import "../styles/files.css";
+@import "../styles/audit.css";
+@import "../styles/communication.css";
+@import "../styles/communication-forms.css";
+@import "../styles/work-layout.css";
+@import "../styles/work-records.css";
+@import "../styles/work-forms.css";
+
+/* =========================================================
+   MITRA DESIGN SYSTEM
+   ========================================================= */
+
+:root {
+  --mitra-navy: #102b45;
+  --mitra-blue: #1b579b;
+  --mitra-orange: #e55a2f;
+  --mitra-orange-light: #f2764f;
+
+  --mitra-paper: #f7f8fa;
+  --mitra-white: #ffffff;
+
+  --mitra-text: #13283d;
+  --mitra-muted: #607080;
+  --mitra-line: #dce2e8;
+
+  --mitra-success: #23735a;
+  --mitra-warning: #9a6500;
+  --mitra-danger: #a92f2f;
+
+  --mitra-focus: #005fcc;
+}
+
+/* =========================================================
+   GLOBAL RESET
+   ========================================================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--mitra-paper);
+  color: var(--mitra-text);
+  font-family: var(--font-geist-sans), "Noto Sans Devanagari", "Nirmala UI", Arial, sans-serif;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================================
+   ACCESSIBILITY
+   ========================================================= */
+
+:focus-visible {
+  outline: 3px solid var(--mitra-focus);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--mitra-orange);
+  color: white;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+  Do not rely on color alone to communicate information.
+  Icons, text and borders should accompany status colors.
+*/
+
+.mitra-status-success {
+  color: var(--mitra-success);
+}
+
+.mitra-status-warning {
+  color: var(--mitra-warning);
+}
+
+.mitra-status-danger {
+  color: var(--mitra-danger);
+}
+
+/* =========================================================
+   CUSTOM POINTER
+   ========================================================= */
+
+.mitra-cursor {
+  pointer-events: none;
+  position: fixed;
+  z-index: 9999;
+
+  width: 22px;
+  height: 22px;
+
+  border: 1px solid rgba(229, 90, 47, 0.7);
+  border-radius: 999px;
+
+  transform: translate(-50%, -50%);
+
+  transition:
+    width 160ms ease,
+    height 160ms ease,
+    border-color 160ms ease,
+    background 160ms ease;
+
+  mix-blend-mode: difference;
+}
+
+.mitra-cursor-dot {
+  pointer-events: none;
+  position: fixed;
+  z-index: 10000;
+
+  width: 5px;
+  height: 5px;
+
+  background: white;
+  border-radius: 999px;
+
+  transform: translate(-50%, -50%);
+}
+
+.mitra-cursor.is-hovering {
+  width: 48px;
+  height: 48px;
+  background: rgba(229, 90, 47, 0.12);
+  border-color: rgba(229, 90, 47, 1);
+}
+
+@media (pointer: coarse) {
+  .mitra-cursor,
+  .mitra-cursor-dot {
+    display: none;
+  }
+}
+
+/* =========================================================
+   HERO BACKGROUND
+   ========================================================= */
+
+.mitra-grid {
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.055) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.055) 1px,
+      transparent 1px
+    );
+
+  background-size: 36px 36px;
+}
+
+.mitra-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(1px);
+  animation: mitra-float 8s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.mitra-orb-one {
+  width: 260px;
+  height: 260px;
+  right: 8%;
+  top: 15%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(229, 90, 47, 0.35),
+      rgba(229, 90, 47, 0)
+    );
+}
+
+.mitra-orb-two {
+  width: 360px;
+  height: 360px;
+  left: -10%;
+  bottom: -25%;
+
+  background:
+    radial-gradient(
+      circle,
+      rgba(27, 87, 155, 0.25),
+      rgba(27, 87, 155, 0)
+    );
+
+  animation-delay: -3s;
+}
+
+@keyframes mitra-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  50% {
+    transform: translate3d(0, -18px, 0) scale(1.05);
+  }
+}
+
+/* =========================================================
+   3D ENGINE
+   ========================================================= */
+
+.mitra-engine {
+  perspective: 1200px;
+}
+
+.mitra-core {
+  transform-style: preserve-3d;
+  animation: mitra-rotate 16s linear infinite;
+}
+
+.mitra-core-face {
+  position: absolute;
+  inset: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.1),
+      rgba(255, 255, 255, 0.025)
+    );
+
+  backdrop-filter: blur(5px);
+}
+
+@keyframes mitra-rotate {
+  0% {
+    transform:
+      rotateX(12deg)
+      rotateY(0deg)
+      rotateZ(0deg);
+  }
+
+  50% {
+    transform:
+      rotateX(-12deg)
+      rotateY(180deg)
+      rotateZ(3deg);
+  }
+
+  100% {
+    transform:
+      rotateX(12deg)
+      rotateY(360deg)
+      rotateZ(0deg);
+  }
+}
+
+/* =========================================================
+   INTERACTION HELPERS
+   ========================================================= */
+
+.mitra-interactive {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 180ms ease;
+}
+
+.mitra-interactive:hover {
+  transform: translateY(-2px);
+}
+
+.mitra-button {
+  min-height: 44px;
+  border-radius: 12px;
+}
+
+.mitra-card {
+  border: 1px solid var(--mitra-line);
+  border-radius: 24px;
+  background: var(--mitra-white);
+}
+
+/* =========================================================
+   CHATBOT ACCESSIBILITY
+   ========================================================= */
+
+.mitra-chat-text-normal {
+  font-size: 15px;
+}
+
+.mitra-chat-text-large {
+  font-size: 17px;
+}
+
+.mitra-chat-text-xl {
+  font-size: 19px;
+}
+
+/*
+  Useful for users who prefer stronger separation between
+  controls and backgrounds.
+*/
+
+.mitra-high-contrast {
+  background: #000 !important;
+  color: #fff !important;
+}
+
+.mitra-high-contrast button,
+.mitra-high-contrast input,
+.mitra-high-contrast textarea,
+.mitra-high-contrast select {
+  border-width: 2px !important;
+  border-color: #fff !important;
+}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+
+@media (max-width: 640px) {
+  body {
+    overflow-x: hidden;
+  }
+
+  .mitra-grid {
+    background-size: 28px 28px;
+  }
+
+  .mitra-orb-one {
+    width: 180px;
+    height: 180px;
+  }
+
+  .mitra-orb-two {
+    width: 240px;
+    height: 240px;
+  }
+
+  /*
+    Keep interactive controls comfortably tappable.
+  */
+
+  button,
+  a,
+  select,
+  input,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
+/* =========================================================
+   REDUCED MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .mitra-core {
+    animation: none;
+  }
+}
+
+/* =========================================================
+   HIGH CONTRAST PREFERENCE
+   ========================================================= */
+
+@media (prefers-contrast: more) {
+  :root {
+    --mitra-muted: #3c4b59;
+    --mitra-line: #8996a3;
+    --mitra-focus: #0044aa;
+  }
+
+  button,
+  a,
+  input,
+  textarea,
+  select {
+    border-color: #6d7883;
+  }
+}
+
+/* =========================================================
+   COLOR VISION SUPPORT
+   ========================================================= */
+
+/*
+  These focus and status rules intentionally use:
+  - shape
+  - text
+  - icons
+  - borders
+  in addition to color.
+
+  This makes the interface more usable for common
+  red/green and blue/yellow color-vision deficiencies.
+*/
+
+.mitra-status-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.mitra-status-dot.success {
+  background: #23735a;
+}
+
+.mitra-status-dot.warning {
+  background: #9a6500;
+}
+
+.mitra-status-dot.danger {
+  background: #a92f2f;
+}
+
+/* Public information sections and project enquiry */
+.mitra-site [id] {
+  scroll-margin-top: 108px;
+}
+
+.mitra-nav {
+  flex-wrap: wrap;
+}
+
+.mitra-hero-pillars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 34px;
+}
+
+.mitra-hero-pillars span,
+.mitra-tag-list li {
+  border: 1px solid rgba(16, 43, 69, .12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .72);
+  color: var(--mitra-navy);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .04em;
+  padding: 10px 14px;
+}
+
+.mitra-info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 40px;
+}
+
+.mitra-mission-vision {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.mitra-mission-vision article {
+  padding: 18px;
+  border: 1px solid rgba(16, 43, 69, .1);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .78);
+}
+
+.mitra-mission-vision h3 {
+  margin: 0;
+  color: var(--mitra-navy);
+  font-size: 15px;
+}
+
+.mitra-mission-vision p {
+  margin: 10px 0 0;
+  color: var(--mitra-muted);
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.mitra-info-card {
+  min-width: 0;
+  padding: 24px;
+  border: 1px solid rgba(16, 43, 69, .1);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, .86);
+}
+
+.mitra-info-card h3,
+.mitra-product-note h2,
+.mitra-resource h2,
+.mitra-trust h2 {
+  color: var(--mitra-navy);
+}
+
+.mitra-info-card h3 {
+  margin: 18px 0 8px;
+  font-size: 17px;
+}
+
+.mitra-info-card p,
+.mitra-product-note p,
+.mitra-resource p,
+.mitra-trust p {
+  color: var(--mitra-muted);
+  line-height: 1.75;
+}
+
+.mitra-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mitra-tag-list li {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+.mitra-honesty-note {
+  margin: 25px 0 0;
+  padding: 16px 18px;
+  border-left: 3px solid var(--mitra-orange);
+  background: rgba(255, 255, 255, .72);
+  color: var(--mitra-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.mitra-process-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 40px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mitra-product-note,
+.mitra-resource,
+.mitra-trust {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 36px;
+  border-top: 1px solid rgba(16, 43, 69, .1);
+}
+
+.mitra-product-note > div:last-child {
+  padding: 24px;
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 16px 40px rgba(16, 43, 69, .06);
+}
+
+.mitra-support-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 35px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mitra-support-list li {
+  padding: 18px 20px;
+  border: 1px solid rgba(16, 43, 69, .1);
+  border-radius: 12px;
+  background: white;
+  color: var(--mitra-navy);
+  font-weight: 700;
+}
+
+.mitra-trust dl,
+.mitra-trust dl div {
+  margin: 0;
+}
+
+.mitra-trust dl {
+  display: grid;
+  gap: 18px;
+}
+
+.mitra-trust dl div {
+  padding: 20px;
+  border: 1px solid rgba(16, 43, 69, .1);
+  border-radius: 14px;
+  background: white;
+}
+
+.mitra-trust dt {
+  color: var(--mitra-navy);
+  font-weight: 800;
+}
+
+.mitra-trust dd {
+  margin: 8px 0 0;
+  color: var(--mitra-muted);
+  line-height: 1.6;
+}
+
+.mitra-enquiry {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto 80px;
+  padding: clamp(24px, 5vw, 60px);
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  gap: clamp(28px, 6vw, 76px);
+  border-radius: 22px;
+  background: var(--mitra-navy);
+  color: white;
+  box-shadow: 0 25px 70px rgba(16, 43, 69, .16);
+}
+
+.mitra-enquiry h2 {
+  max-width: 480px;
+  margin: 0;
+  color: white;
+  font-size: clamp(34px, 4vw, 54px);
+  letter-spacing: -.04em;
+  line-height: 1.08;
+}
+
+.mitra-enquiry-copy > p:not(.mitra-eyebrow) {
+  color: rgba(255, 255, 255, .76);
+  line-height: 1.7;
+}
+
+.mitra-enquiry-copy > a {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 16px;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.mitra-enquiry-copy > a span {
+  color: #ffb79e;
+}
+
+.mitra-enquiry-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mitra-enquiry-form label {
+  display: grid;
+  gap: 8px;
+  color: rgba(255, 255, 255, .9);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mitra-enquiry-form input,
+.mitra-enquiry-form textarea {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .09);
+  color: white;
+  padding: 12px 13px;
+}
+
+.mitra-enquiry-form input {
+  min-height: 46px;
+}
+
+.mitra-enquiry-form textarea {
+  resize: vertical;
+}
+
+.mitra-enquiry-form input:focus,
+.mitra-enquiry-form textarea:focus {
+  border-color: #ffb79e;
+  outline: 2px solid #ffb79e;
+  outline-offset: 2px;
+}
+
+.mitra-enquiry-form input::placeholder,
+.mitra-enquiry-form textarea::placeholder {
+  color: rgba(255, 255, 255, .62);
+}
+
+.mitra-enquiry-project,
+.mitra-enquiry-form .mitra-button,
+.mitra-enquiry-privacy {
+  grid-column: 1 / -1;
+}
+
+.mitra-enquiry-form .mitra-button {
+  justify-self: start;
+}
+
+.mitra-enquiry-privacy {
+  margin: -4px 0 0;
+  color: rgba(255, 255, 255, .7);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.mitra-project > p {
+  margin-top: 12px;
+  color: var(--mitra-muted);
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.mitra-project h3 {
+  line-height: 1.4;
+}
+
+.mitra-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.mitra-footer nav a:hover {
+  color: var(--mitra-orange);
+}
+
+@media (max-width: 1000px) {
+  .mitra-info-grid,
+  .mitra-process-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mitra-nav button {
+    font-size: 10px;
+    padding-inline: 5px;
+  }
+}
+
+@media (max-width: 720px) {
+  .mitra-nav {
+    max-height: min(75vh, 620px);
+    overflow-y: auto;
+  }
+
+  .mitra-info-grid,
+  .mitra-process-grid,
+  .mitra-product-note,
+  .mitra-resource,
+  .mitra-trust,
+  .mitra-enquiry {
+    grid-template-columns: 1fr;
+  }
+
+  .mitra-mission-vision {
+    grid-template-columns: 1fr;
+  }
+
+  .mitra-support-list,
+  .mitra-enquiry-form {
+    grid-template-columns: 1fr;
+  }
+
+  .mitra-enquiry {
+    width: calc(100% - 28px);
+    margin-bottom: 54px;
+    padding: 28px 22px;
+  }
+
+  .mitra-enquiry-project,
+  .mitra-enquiry-form .mitra-button,
+  .mitra-enquiry-privacy {
+    grid-column: auto;
+  }
+
+  .mitra-hero-pillars {
+    gap: 7px;
+  }
+
+  .mitra-hero-pillars span {
+    font-size: 9px;
+    padding: 8px 10px;
+  }
+}
+
+/* =========================================================
+   PRINT
+   ========================================================= */
+
+@media print {
+  .mitra-cursor,
+  .mitra-cursor-dot,
+  [role="dialog"] {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+}
+/* =========================================================
+   MITRA PUBLIC WEBSITE
+   Global multilingual public experience
+   ========================================================= */
+
+.mitra-site {
+  --mitra-navy: #102b45;
+  --mitra-blue: #1b579b;
+  --mitra-orange: #e55a2f;
+  --mitra-light-orange: #f2764f;
+  --mitra-paper: #f7f8fa;
+  --mitra-text: #13283d;
+  --mitra-muted: #627487;
+
+  min-height: 100vh;
+  overflow: hidden;
+  position: relative;
+  background: var(--mitra-paper);
+  color: var(--mitra-text);
+}
+
+.mitra-site button,
+.mitra-site select {
+  font: inherit;
+}
+
+.mitra-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .45;
+  background-image:
+    linear-gradient(rgba(16,43,69,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16,43,69,.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
+}
+
+.mitra-orb {
+  position: absolute;
+  width: 520px;
+  height: 520px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(70px);
+  opacity: .16;
+}
+
+.mitra-orb-one {
+  top: 80px;
+  right: -220px;
+  background: var(--mitra-blue);
+}
+
+.mitra-orb-two {
+  top: 560px;
+  left: -260px;
+  background: var(--mitra-orange);
+}
+
+.mitra-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  width: min(1440px, calc(100% - 36px));
+  margin: 18px auto 0;
+  min-height: 72px;
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  border: 1px solid rgba(16,43,69,.12);
+  background: rgba(247,248,250,.84);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 16px 45px rgba(16,43,69,.08);
+}
+
+.mitra-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--mitra-navy);
+  cursor: pointer;
+  text-align: left;
+}
+
+.mitra-brand strong {
+  display: block;
+  font-size: 19px;
+  letter-spacing: .14em;
+}
+
+.mitra-brand small {
+  display: block;
+  margin-top: 2px;
+  font-size: 8px;
+  letter-spacing: .12em;
+  color: var(--mitra-muted);
+}
+
+.mitra-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--mitra-navy);
+  color: white;
+  font-weight: 800;
+  font-size: 20px;
+  transform: skew(-8deg);
+}
+
+.mitra-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.mitra-nav button {
+  border: 0;
+  background: transparent;
+  color: var(--mitra-muted);
+  padding: 10px 11px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mitra-nav button:hover {
+  color: var(--mitra-orange);
+}
+
+.mitra-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mitra-language {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid rgba(16,43,69,.15);
+  background: white;
+  color: var(--mitra-navy);
+}
+
+.mitra-language select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mitra-menu-button {
+  display: none;
+  border: 1px solid rgba(16,43,69,.15);
+  background: white;
+  width: 42px;
+  height: 42px;
+  cursor: pointer;
+}
+
+.mitra-hero {
+  position: relative;
+  z-index: 1;
+  width: min(1280px, calc(100% - 48px));
+  min-height: 720px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr .95fr;
+  align-items: center;
+  gap: 40px;
+}
+
+.mitra-eyebrow {
+  margin: 0 0 16px;
+  color: var(--mitra-orange);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+
+.mitra-hero h1 {
+  max-width: 760px;
+  margin: 0;
+  color: var(--mitra-navy);
+  font-size: clamp(48px, 6vw, 88px);
+  line-height: .98;
+  letter-spacing: -.055em;
+}
+
+.mitra-hero-description {
+  max-width: 670px;
+  margin: 28px 0 0;
+  color: var(--mitra-muted);
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.mitra-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.mitra-button {
+  border: 1px solid transparent;
+  padding: 14px 20px;
+  cursor: pointer;
+  font-weight: 800;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.mitra-button:hover {
+  transform: translateY(-2px);
+}
+
+.mitra-button-primary {
+  background: var(--mitra-orange);
+  color: white;
+  box-shadow: 0 12px 28px rgba(229,90,47,.24);
+}
+
+.mitra-button-secondary {
+  border-color: rgba(16,43,69,.18);
+  background: white;
+  color: var(--mitra-navy);
+}
+
+.mitra-button-light {
+  background: white;
+  color: var(--mitra-navy);
+}
+
+.mitra-hero-stats {
+  display: flex;
+  gap: 34px;
+  margin-top: 55px;
+}
+
+.mitra-hero-stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.mitra-hero-stats strong {
+  color: var(--mitra-navy);
+  font-size: 28px;
+}
+
+.mitra-hero-stats span {
+  margin-top: 3px;
+  color: var(--mitra-muted);
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.mitra-hero-visual {
+  min-height: 560px;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.mitra-engine {
+  width: min(440px, 70vw);
+  aspect-ratio: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.mitra-engine-core {
+  width: 145px;
+  height: 145px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--mitra-navy);
+  color: white;
+  font-size: 72px;
+  font-weight: 900;
+  box-shadow: 0 30px 70px rgba(16,43,69,.25);
+  z-index: 4;
+}
+
+.mitra-ring {
+  position: absolute;
+  border: 1px solid rgba(27,87,155,.28);
+  border-radius: 50%;
+}
+
+.mitra-ring-one {
+  inset: 16%;
+  animation: mitraSpin 15s linear infinite;
+}
+
+.mitra-ring-two {
+  inset: 5%;
+  border-color: rgba(229,90,47,.3);
+  animation: mitraSpinReverse 21s linear infinite;
+}
+
+.mitra-ring-three {
+  inset: -8%;
+  border-style: dashed;
+  animation: mitraSpin 28s linear infinite;
+}
+
+.mitra-floating-card {
+  position: absolute;
+  min-width: 110px;
+  padding: 14px;
+  background: rgba(255,255,255,.88);
+  border: 1px solid rgba(16,43,69,.1);
+  box-shadow: 0 18px 50px rgba(16,43,69,.12);
+  backdrop-filter: blur(12px);
+}
+
+.mitra-floating-card span {
+  display: block;
+  color: var(--mitra-navy);
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.mitra-floating-card small {
+  color: var(--mitra-muted);
+  font-size: 8px;
+  letter-spacing: .15em;
+}
+
+.card-one {
+  top: 18%;
+  left: 4%;
+}
+
+.card-two {
+  right: 0;
+  top: 44%;
+}
+
+.card-three {
+  left: 15%;
+  bottom: 12%;
+}
+
+.mitra-section {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 110px 0;
+}
+
+.mitra-section-heading {
+  max-width: 760px;
+}
+
+.mitra-section h2,
+.mitra-about h2,
+.mitra-innovation h2,
+.mitra-contact h2 {
+  margin: 0;
+  color: var(--mitra-navy);
+  font-size: clamp(34px, 4vw, 58px);
+  line-height: 1.04;
+  letter-spacing: -.045em;
+}
+
+.mitra-about {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  border-top: 1px solid rgba(16,43,69,.1);
+}
+
+.mitra-section-text {
+  padding-top: 36px;
+}
+
+.mitra-section-text p,
+.mitra-section-lead,
+.mitra-innovation-main > p:not(.mitra-eyebrow),
+.mitra-contact p {
+  color: var(--mitra-muted);
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+.mitra-rule {
+  width: 80px;
+  height: 2px;
+  margin: 32px 0 18px;
+  background: var(--mitra-orange);
+}
+
+.mitra-capability-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 55px;
+  border-top: 1px solid rgba(16,43,69,.12);
+  border-left: 1px solid rgba(16,43,69,.12);
+}
+
+.mitra-capability {
+  min-height: 220px;
+  padding: 26px;
+  position: relative;
+  border-right: 1px solid rgba(16,43,69,.12);
+  border-bottom: 1px solid rgba(16,43,69,.12);
+  background: rgba(255,255,255,.45);
+  transition: background .2s ease, transform .2s ease;
+}
+
+.mitra-capability:hover {
+  background: white;
+  transform: translateY(-4px);
+}
+
+.mitra-index {
+  color: var(--mitra-orange);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+}
+
+.mitra-capability-icon {
+  margin-top: 38px;
+  color: var(--mitra-blue);
+  font-size: 29px;
+  font-weight: 900;
+}
+
+.mitra-capability h3 {
+  margin: 18px 0 0;
+  max-width: 180px;
+  color: var(--mitra-navy);
+  font-size: 18px;
+}
+
+.mitra-project-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-top: 55px;
+}
+
+.mitra-project {
+  min-height: 330px;
+  padding: 18px;
+  background: white;
+  border: 1px solid rgba(16,43,69,.1);
+  box-shadow: 0 14px 40px rgba(16,43,69,.055);
+  transition: transform .2s ease;
+}
+
+.mitra-project:hover {
+  transform: translateY(-5px);
+}
+
+.mitra-project-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--mitra-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+}
+
+.mitra-status {
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 8px;
+  text-transform: uppercase;
+}
+
+.mitra-status.running {
+  background: rgba(27,87,155,.08);
+  color: var(--mitra-blue);
+}
+
+.mitra-status.upcoming {
+  background: rgba(229,90,47,.1);
+  color: var(--mitra-orange);
+}
+
+.mitra-project-visual {
+  height: 145px;
+  margin: 18px 0;
+  display: grid;
+  place-items: center;
+  background:
+    linear-gradient(135deg, rgba(16,43,69,.96), rgba(27,87,155,.9));
+  color: rgba(255,255,255,.82);
+  font-size: 27px;
+  font-weight: 900;
+  letter-spacing: .2em;
+}
+
+.mitra-project > p {
+  margin: 0;
+  color: var(--mitra-orange);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+}
+
+.mitra-project h3 {
+  margin: 9px 0 0;
+  color: var(--mitra-navy);
+  font-size: 18px;
+}
+
+.mitra-team {
+  border-top: 1px solid rgba(16,43,69,.1);
+}
+
+.mitra-team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-top: 48px;
+}
+
+.mitra-team-member {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 105px;
+  padding: 16px;
+  background: white;
+  border: 1px solid rgba(16,43,69,.1);
+}
+
+.mitra-avatar {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 50px;
+  display: grid;
+  place-items: center;
+  background: var(--mitra-navy);
+  color: white;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.mitra-team-member h3 {
+  margin: 0;
+  color: var(--mitra-navy);
+  font-size: 14px;
+}
+
+.mitra-team-member p {
+  margin: 5px 0 0;
+  color: var(--mitra-muted);
+  font-size: 11px;
+}
+
+.mitra-innovation {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 80px;
+  border-top: 1px solid rgba(16,43,69,.1);
+}
+
+.mitra-innovation-list {
+  border-top: 1px solid rgba(16,43,69,.12);
+}
+
+.mitra-innovation-list div {
+  min-height: 90px;
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  border-bottom: 1px solid rgba(16,43,69,.12);
+}
+
+.mitra-innovation-list span {
+  color: var(--mitra-orange);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+}
+
+.mitra-innovation-list strong {
+  color: var(--mitra-navy);
+}
+
+.mitra-contact {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto 80px;
+  padding: 65px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  background: var(--mitra-navy);
+  overflow: hidden;
+}
+
+.mitra-contact::after {
+  content: "";
+  position: absolute;
+  width: 360px;
+  height: 360px;
+  right: -100px;
+  top: -160px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 50%;
+}
+
+.mitra-contact h2 {
+  color: white;
+  max-width: 720px;
+}
+
+.mitra-contact p:not(.mitra-eyebrow) {
+  max-width: 680px;
+  margin: 18px 0 0;
+  color: rgba(255,255,255,.68);
+}
+
+.mitra-contact .mitra-eyebrow {
+  color: var(--mitra-light-orange);
+}
+
+.mitra-footer {
+  position: relative;
+  z-index: 1;
+  width: min(1180px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: 30px 0 45px;
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  color: var(--mitra-muted);
+  font-size: 11px;
+  border-top: 1px solid rgba(16,43,69,.1);
+}
+
+.mitra-footer strong {
+  color: var(--mitra-navy);
+}
+
+@keyframes mitraSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes mitraSpinReverse {
+  to { transform: rotate(-360deg); }
+}
+
+@media (max-width: 1000px) {
+  .mitra-nav {
+    gap: 0;
+  }
+
+  .mitra-nav button {
+    padding-inline: 7px;
+    font-size: 11px;
+  }
+
+  .mitra-hero {
+    grid-template-columns: 1fr;
+    padding-top: 70px;
+  }
+
+  .mitra-hero-visual {
+    min-height: 430px;
+  }
+
+  .mitra-capability-grid,
+  .mitra-project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .mitra-team-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .mitra-header {
+    width: calc(100% - 20px);
+    margin-top: 10px;
+  }
+
+  .mitra-menu-button {
+    display: block;
+  }
+
+  .mitra-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    background: rgba(247,248,250,.97);
+    border: 1px solid rgba(16,43,69,.12);
+    box-shadow: 0 20px 40px rgba(16,43,69,.1);
+  }
+
+  .mitra-nav.is-open {
+    display: flex;
+  }
+
+  .mitra-nav button {
+    text-align: left;
+    padding: 13px;
+  }
+
+  .mitra-brand small {
+    display: none;
+  }
+
+  .mitra-hero,
+  .mitra-section,
+  .mitra-contact {
+    width: calc(100% - 28px);
+  }
+
+  .mitra-hero {
+    min-height: auto;
+    padding: 80px 0;
+  }
+
+  .mitra-hero h1 {
+    font-size: clamp(42px, 13vw, 64px);
+  }
+
+  .mitra-hero-description {
+    font-size: 15px;
+  }
+
+  .mitra-hero-visual {
+    min-height: 330px;
+  }
+
+  .mitra-engine {
+    width: 280px;
+  }
+
+  .mitra-engine-core {
+    width: 100px;
+    height: 100px;
+    font-size: 50px;
+  }
+
+  .mitra-floating-card {
+    transform: scale(.8);
+  }
+
+  .mitra-about,
+  .mitra-innovation {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+
+  .mitra-capability-grid,
+  .mitra-project-grid,
+  .mitra-team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .mitra-section {
+    padding: 75px 0;
+  }
+
+  .mitra-contact {
+    padding: 35px 25px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .mitra-footer {
+    width: calc(100% - 28px);
+    flex-direction: column;
+  }
+
+  .mitra-hero-stats {
+    gap: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mitra-site *,
+  .mitra-site *::before,
+  .mitra-site *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+.mitra-site {
+  background:
+    radial-gradient(ellipse at 78% 11%, rgba(186, 211, 236, .48), transparent 34%),
+    radial-gradient(ellipse at 8% 54%, rgba(249, 218, 200, .34), transparent 32%),
+    #f7f8fa;
+}
+
+.mitra-brand {
+  flex-shrink: 0;
+  color: inherit;
+  text-decoration: none;
+  transition: transform .25s ease;
+}
+
+.mitra-brand:hover {
+  transform: translateY(-2px);
+}
+
+.mitra-mark {
+  box-shadow: 7px 7px 0 rgba(229, 90, 47, .2);
+  transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.mitra-brand:hover .mitra-mark {
+  transform: rotate(-8deg) skew(-8deg) scale(1.04);
+  box-shadow: 9px 9px 0 rgba(229, 90, 47, .27);
+}
+
+.mitra-hero-copy > * {
+  animation: mitraRiseIn .75s both;
+}
+
+.mitra-hero-copy > :nth-child(2) {
+  animation-delay: .08s;
+}
+
+.mitra-hero-copy > :nth-child(3) {
+  animation-delay: .16s;
+}
+
+.mitra-hero-copy > :nth-child(4) {
+  animation-delay: .24s;
+}
+
+.mitra-hero-copy > :nth-child(5) {
+  animation-delay: .32s;
+}
+
+.mitra-hero-visual {
+  perspective: 1100px;
+  isolation: isolate;
+}
+
+.mitra-hero-visual::before,
+.mitra-hero-visual::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+.mitra-hero-visual::before {
+  width: min(76%, 430px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(255, 255, 255, .8);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, .98), transparent 28%),
+    radial-gradient(circle at 64% 67%, rgba(229, 90, 47, .2), transparent 34%),
+    radial-gradient(circle at 47% 43%, rgba(144, 184, 218, .68), rgba(207, 223, 237, .2) 57%, transparent 72%);
+  box-shadow:
+    inset -24px -32px 65px rgba(27, 87, 155, .13),
+    0 35px 100px rgba(27, 87, 155, .13);
+  transform: translateZ(-30px);
+  animation: mitraBreath 7s ease-in-out infinite;
+}
+
+.mitra-hero-visual::after {
+  width: min(86%, 490px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(27, 87, 155, .09);
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 8deg,
+    rgba(27, 87, 155, .11) 0deg 1deg,
+    transparent 1deg 15deg
+  );
+  opacity: .48;
+  mask-image: radial-gradient(circle, transparent 52%, black 52.5%, transparent 53.2%);
+  animation: mitraSpin 55s linear infinite;
+}
+
+.mitra-engine {
+  transform-style: preserve-3d;
+  transform:
+    rotateX(calc(8deg + var(--tilt-x, 0deg)))
+    rotateY(var(--tilt-y, 0deg));
+  transition: transform .22s ease-out;
+  animation: mitraFloat 8s ease-in-out infinite;
+  will-change: transform;
+}
+
+.mitra-engine-core {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, .58);
+  background:
+    radial-gradient(circle at 32% 25%, rgba(255, 255, 255, .32), transparent 29%),
+    linear-gradient(145deg, #245580, #102b45 68%);
+  transform: translateZ(42px);
+  box-shadow:
+    inset -13px -18px 32px rgba(0, 0, 0, .2),
+    0 26px 70px rgba(16, 43, 69, .3),
+    0 0 65px rgba(27, 87, 155, .22);
+}
+
+.mitra-engine-core::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  border-radius: 50%;
+}
+
+.mitra-ring {
+  transform-style: preserve-3d;
+}
+
+.mitra-ring-one {
+  animation: mitraOrbitOne 15s linear infinite;
+}
+
+.mitra-ring-two {
+  animation: mitraOrbitTwo 21s linear infinite;
+}
+
+.mitra-ring-three {
+  animation: mitraOrbitThree 28s linear infinite;
+}
+
+.mitra-floating-card {
+  z-index: 5;
+  max-width: 180px;
+  border-radius: 14px;
+  transform-style: preserve-3d;
+  transition: box-shadow .3s ease, border-color .3s ease;
+}
+
+.mitra-floating-card span {
+  font-size: 19px;
+}
+
+.mitra-floating-card small {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.5;
+  letter-spacing: .08em;
+}
+
+.card-one {
+  animation: mitraCardFloat 5s ease-in-out infinite;
+}
+
+.card-two {
+  animation: mitraCardFloat 6s ease-in-out -1.5s infinite reverse;
+}
+
+.card-three {
+  animation: mitraCardFloat 5.5s ease-in-out -2s infinite;
+}
+
+.mitra-hero-stats div {
+  min-width: 82px;
+}
+
+.mitra-capability {
+  perspective: 900px;
+  transform-style: preserve-3d;
+}
+
+.mitra-capability:hover {
+  transform: translateY(-6px) rotateX(3deg);
+  box-shadow: 0 18px 38px rgba(16, 43, 69, .09);
+}
+
+.mitra-capability-icon {
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+}
+
+.mitra-capability:hover .mitra-capability-icon {
+  transform: translate3d(3px, -4px, 16px) scale(1.08);
+}
+
+.mitra-project {
+  overflow: hidden;
+  border-radius: 15px;
+  perspective: 1000px;
+  transition: transform .35s cubic-bezier(.2, .8, .2, 1), box-shadow .35s ease;
+}
+
+.mitra-project:hover {
+  transform: translateY(-8px) rotateX(2deg);
+  box-shadow: 0 24px 54px rgba(16, 43, 69, .14);
+}
+
+.mitra-project-visual {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 9px;
+  background:
+    radial-gradient(ellipse at 74% 23%, rgba(255, 255, 255, .22), transparent 28%),
+    linear-gradient(145deg, #173b5a, #215d81 55%, #122c45);
+  transform-style: preserve-3d;
+  transition: transform .45s ease, filter .45s ease;
+}
+
+.mitra-project-visual::before,
+.mitra-project-visual::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  transition: transform .65s cubic-bezier(.2, .8, .2, 1);
+}
+
+.mitra-project-visual::before {
+  width: 128px;
+  height: 128px;
+  top: 9px;
+  right: 14px;
+  border: 1px solid rgba(255, 255, 255, .54);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 27%, rgba(255, 255, 255, .55), transparent 4%),
+    radial-gradient(circle at 38% 33%, rgba(255, 255, 255, .24), rgba(36, 121, 155, .34) 49%, transparent 70%);
+  box-shadow: 0 0 36px rgba(174, 224, 238, .23);
+}
+
+.mitra-project-visual::after {
+  inset: 0;
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgba(255, 255, 255, .16) 50%, transparent 50.4%),
+    linear-gradient(0deg, transparent 49.6%, rgba(255, 255, 255, .13) 50%, transparent 50.4%),
+    repeating-linear-gradient(0deg, transparent 0 19px, rgba(255, 255, 255, .065) 20px),
+    repeating-linear-gradient(90deg, transparent 0 19px, rgba(255, 255, 255, .065) 20px);
+  mask-image: linear-gradient(105deg, transparent 10%, black);
+}
+
+.mitra-project-visual.scene-2 {
+  background:
+    radial-gradient(ellipse at 70% 32%, rgba(236, 177, 91, .55), transparent 3%),
+    linear-gradient(160deg, #1d3a40, #3d6b59 52%, #142c37);
+}
+
+.mitra-project-visual.scene-2::before {
+  width: 112px;
+  height: 112px;
+  top: 14px;
+  right: 24px;
+  border-color: rgba(241, 207, 142, .6);
+  background: radial-gradient(circle at 38% 36%, rgba(241, 207, 142, .5), rgba(35, 91, 69, .2) 60%, transparent 72%);
+}
+
+.mitra-project-visual.scene-3 {
+  background:
+    radial-gradient(ellipse at 35% 88%, rgba(229, 90, 47, .35), transparent 36%),
+    linear-gradient(145deg, #373965, #5c5c94 54%, #252a47);
+}
+
+.mitra-project-visual.scene-4 {
+  background:
+    radial-gradient(ellipse at 70% 30%, rgba(95, 217, 202, .38), transparent 24%),
+    linear-gradient(150deg, #123747, #147185 55%, #10263b);
+}
+
+.mitra-project-visual.scene-5 {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(240, 153, 97, .3), transparent 29%),
+    linear-gradient(150deg, #633c39, #a86048 53%, #26344a);
+}
+
+.mitra-project-visual.scene-6 {
+  background:
+    radial-gradient(ellipse at 65% 28%, rgba(192, 168, 255, .4), transparent 30%),
+    linear-gradient(145deg, #25294a, #555287 55%, #18263f);
+}
+
+.mitra-project-visual.scene-7 {
+  background:
+    radial-gradient(ellipse at 50% 85%, rgba(252, 190, 89, .42), transparent 28%),
+    linear-gradient(155deg, #344b5d, #507d8c 55%, #1b3147);
+}
+
+.mitra-project-visual.scene-8 {
+  background:
+    radial-gradient(ellipse at 72% 28%, rgba(90, 186, 237, .42), transparent 25%),
+    linear-gradient(145deg, #182f50, #3a6187 55%, #10253e);
+}
+
+.mitra-project:hover .mitra-project-visual {
+  transform: rotateX(5deg) scale(1.025);
+  filter: saturate(1.18);
+}
+
+.mitra-project:hover .mitra-project-visual::before {
+  transform: translate3d(-10px, 6px, 28px) scale(1.1);
+}
+
+.mitra-project-visual > span {
+  color: rgba(255, 255, 255, .9);
+  text-shadow: 0 3px 20px rgba(0, 0, 0, .26);
+  transform: translateZ(28px);
+}
+
+.mitra-team-member {
+  border-radius: 12px;
+  transition: transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+}
+
+.mitra-team-member:hover {
+  transform: translateY(-4px);
+  border-color: rgba(27, 87, 155, .22);
+  box-shadow: 0 16px 35px rgba(16, 43, 69, .08);
+}
+
+.mitra-avatar {
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16);
+}
+
+.mitra-contact {
+  border-radius: 24px;
+  box-shadow: 0 28px 70px rgba(16, 43, 69, .16);
+}
+
+.mitra-contact::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  width: 290px;
+  height: 290px;
+  right: 10%;
+  bottom: -220px;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 50%;
+  box-shadow: 0 0 0 24px rgba(255, 255, 255, .025), 0 0 0 50px rgba(255, 255, 255, .025);
+}
+
+.mitra-contact > * {
+  position: relative;
+  z-index: 1;
+}
+
+.mitra-button {
+  border-radius: 999px;
+}
+
+.mitra-button-primary:hover {
+  box-shadow: 0 16px 34px rgba(229, 90, 47, .32);
+}
+
+@keyframes mitraRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mitraFloat {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -12px;
+  }
+}
+
+@keyframes mitraCardFloat {
+  0%, 100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+@keyframes mitraBreath {
+  0%, 100% {
+    scale: .98;
+    opacity: .72;
+  }
+  50% {
+    scale: 1.03;
+    opacity: 1;
+  }
+}
+
+@keyframes mitraOrbitOne {
+  from {
+    transform: rotateX(70deg) rotateY(18deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateY(18deg) rotateZ(360deg);
+  }
+}
+
+@keyframes mitraOrbitTwo {
+  from {
+    transform: rotateX(72deg) rotateY(-62deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(72deg) rotateY(-62deg) rotateZ(-360deg);
+  }
+}
+
+@keyframes mitraOrbitThree {
+  from {
+    transform: rotateX(78deg) rotateY(28deg) rotateZ(0deg);
+  }
+  to {
+    transform: rotateX(78deg) rotateY(28deg) rotateZ(360deg);
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .mitra-header {
+    position: sticky;
+  }
+
+  .mitra-menu-button {
+    display: block;
+  }
+
+  .mitra-nav {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    right: 0;
+    padding: 12px;
+    flex-direction: column;
+    align-items: stretch;
+    background: rgba(247, 248, 250, .97);
+    border: 1px solid rgba(16, 43, 69, .12);
+    box-shadow: 0 20px 40px rgba(16, 43, 69, .1);
+  }
+
+  .mitra-nav.is-open {
+    display: flex;
+  }
+
+  .mitra-nav button {
+    text-align: left;
+    padding: 13px;
+  }
+}
+
+@media (max-width: 720px) {
+  .mitra-hero-visual::before {
+    width: min(74%, 300px);
+  }
+
+  .mitra-hero-visual::after {
+    width: min(88%, 350px);
+  }
+
+  .mitra-contact {
+    border-radius: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mitra-hero-copy > *,
+  .mitra-hero-visual::before,
+  .mitra-hero-visual::after,
+  .mitra-engine,
+  .mitra-ring-one,
+  .mitra-ring-two,
+  .mitra-ring-three,
+  .mitra-floating-card {
+    animation: none !important;
+  }
+
+  .mitra-engine {
+    transform: none;
+    will-change: auto;
+  }
+}

@@ -1,0 +1,36 @@
+﻿{
+  "common": {
+    "language": "Language",
+    "send": "Send",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "search": "Search",
+    "loading": "Loading..."
+  },
+  "auth": {
+    "welcome": "Welcome back.",
+    "signInDescription": "Sign in with your company account to continue.",
+    "workEmail": "Work email",
+    "password": "Password",
+    "enterWorkspace": "Enter workspace",
+    "needAccess": "Need access? Ask a BEOS administrator for an invitation.",
+    "resetPassword": "Use it here"
+  },
+  "chat": {
+    "title": "MITRA AI Assistant",
+    "placeholder": "Tell us what you need...",
+    "thinking": "Thinking...",
+    "error": "I couldn't process that request.",
+    "humanHelp": "Talk to an engineer",
+    "requirements": "Start a project requirement"
+  },
+  "knowledge": {
+    "title": "AI Knowledge Base",
+    "documents": "Documents",
+    "projects": "Projects",
+    "products": "Products",
+    "technical": "Technical Knowledge",
+    "faqs": "FAQs"
+  }
+}

@@ -1,4 +1,4 @@
-﻿import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import AdmZip from 'adm-zip';
 import mammoth from 'mammoth';
 import { PDFParse } from 'pdf-parse';
@@ -11,6 +11,17 @@ export interface ParsedDocument {
   metadata?: Record<string, unknown>;
 }
 
+function cellText(value: unknown): string {
+  if (typeof value === 'string') return value;
+  if (
+    typeof value === 'number' ||
+    typeof value === 'boolean' ||
+    typeof value === 'bigint'
+  ) {
+    return String(value);
+  }
+  return value instanceof Date ? value.toISOString() : '';
+}
 @Injectable()
 export class DocumentParserService {
   async parse(
@@ -152,7 +163,7 @@ export class DocumentParserService {
       for (const sheetName of workbook.SheetNames) {
         const sheet = workbook.Sheets[sheetName];
 
-        const rows = XLSX.utils.sheet_to_json(sheet, {
+        const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
           header: 1,
           defval: '',
           raw: false,
@@ -162,7 +173,7 @@ export class DocumentParserService {
 
         for (const row of rows) {
           const values = row
-            .map((value) => String(value ?? '').trim())
+            .map((value) => cellText(value).trim())
             .filter(Boolean);
 
           if (values.length) {

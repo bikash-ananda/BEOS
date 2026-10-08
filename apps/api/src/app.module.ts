@@ -16,6 +16,7 @@ import { CommunicationModule } from './communication/communication.module';
 import { WorkspaceLiveModule } from './live/workspace-live.module';
 import { WorkModule } from './work/work.module';
 import { KnowledgeModule } from './knowledge/knowledge.module';
+import { CustomersModule } from './customers/customers.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { KnowledgeModule } from './knowledge/knowledge.module';
     CommunicationModule,
     WorkModule,
     KnowledgeModule,
+    CustomersModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

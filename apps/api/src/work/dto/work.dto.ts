@@ -5,11 +5,12 @@ import {
   TaskPriority,
   TaskStatus,
 } from '@prisma/client';
-import { Type } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
+  IsBoolean,
   IsDateString,
   IsEnum,
   IsInt,
@@ -105,7 +106,7 @@ export class UpdateTaskDto {
   @IsOptional() @IsString() @MaxLength(10000) description?: string;
   @IsOptional() @IsEnum(TaskPriority) priority?: TaskPriority;
   @IsOptional() @IsEnum(TaskStatus) status?: TaskStatus;
-  @IsOptional() @IsDateString() dueAt?: string;
+  @IsOptional() @IsDateString() dueAt?: string | null;
   @IsOptional()
   @IsArray()
   @ArrayUnique()
@@ -120,4 +121,15 @@ export class CreateTaskCommentDto {
 
 export class LinkFileDto {
   @IsString() fileId: string;
+}
+
+const toBoolean = ({ value }: { value: unknown }) =>
+  value === true || value === 'true' || value === '1';
+
+export class TaskListQueryDto extends WorkListQueryDto {
+  @IsOptional() @IsEnum(TaskStatus) status?: TaskStatus;
+  @IsOptional() @IsEnum(TaskPriority) priority?: TaskPriority;
+  @IsOptional() @IsString() @MaxLength(64) assigneeId?: string;
+  @IsOptional() @Transform(toBoolean) @IsBoolean() mine?: boolean;
+  @IsOptional() @Transform(toBoolean) @IsBoolean() overdue?: boolean;
 }

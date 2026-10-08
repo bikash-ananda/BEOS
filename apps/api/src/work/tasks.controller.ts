@@ -18,7 +18,7 @@ import {
   CreateTaskDto,
   LinkFileDto,
   UpdateTaskDto,
-  WorkListQueryDto,
+  TaskListQueryDto,
 } from './dto/work.dto';
 import { TasksService } from './tasks.service';
 
@@ -32,7 +32,7 @@ export class TasksController {
   }
   @Get('tasks') list(
     @CurrentUser() user: AuthenticatedUser,
-    @Query() query: WorkListQueryDto,
+    @Query() query: TaskListQueryDto,
   ) {
     return this.tasks.list(user, query);
   }

@@ -18,6 +18,9 @@ export const PERMISSION_KEYS = {
   tasksRead: 'tasks.read',
   tasksWrite: 'tasks.write',
   tasksManage: 'tasks.manage',
+  customersRead: 'customers.read',
+  customersWrite: 'customers.write',
+  customersManage: 'customers.manage',
 } as const;
 
 export type PermissionKey =
@@ -64,6 +67,15 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
   { key: PERMISSION_KEYS.tasksRead, description: 'Read assigned tasks' },
   { key: PERMISSION_KEYS.tasksWrite, description: 'Participate in tasks' },
   { key: PERMISSION_KEYS.tasksManage, description: 'Manage tasks' },
+  { key: PERMISSION_KEYS.customersRead, description: 'Read customers' },
+  {
+    key: PERMISSION_KEYS.customersWrite,
+    description: 'Create and edit customers',
+  },
+  {
+    key: PERMISSION_KEYS.customersManage,
+    description: 'Deactivate and block customers',
+  },
 ];
 
 const allPermissions = SYSTEM_PERMISSIONS.map(({ key }) => key);

@@ -10,7 +10,7 @@ import {
   CreateTaskDto,
   LinkFileDto,
   UpdateTaskDto,
-  WorkListQueryDto,
+  TaskListQueryDto,
 } from './dto/work.dto';
 import { WorkAccessService } from './work-access.service';
 
@@ -52,11 +52,27 @@ export class TasksService {
     private readonly events: WorkspaceEventsService,
   ) {}
 
-  async list(user: AuthenticatedUser, query: WorkListQueryDto) {
+  async list(user: AuthenticatedUser, query: TaskListQueryDto) {
     const search = query.search?.trim();
     const where: Prisma.WorkTaskWhereInput = {
       AND: [
         this.access.taskWhere(user),
+        ...(query.status ? [{ status: query.status }] : []),
+        ...(query.priority ? [{ priority: query.priority }] : []),
+        ...(query.assigneeId
+          ? [{ assignees: { some: { userId: query.assigneeId } } }]
+          : []),
+        ...(query.mine ? [{ assignees: { some: { userId: user.id } } }] : []),
+        ...(query.overdue
+          ? [
+              {
+                dueAt: { lt: new Date() },
+                status: {
+                  notIn: [TaskStatus.COMPLETED, TaskStatus.CANCELLED],
+                },
+              },
+            ]
+          : []),
         ...(query.from || query.to
           ? [
               {
@@ -216,9 +232,13 @@ export class TasksService {
           ...(input.status && {
             status: input.status,
             completedAt:
-              input.status === TaskStatus.COMPLETED ? new Date() : null,
+              input.status === TaskStatus.COMPLETED
+                ? (current.completedAt ?? new Date())
+                : null,
           }),
-          ...(input.dueAt && { dueAt: new Date(input.dueAt) }),
+          ...(input.dueAt !== undefined && {
+            dueAt: input.dueAt ? new Date(input.dueAt) : null,
+          }),
           ...(input.assigneeIds && {
             assignees: {
               deleteMany: {},

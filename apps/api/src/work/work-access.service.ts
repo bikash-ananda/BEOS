@@ -64,6 +64,8 @@ export class WorkAccessService {
         createdById: true,
         assignees: { select: { userId: true } },
         meetingId: true,
+        status: true,
+        completedAt: true,
       },
     });
     if (!task) throw new NotFoundException('Task not found');

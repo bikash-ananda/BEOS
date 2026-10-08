@@ -1,15 +1,9 @@
-﻿import {
-  Injectable,
-  NotFoundException,
-} from "@nestjs/common";
-import { randomUUID } from "node:crypto";
-import { PrismaService } from "../prisma/prisma.service";
-import { ChunkingService } from "./rag/chunking.service";
-import { DocumentIngestionService } from "./ingestion/document-ingestion.service";
-import type {
-  KnowledgeLanguage,
-  KnowledgeSourceType,
-} from "./knowledge.types";
+﻿import { Injectable, NotFoundException } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { PrismaService } from '../prisma/prisma.service';
+import { ChunkingService } from './rag/chunking.service';
+import { DocumentIngestionService } from './ingestion/document-ingestion.service';
+import type { KnowledgeLanguage, KnowledgeSourceType } from './knowledge.types';
 
 export interface CreateKnowledgeDocumentInput {
   title: string;
@@ -172,7 +166,7 @@ export class KnowledgeService {
     const document = rows[0];
 
     if (!document) {
-      throw new NotFoundException("Knowledge document not found");
+      throw new NotFoundException('Knowledge document not found');
     }
 
     const chunks = await this.prisma.$queryRaw<
@@ -259,7 +253,7 @@ export class KnowledgeService {
     `;
 
     if (result === 0) {
-      throw new NotFoundException("Knowledge document not found");
+      throw new NotFoundException('Knowledge document not found');
     }
 
     return {

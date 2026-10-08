@@ -51,10 +51,7 @@ export class AccountingService {
     return account;
   }
 
-  async updateAccount(
-    id: string,
-    data: Partial<CreateAccountDto>,
-  ) {
+  async updateAccount(id: string, data: Partial<CreateAccountDto>) {
     await this.getAccountById(id);
 
     return this.prisma.account.update({
@@ -117,10 +114,7 @@ export class AccountingService {
     return invoice;
   }
 
-  async updateInvoiceStatus(
-    id: string,
-    status: string,
-  ) {
+  async updateInvoiceStatus(id: string, status: string) {
     await this.getInvoiceById(id);
 
     return this.prisma.invoice.update({
@@ -150,46 +144,37 @@ export class AccountingService {
 
     const invoiceAmount = Number(invoice.amount);
 
-    const newAmountPaid =
-      currentAmountPaid + data.amount;
+    const newAmountPaid = currentAmountPaid + data.amount;
 
-    const newStatus =
-      newAmountPaid >= invoiceAmount
-        ? 'Paid'
-        : 'Partial';
+    const newStatus = newAmountPaid >= invoiceAmount ? 'Paid' : 'Partial';
 
-    const result = await this.prisma.$transaction(
-      async (transaction) => {
-        const payment = await transaction.payment.create({
-          data,
-        });
+    const result = await this.prisma.$transaction(async (transaction) => {
+      const payment = await transaction.payment.create({
+        data,
+      });
 
-        const updatedInvoice =
-          await transaction.invoice.update({
-            where: {
-              id: data.invoiceId,
-            },
-            data: {
-              amountPaid: newAmountPaid,
-              status: newStatus,
-            },
-          });
+      const updatedInvoice = await transaction.invoice.update({
+        where: {
+          id: data.invoiceId,
+        },
+        data: {
+          amountPaid: newAmountPaid,
+          status: newStatus,
+        },
+      });
 
-        return {
-          payment,
-          invoice: updatedInvoice,
-        };
-      },
-    );
+      return {
+        payment,
+        invoice: updatedInvoice,
+      };
+    });
 
     return result;
   }
 
   async getPayments(invoiceId?: string) {
     return this.prisma.payment.findMany({
-      where: invoiceId
-        ? { invoiceId }
-        : {},
+      where: invoiceId ? { invoiceId } : {},
       orderBy: {
         createdAt: 'desc',
       },
@@ -227,11 +212,7 @@ export class AccountingService {
     });
   }
 
-  async updateExpenseStatus(
-    id: string,
-    status: string,
-    approvedBy?: string,
-  ) {
+  async updateExpenseStatus(id: string, status: string, approvedBy?: string) {
     return this.prisma.expense.update({
       where: { id },
       data: {

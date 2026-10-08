@@ -42,3 +42,5 @@ apps/api/prisma/*.db-journal
 *.tsbuildinfo
 
 .pnpm-store/
+
+apps/web/beos-frontend.zip

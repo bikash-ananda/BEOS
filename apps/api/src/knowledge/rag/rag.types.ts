@@ -1,7 +1,7 @@
 ﻿import type {
   KnowledgeLanguage,
   KnowledgeSourceType,
-} from "../knowledge.types";
+} from '../knowledge.types';
 
 export interface KnowledgeDocument {
   id: string;

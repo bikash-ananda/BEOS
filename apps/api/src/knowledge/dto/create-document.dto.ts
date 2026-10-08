@@ -5,13 +5,13 @@
   IsOptional,
   IsString,
   MaxLength,
-} from "class-validator";
+} from 'class-validator';
 import {
   KNOWLEDGE_LANGUAGES,
   KNOWLEDGE_SOURCE_TYPES,
   type KnowledgeLanguage,
   type KnowledgeSourceType,
-} from "../knowledge.types";
+} from '../knowledge.types';
 
 export class CreateKnowledgeDocumentDto {
   @IsString()

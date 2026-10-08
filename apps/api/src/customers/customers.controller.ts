@@ -6,10 +6,10 @@ import {
   Param,
   Patch,
   Post,
-} from "@nestjs/common";
-import { CustomersService } from "./customers.service";
+} from '@nestjs/common';
+import { CustomersService } from './customers.service';
 
-@Controller("customers")
+@Controller('customers')
 export class CustomersController {
   constructor(private readonly customersService: CustomersService) {}
 
@@ -18,8 +18,8 @@ export class CustomersController {
     return this.customersService.findAll();
   }
 
-  @Get(":id")
-  findOne(@Param("id") id: string) {
+  @Get(':id')
+  findOne(@Param('id') id: string) {
     return this.customersService.findOne(id);
   }
 
@@ -39,9 +39,9 @@ export class CustomersController {
     return this.customersService.create(body);
   }
 
-  @Patch(":id")
+  @Patch(':id')
   update(
-    @Param("id") id: string,
+    @Param('id') id: string,
     @Body()
     body: {
       name?: string;
@@ -56,8 +56,8 @@ export class CustomersController {
     return this.customersService.update(id, body);
   }
 
-  @Delete(":id")
-  remove(@Param("id") id: string) {
+  @Delete(':id')
+  remove(@Param('id') id: string) {
     return this.customersService.remove(id);
   }
 }

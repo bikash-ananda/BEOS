@@ -1,4 +1,3 @@
-﻿import { PrismaService } from "./prisma/prisma.service";
 import { Module, RequestMethod } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { LoggerModule } from 'nestjs-pino';
@@ -71,14 +70,6 @@ import { KnowledgeModule } from './knowledge/knowledge.module';
 
   controllers: [AppController],
 
-  providers: [
-    AppService,
-    PrismaService,
-  ],
-
-  exports: [
-    PrismaService,
-  ],
+  providers: [AppService],
 })
 export class AppModule {}
-

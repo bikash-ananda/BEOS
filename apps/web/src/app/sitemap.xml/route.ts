@@ -1,5 +1,7 @@
 import { PUBLIC_SITE_URL } from "@/lib/site";
 
+export const dynamic = "force-static";
+
 export function GET() {
   const body = [
     '<?xml version="1.0" encoding="UTF-8"?>',

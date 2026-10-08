@@ -1,13 +1,8 @@
-﻿import {
-  IsEnum,
-  IsOptional,
-  IsString,
-  MaxLength,
-} from "class-validator";
+﻿import { IsEnum, IsOptional, IsString, MaxLength } from 'class-validator';
 import {
   KNOWLEDGE_LANGUAGES,
   type KnowledgeLanguage,
-} from "../knowledge.types";
+} from '../knowledge.types';
 
 export class KnowledgeChatDto {
   @IsString()

@@ -1,5 +1,5 @@
-import { Injectable } from "@nestjs/common";
-import { PrismaService } from "../prisma/prisma.service";
+import { Injectable } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 @Injectable()
 export class CustomersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -7,7 +7,7 @@ export class CustomersService {
   findAll() {
     return this.prisma.customer.findMany({
       orderBy: {
-        createdAt: "desc",
+        createdAt: 'desc',
       },
     });
   }
@@ -35,7 +35,7 @@ export class CustomersService {
         address: data.address,
         city: data.city,
         country: data.country,
-        status: data.status ?? "Active",
+        status: data.status ?? 'Active',
       },
     });
   }

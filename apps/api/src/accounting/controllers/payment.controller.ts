@@ -1,8 +1,8 @@
-import { Body, Controller, Get, Post, Query } from "@nestjs/common";
-import { AccountingService } from "../accounting.service";
-import { CreatePaymentDto } from "../dto";
+import { Body, Controller, Get, Post, Query } from '@nestjs/common';
+import { AccountingService } from '../accounting.service';
+import { CreatePaymentDto } from '../dto';
 
-@Controller("accounting/payments")
+@Controller('accounting/payments')
 export class PaymentController {
   constructor(private readonly accountingService: AccountingService) {}
 
@@ -12,7 +12,7 @@ export class PaymentController {
   }
 
   @Get()
-  findAll(@Query("invoiceId") invoiceId?: string) {
+  findAll(@Query('invoiceId') invoiceId?: string) {
     return this.accountingService.getPayments(invoiceId);
   }
 }

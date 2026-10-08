@@ -27,16 +27,13 @@ const binaryTypes = [
   {
     mime: 'application/pdf',
     extensions: ['.pdf'],
-    matches: (value: Buffer) =>
-      value.subarray(0, 5).toString() === '%PDF-',
+    matches: (value: Buffer) => value.subarray(0, 5).toString() === '%PDF-',
   },
   {
     mime: 'image/png',
     extensions: ['.png'],
     matches: (value: Buffer) =>
-      value.subarray(0, 8).equals(
-        Buffer.from('89504e470d0a1a0a', 'hex'),
-      ),
+      value.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')),
   },
   {
     mime: 'image/jpeg',
@@ -80,10 +77,7 @@ export class FilesService {
     const where: Prisma.FileRecordWhereInput = {
       workspaceAttachments: {
         some: {
-          AND: [
-            visibility,
-            ...(query.scope ? [{ scope: query.scope }] : []),
-          ],
+          AND: [visibility, ...(query.scope ? [{ scope: query.scope }] : [])],
         },
       },
       ...(search && {
@@ -159,9 +153,7 @@ export class FilesService {
     }
 
     if (file.size > this.maxSize) {
-      throw new BadRequestException(
-        'File exceeds the configured size limit',
-      );
+      throw new BadRequestException('File exceeds the configured size limit');
     }
 
     const originalName = this.cleanFilename(file.originalname);
@@ -195,9 +187,7 @@ export class FilesService {
           (userUsage._sum.sizeBytes ?? 0) + stored.sizeBytes >
           this.userQuota
         ) {
-          throw new PayloadTooLargeException(
-            'Your file storage quota is full',
-          );
+          throw new PayloadTooLargeException('Your file storage quota is full');
         }
 
         if (
@@ -309,10 +299,7 @@ export class FilesService {
     };
   }
 
-  private scopeAssignment(
-    scope: WorkspaceFileScope,
-    user: AuthenticatedUser,
-  ) {
+  private scopeAssignment(scope: WorkspaceFileScope, user: AuthenticatedUser) {
     if (scope === WorkspaceFileScope.COMPANY) {
       if (user.branch) {
         throw new BadRequestException(
@@ -325,9 +312,7 @@ export class FilesService {
 
     if (scope === WorkspaceFileScope.BRANCH) {
       if (!user.branch) {
-        throw new BadRequestException(
-          'A branch assignment is required',
-        );
+        throw new BadRequestException('A branch assignment is required');
       }
 
       return {
@@ -336,9 +321,7 @@ export class FilesService {
     }
 
     if (!user.department) {
-      throw new BadRequestException(
-        'A department assignment is required',
-      );
+      throw new BadRequestException('A department assignment is required');
     }
 
     return {
@@ -348,10 +331,7 @@ export class FilesService {
   }
 
   private cleanFilename(value: string) {
-    const base = value
-      .replace(/\\/g, '/')
-      .split('/')
-      .pop() ?? '';
+    const base = value.replace(/\\/g, '/').split('/').pop() ?? '';
 
     const normalized = base.normalize('NFKC');
 
@@ -359,9 +339,7 @@ export class FilesService {
       .map((character) => {
         const code = character.charCodeAt(0);
 
-        return code < 32 ||
-          code === 127 ||
-          '<>:"/\\|?*'.includes(character)
+        return code < 32 || code === 127 || '<>:"/\\|?*'.includes(character)
           ? '_'
           : character;
       })
@@ -370,11 +348,7 @@ export class FilesService {
       .trim()
       .slice(0, 180);
 
-    if (
-      !cleaned ||
-      cleaned === '.' ||
-      cleaned === '..'
-    ) {
+    if (!cleaned || cleaned === '.' || cleaned === '..') {
       throw new BadRequestException('Filename is invalid');
     }
 
@@ -384,9 +358,7 @@ export class FilesService {
   private detectType(buffer: Buffer, filename: string) {
     const extension = extname(filename).toLowerCase();
 
-    const binary = binaryTypes.find(({ matches }) =>
-      matches(buffer),
-    );
+    const binary = binaryTypes.find(({ matches }) => matches(buffer));
 
     if (binary) {
       if (!binary.extensions.includes(extension)) {
@@ -398,25 +370,11 @@ export class FilesService {
       return binary.mime;
     }
 
-    const textExtensions = [
-      '.txt',
-      '.csv',
-      '.md',
-      '.json',
-      '.xml',
-    ];
+    const textExtensions = ['.txt', '.csv', '.md', '.json', '.xml'];
 
-    const officeExtensions = [
-      '.docx',
-      '.xlsx',
-      '.xls',
-      '.pptx',
-    ];
+    const officeExtensions = ['.docx', '.xlsx', '.xls', '.pptx'];
 
-    const supportedExtensions = [
-      ...textExtensions,
-      ...officeExtensions,
-    ];
+    const supportedExtensions = [...textExtensions, ...officeExtensions];
 
     if (!supportedExtensions.includes(extension)) {
       throw new BadRequestException(
@@ -458,15 +416,11 @@ export class FilesService {
         fatal: true,
       }).decode(buffer);
     } catch {
-      throw new BadRequestException(
-        'Text file is not valid UTF-8',
-      );
+      throw new BadRequestException('Text file is not valid UTF-8');
     }
 
     if (buffer.includes(0)) {
-      throw new BadRequestException(
-        'Text file content is invalid',
-      );
+      throw new BadRequestException('Text file content is invalid');
     }
 
     switch (extension) {

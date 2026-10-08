@@ -6,23 +6,23 @@
   Param,
   Post,
   Query,
-} from "@nestjs/common";
-import { CurrentUser } from "../auth/decorators/current-user.decorator";
-import type { AuthenticatedUser } from "../auth/auth-user";
-import { CreateKnowledgeDocumentDto } from "./dto/create-document.dto";
-import { IngestKnowledgeFileDto } from "./dto/ingest-knowledge-file.dto";
-import { SearchKnowledgeDto } from "./dto/search-knowledge.dto";
-import { KnowledgeService } from "./knowledge.service";
-import { RetrievalService } from "./rag/retrieval.service";
+} from '@nestjs/common';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import type { AuthenticatedUser } from '../auth/auth-user';
+import { CreateKnowledgeDocumentDto } from './dto/create-document.dto';
+import { IngestKnowledgeFileDto } from './dto/ingest-knowledge-file.dto';
+import { SearchKnowledgeDto } from './dto/search-knowledge.dto';
+import { KnowledgeService } from './knowledge.service';
+import { RetrievalService } from './rag/retrieval.service';
 
-@Controller("knowledge")
+@Controller('knowledge')
 export class KnowledgeController {
   constructor(
     private readonly knowledge: KnowledgeService,
     private readonly retrieval: RetrievalService,
   ) {}
 
-  @Post("documents")
+  @Post('documents')
   async createDocument(
     @Body() dto: CreateKnowledgeDocumentDto,
     @CurrentUser() user?: AuthenticatedUser,
@@ -30,41 +30,37 @@ export class KnowledgeController {
     return this.knowledge.createDocument(dto, user?.id);
   }
 
-  @Post("documents/from-file/:fileId")
+  @Post('documents/from-file/:fileId')
   async createDocumentFromFile(
-    @Param("fileId") fileId: string,
+    @Param('fileId') fileId: string,
     @Body() dto: IngestKnowledgeFileDto,
     @CurrentUser() user?: AuthenticatedUser,
   ) {
-    return this.knowledge.createDocumentFromFile(
-      fileId,
-      dto,
-      user?.id,
-    );
+    return this.knowledge.createDocumentFromFile(fileId, dto, user?.id);
   }
 
-  @Get("documents")
+  @Get('documents')
   async listDocuments(
-    @Query("language") language?: SearchKnowledgeDto["language"],
-    @Query("publicOnly") publicOnly?: string,
+    @Query('language') language?: SearchKnowledgeDto['language'],
+    @Query('publicOnly') publicOnly?: string,
   ) {
     return this.knowledge.listDocuments({
       language,
-      publicOnly: publicOnly === "true",
+      publicOnly: publicOnly === 'true',
     });
   }
 
-  @Get("documents/:id")
-  async getDocument(@Param("id") id: string) {
+  @Get('documents/:id')
+  async getDocument(@Param('id') id: string) {
     return this.knowledge.getDocument(id);
   }
 
-  @Delete("documents/:id")
-  async deleteDocument(@Param("id") id: string) {
+  @Delete('documents/:id')
+  async deleteDocument(@Param('id') id: string) {
     return this.knowledge.deleteDocument(id);
   }
 
-  @Post("search")
+  @Post('search')
   async search(@Body() dto: SearchKnowledgeDto) {
     return this.retrieval.search({
       query: dto.query,

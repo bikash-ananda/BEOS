@@ -1,8 +1,16 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
-import { AccountingService } from "../accounting.service";
-import { CreateExpenseDto } from "../dto";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { AccountingService } from '../accounting.service';
+import { CreateExpenseDto } from '../dto';
 
-@Controller("accounting/expenses")
+@Controller('accounting/expenses')
 export class ExpenseController {
   constructor(private readonly accountingService: AccountingService) {}
 
@@ -11,11 +19,11 @@ export class ExpenseController {
     return this.accountingService.createExpense(data);
   }
 
-  @Get("branch/:branchId")
+  @Get('branch/:branchId')
   findAll(
-    @Param("branchId") branchId: string,
-    @Query("status") status?: string,
-    @Query("category") category?: string,
+    @Param('branchId') branchId: string,
+    @Query('status') status?: string,
+    @Query('category') category?: string,
   ) {
     return this.accountingService.getExpenses(branchId, {
       ...(status ? { status } : {}),
@@ -23,16 +31,12 @@ export class ExpenseController {
     });
   }
 
-  @Patch(":id/status")
+  @Patch(':id/status')
   updateStatus(
-    @Param("id") id: string,
-    @Body("status") status: string,
-    @Body("approvedBy") approvedBy?: string,
+    @Param('id') id: string,
+    @Body('status') status: string,
+    @Body('approvedBy') approvedBy?: string,
   ) {
-    return this.accountingService.updateExpenseStatus(
-      id,
-      status,
-      approvedBy,
-    );
+    return this.accountingService.updateExpenseStatus(id, status, approvedBy);
   }
 }

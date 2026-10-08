@@ -6,11 +6,11 @@
   IsString,
   Max,
   Min,
-} from "class-validator";
+} from 'class-validator';
 import {
   KNOWLEDGE_LANGUAGES,
   type KnowledgeLanguage,
-} from "../knowledge.types";
+} from '../knowledge.types';
 
 export class SearchKnowledgeDto {
   @IsString()

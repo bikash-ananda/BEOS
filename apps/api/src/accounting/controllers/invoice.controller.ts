@@ -1,8 +1,16 @@
-import { Body, Controller, Get, Param, Patch, Post, Query } from "@nestjs/common";
-import { AccountingService } from "../accounting.service";
-import { CreateInvoiceDto } from "../dto";
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Query,
+} from '@nestjs/common';
+import { AccountingService } from '../accounting.service';
+import { CreateInvoiceDto } from '../dto';
 
-@Controller("accounting/invoices")
+@Controller('accounting/invoices')
 export class InvoiceController {
   constructor(private readonly accountingService: AccountingService) {}
 
@@ -11,11 +19,11 @@ export class InvoiceController {
     return this.accountingService.createInvoice(data);
   }
 
-  @Get("branch/:branchId")
+  @Get('branch/:branchId')
   findAll(
-    @Param("branchId") branchId: string,
-    @Query("status") status?: string,
-    @Query("customerId") customerId?: string,
+    @Param('branchId') branchId: string,
+    @Query('status') status?: string,
+    @Query('customerId') customerId?: string,
   ) {
     return this.accountingService.getInvoices(branchId, {
       ...(status ? { status } : {}),
@@ -23,16 +31,13 @@ export class InvoiceController {
     });
   }
 
-  @Get(":id")
-  findOne(@Param("id") id: string) {
+  @Get(':id')
+  findOne(@Param('id') id: string) {
     return this.accountingService.getInvoiceById(id);
   }
 
-  @Patch(":id/status")
-  updateStatus(
-    @Param("id") id: string,
-    @Body("status") status: string,
-  ) {
+  @Patch(':id/status')
+  updateStatus(@Param('id') id: string, @Body('status') status: string) {
     return this.accountingService.updateInvoiceStatus(id, status);
   }
 }

@@ -1,4 +1,4 @@
-﻿import { Injectable } from "@nestjs/common";
+﻿import { Injectable } from '@nestjs/common';
 
 export interface TextChunk {
   content: string;
@@ -12,9 +12,9 @@ export class ChunkingService {
 
   split(text: string): TextChunk[] {
     const normalized = text
-      .replace(/\r\n/g, "\n")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
+      .replace(/\r\n/g, '\n')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
       .trim();
 
     if (!normalized) {
@@ -30,26 +30,14 @@ export class ChunkingService {
     let index = 0;
 
     while (start < normalized.length) {
-      let end = Math.min(
-        start + this.maxCharacters,
-        normalized.length,
-      );
+      let end = Math.min(start + this.maxCharacters, normalized.length);
 
       if (end < normalized.length) {
-        const paragraphBreak = normalized.lastIndexOf(
-          "\n\n",
-          end,
-        );
+        const paragraphBreak = normalized.lastIndexOf('\n\n', end);
 
-        const sentenceBreak = normalized.lastIndexOf(
-          ". ",
-          end,
-        );
+        const sentenceBreak = normalized.lastIndexOf('. ', end);
 
-        const spaceBreak = normalized.lastIndexOf(
-          " ",
-          end,
-        );
+        const spaceBreak = normalized.lastIndexOf(' ', end);
 
         if (paragraphBreak > start + 700) {
           end = paragraphBreak;
@@ -60,9 +48,7 @@ export class ChunkingService {
         }
       }
 
-      const content = normalized
-        .slice(start, end)
-        .trim();
+      const content = normalized.slice(start, end).trim();
 
       if (content) {
         chunks.push({
@@ -77,10 +63,7 @@ export class ChunkingService {
         break;
       }
 
-      start = Math.max(
-        end - this.overlapCharacters,
-        start + 1,
-      );
+      start = Math.max(end - this.overlapCharacters, start + 1);
     }
 
     return chunks;

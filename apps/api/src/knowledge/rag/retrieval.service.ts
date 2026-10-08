@@ -1,37 +1,28 @@
-﻿import { Injectable, Logger } from "@nestjs/common";
-import { PrismaService } from "../../prisma/prisma.service";
+﻿import { Injectable, Logger } from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
 import type {
   KnowledgeLanguage,
   RagSearchRequest,
   RagSearchResult,
-} from "../knowledge.types";
+} from '../knowledge.types';
 
 @Injectable()
 export class RetrievalService {
   private readonly logger = new Logger(RetrievalService.name);
 
-  constructor(
-    private readonly prisma: PrismaService,
-  ) {}
+  constructor(private readonly prisma: PrismaService) {}
 
-  async search(
-    request: RagSearchRequest,
-  ): Promise<RagSearchResult[]> {
+  async search(request: RagSearchRequest): Promise<RagSearchResult[]> {
     const query = request.query.trim();
 
     if (!query) {
       return [];
     }
 
-    const limit = Math.min(
-      Math.max(request.limit ?? 8, 1),
-      20,
-    );
+    const limit = Math.min(Math.max(request.limit ?? 8, 1), 20);
 
-    const language =
-      request.language?.toUpperCase() as
-        | KnowledgeLanguage
-        | undefined;
+    const language = request.language?.toUpperCase() as
+      KnowledgeLanguage | undefined;
 
     try {
       const results = await this.prisma.$queryRaw<
@@ -70,7 +61,7 @@ export class RetrievalService {
           )
           AND (
             ${language ?? null}::"KnowledgeLanguage" IS NULL
-            OR kd."language" = ${language ?? "EN"}::"KnowledgeLanguage"
+            OR kd."language" = ${language ?? 'EN'}::"KnowledgeLanguage"
           )
           AND (
             LOWER(kc."content") LIKE LOWER(${`%${query}%`})
@@ -87,18 +78,13 @@ export class RetrievalService {
         score: Number(result.score),
         title: result.title,
         sourceType:
-          result.sourceType.toLowerCase() as
-            RagSearchResult["sourceType"],
-        language:
-          result.language.toLowerCase() as
-            RagSearchResult["language"],
+          result.sourceType.toLowerCase() as RagSearchResult['sourceType'],
+        language: result.language.toLowerCase() as RagSearchResult['language'],
       }));
     } catch (error) {
       this.logger.error(
-        "Knowledge retrieval failed",
-        error instanceof Error
-          ? error.stack
-          : String(error),
+        'Knowledge retrieval failed',
+        error instanceof Error ? error.stack : String(error),
       );
 
       throw error;

@@ -1,8 +1,8 @@
-﻿import { BadRequestException, Injectable } from "@nestjs/common";
-import AdmZip from "adm-zip";
-import mammoth from "mammoth";
-import { PDFParse } from "pdf-parse";
-import * as XLSX from "xlsx";
+﻿import { BadRequestException, Injectable } from '@nestjs/common';
+import AdmZip from 'adm-zip';
+import mammoth from 'mammoth';
+import { PDFParse } from 'pdf-parse';
+import * as XLSX from 'xlsx';
 
 export interface ParsedDocument {
   text: string;
@@ -19,46 +19,45 @@ export class DocumentParserService {
     originalName: string,
   ): Promise<ParsedDocument> {
     if (!buffer.length) {
-      throw new BadRequestException("The uploaded file is empty");
+      throw new BadRequestException('The uploaded file is empty');
     }
 
     const normalizedMime = mimeType.toLowerCase().trim();
-    const extension =
-      originalName.toLowerCase().split(".").pop() ?? "";
+    const extension = originalName.toLowerCase().split('.').pop() ?? '';
 
     let text: string;
 
     switch (normalizedMime) {
-      case "application/pdf":
+      case 'application/pdf':
         text = await this.parsePdf(buffer);
         break;
 
-      case "application/vnd.openxmlformats-officedocument.wordprocessingml.document":
+      case 'application/vnd.openxmlformats-officedocument.wordprocessingml.document':
         text = await this.parseDocx(buffer);
         break;
 
-      case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":
-      case "application/vnd.ms-excel":
+      case 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet':
+      case 'application/vnd.ms-excel':
         text = this.parseSpreadsheet(buffer);
         break;
 
-      case "application/vnd.openxmlformats-officedocument.presentationml.presentation":
+      case 'application/vnd.openxmlformats-officedocument.presentationml.presentation':
         text = this.parsePowerPoint(buffer);
         break;
 
-      case "application/json":
+      case 'application/json':
         text = this.parseJson(buffer);
         break;
 
-      case "application/xml":
-      case "text/xml":
+      case 'application/xml':
+      case 'text/xml':
         text = this.parseText(buffer);
         break;
 
       default:
         if (
-          normalizedMime.startsWith("text/") ||
-          ["txt", "csv", "md"].includes(extension)
+          normalizedMime.startsWith('text/') ||
+          ['txt', 'csv', 'md'].includes(extension)
         ) {
           text = this.parseText(buffer);
         } else {
@@ -72,7 +71,7 @@ export class DocumentParserService {
 
     if (!cleaned) {
       throw new BadRequestException(
-        "The document does not contain readable text",
+        'The document does not contain readable text',
       );
     }
 
@@ -89,13 +88,11 @@ export class DocumentParserService {
 
   private parseText(buffer: Buffer): string {
     try {
-      return new TextDecoder("utf-8", {
+      return new TextDecoder('utf-8', {
         fatal: true,
       }).decode(buffer);
     } catch {
-      throw new BadRequestException(
-        "Text document is not valid UTF-8",
-      );
+      throw new BadRequestException('Text document is not valid UTF-8');
     }
   }
 
@@ -107,9 +104,7 @@ export class DocumentParserService {
 
       return JSON.stringify(value, null, 2);
     } catch {
-      throw new BadRequestException(
-        "The JSON document is invalid",
-      );
+      throw new BadRequestException('The JSON document is invalid');
     }
   }
 
@@ -124,7 +119,7 @@ export class DocumentParserService {
       return result.text;
     } catch {
       throw new BadRequestException(
-        "Unable to extract text from the PDF document",
+        'Unable to extract text from the PDF document',
       );
     } finally {
       await parser.destroy();
@@ -140,7 +135,7 @@ export class DocumentParserService {
       return result.value;
     } catch {
       throw new BadRequestException(
-        "Unable to extract text from the DOCX document",
+        'Unable to extract text from the DOCX document',
       );
     }
   }
@@ -148,7 +143,7 @@ export class DocumentParserService {
   private parseSpreadsheet(buffer: Buffer): string {
     try {
       const workbook = XLSX.read(buffer, {
-        type: "buffer",
+        type: 'buffer',
         cellDates: true,
       });
 
@@ -159,29 +154,29 @@ export class DocumentParserService {
 
         const rows = XLSX.utils.sheet_to_json(sheet, {
           header: 1,
-          defval: "",
+          defval: '',
           raw: false,
-        }) as unknown[][];
+        });
 
         sections.push(`SHEET: ${sheetName}`);
 
         for (const row of rows) {
           const values = row
-            .map((value) => String(value ?? "").trim())
+            .map((value) => String(value ?? '').trim())
             .filter(Boolean);
 
           if (values.length) {
-            sections.push(values.join(" | "));
+            sections.push(values.join(' | '));
           }
         }
 
-        sections.push("");
+        sections.push('');
       }
 
-      return sections.join("\n");
+      return sections.join('\n');
     } catch {
       throw new BadRequestException(
-        "Unable to extract text from the spreadsheet",
+        'Unable to extract text from the spreadsheet',
       );
     }
   }
@@ -194,31 +189,21 @@ export class DocumentParserService {
         .filter(
           (entry) =>
             !entry.isDirectory &&
-            /^ppt\/slides\/slide\d+\.xml$/i.test(
-              entry.entryName,
-            ),
+            /^ppt\/slides\/slide\d+\.xml$/i.test(entry.entryName),
         )
         .sort((a, b) =>
-          a.entryName.localeCompare(
-            b.entryName,
-            undefined,
-            { numeric: true },
-          ),
+          a.entryName.localeCompare(b.entryName, undefined, { numeric: true }),
         );
 
       const slides: string[] = [];
 
       for (const [index, entry] of entries.entries()) {
-        const xml = entry.getData().toString("utf8");
+        const xml = entry.getData().toString('utf8');
 
-        const text = Array.from(
-          xml.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g),
-        )
-          .map((match) =>
-            this.decodeXml(match[1]),
-          )
-          .join(" ")
-          .replace(/\s+/g, " ")
+        const text = Array.from(xml.matchAll(/<a:t>([\s\S]*?)<\/a:t>/g))
+          .map((match) => this.decodeXml(match[1]))
+          .join(' ')
+          .replace(/\s+/g, ' ')
           .trim();
 
         if (text) {
@@ -226,19 +211,19 @@ export class DocumentParserService {
         }
       }
 
-      return slides.join("\n\n");
+      return slides.join('\n\n');
     } catch {
       throw new BadRequestException(
-        "Unable to extract text from the PowerPoint document",
+        'Unable to extract text from the PowerPoint document',
       );
     }
   }
 
   private decodeXml(value: string): string {
     return value
-      .replace(/&amp;/g, "&")
-      .replace(/&lt;/g, "<")
-      .replace(/&gt;/g, ">")
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
       .replace(/&quot;/g, '"')
       .replace(/&apos;/g, "'")
       .replace(/&#(\d+);/g, (_, code: string) =>
@@ -251,10 +236,10 @@ export class DocumentParserService {
 
   private cleanText(value: string): string {
     return value
-      .replace(/\r\n/g, "\n")
-      .replace(/\r/g, "\n")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n{3,}/g, "\n\n")
+      .replace(/\r\n/g, '\n')
+      .replace(/\r/g, '\n')
+      .replace(/[ \t]+/g, ' ')
+      .replace(/\n{3,}/g, '\n\n')
       .trim();
   }
 }

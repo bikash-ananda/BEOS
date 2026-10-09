@@ -16,6 +16,7 @@ model Branch {
   invitations          Invitation[]
   workspaceAttachments WorkspaceAttachment[]
   announcements        Announcement[]
+  projects             Project[]
 }
 
 model Department {
@@ -33,50 +34,56 @@ model Department {
   workspaceAttachments WorkspaceAttachment[]
   conversations        Conversation[]
   announcements        Announcement[]
+  projects             Project[]
 
   @@unique([branchId, code])
 }
 
 model User {
-  id                     String                      @id @default(cuid())
-  email                  String                      @unique
-  passwordHash           String
-  fullName               String
-  isActive               Boolean                     @default(true)
-  branchId               String?
-  branch                 Branch?                     @relation(fields: [branchId], references: [id])
-  departmentId           String?
-  department             Department?                 @relation(fields: [departmentId], references: [id])
-  lastLoginAt            DateTime?
-  passwordChangedAt      DateTime                    @default(now())
-  createdAt              DateTime                    @default(now())
-  updatedAt              DateTime                    @updatedAt
-  roles                  UserRole[]
-  auditLogs              AuditLog[]
-  sessions               AuthSession[]
-  invitationsSent        Invitation[]                @relation("InvitationCreator")
-  passwordResets         PasswordReset[]             @relation("PasswordResetUser")
-  passwordResetsCreated  PasswordReset[]             @relation("PasswordResetCreator")
-  notifications          Notification[]
-  uploadedFiles          FileRecord[]                @relation("FileUploader")
-  discussions            Discussion[]
-  discussionComments     DiscussionComment[]
-  discussionReactions    DiscussionReaction[]
-  commentReactions       DiscussionCommentReaction[]
-  conversationsCreated   Conversation[]              @relation("ConversationCreator")
-  conversationMembers    ConversationMember[]
-  conversationMessages   ConversationMessage[]
-  conversationReceipts   ConversationReadReceipt[]
-  announcementsCreated   Announcement[]              @relation("AnnouncementAuthor")
-  announcementRecipients AnnouncementRecipient[]
-  meetingsOrganized      Meeting[]                   @relation("MeetingOrganizer")
-  meetingParticipants    MeetingParticipant[]
-  meetingAgendaItems     MeetingAgendaItem[]         @relation("AgendaItemCreator")
-  meetingNotes           MeetingNote[]
-  meetingDecisions       MeetingDecision[]
-  tasksCreated           WorkTask[]                  @relation("TaskCreator")
-  taskAssignments        TaskAssignee[]
-  taskComments           TaskComment[]
+  id                       String                      @id @default(cuid())
+  email                    String                      @unique
+  passwordHash             String
+  fullName                 String
+  isActive                 Boolean                     @default(true)
+  branchId                 String?
+  branch                   Branch?                     @relation(fields: [branchId], references: [id])
+  departmentId             String?
+  department               Department?                 @relation(fields: [departmentId], references: [id])
+  lastLoginAt              DateTime?
+  passwordChangedAt        DateTime                    @default(now())
+  createdAt                DateTime                    @default(now())
+  updatedAt                DateTime                    @updatedAt
+  roles                    UserRole[]
+  auditLogs                AuditLog[]
+  sessions                 AuthSession[]
+  invitationsSent          Invitation[]                @relation("InvitationCreator")
+  passwordResets           PasswordReset[]             @relation("PasswordResetUser")
+  passwordResetsCreated    PasswordReset[]             @relation("PasswordResetCreator")
+  notifications            Notification[]
+  uploadedFiles            FileRecord[]                @relation("FileUploader")
+  discussions              Discussion[]
+  discussionComments       DiscussionComment[]
+  discussionReactions      DiscussionReaction[]
+  commentReactions         DiscussionCommentReaction[]
+  conversationsCreated     Conversation[]              @relation("ConversationCreator")
+  conversationMembers      ConversationMember[]
+  conversationMessages     ConversationMessage[]
+  conversationReceipts     ConversationReadReceipt[]
+  announcementsCreated     Announcement[]              @relation("AnnouncementAuthor")
+  announcementRecipients   AnnouncementRecipient[]
+  meetingsOrganized        Meeting[]                   @relation("MeetingOrganizer")
+  meetingParticipants      MeetingParticipant[]
+  meetingAgendaItems       MeetingAgendaItem[]         @relation("AgendaItemCreator")
+  meetingNotes             MeetingNote[]
+  meetingDecisions         MeetingDecision[]
+  tasksCreated             WorkTask[]                  @relation("TaskCreator")
+  taskAssignments          TaskAssignee[]
+  taskComments             TaskComment[]
+  projectsManaged          Project[]                   @relation("ProjectManager")
+  projectsCreated          Project[]                   @relation("ProjectCreator")
+  projectMemberships       ProjectMember[]             @relation("ProjectMemberUser")
+  projectExpensesSubmitted ProjectExpense[]            @relation("ProjectExpenseSubmitter")
+  projectExpensesApproved  ProjectExpense[]            @relation("ProjectExpenseApprover")
 }
 
 model Role {

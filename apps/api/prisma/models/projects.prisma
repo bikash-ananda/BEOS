@@ -1,0 +1,210 @@
+enum ProjectType {
+  ENGINEERING
+  SOFTWARE
+  CONSTRUCTION
+  AGRICULTURE
+  IOT
+  AI
+  RESEARCH
+  OTHER
+}
+
+enum ProjectStatus {
+  DRAFT
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+
+enum ProjectMemberRole {
+  MANAGER
+  LEAD
+  ENGINEER
+  TECHNICIAN
+  MEMBER
+  OBSERVER
+}
+
+enum ProjectMilestoneStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+enum ProjectCostCategory {
+  MATERIAL
+  LABOR
+  EQUIPMENT
+  SUBCONTRACT
+  TRANSPORT
+  TRAVEL
+  SOFTWARE
+  PERMITS
+  OVERHEAD
+  OTHER
+}
+
+enum ProjectApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ProjectRevenueStatus {
+  PLANNED
+  INVOICED
+  RECEIVED
+  CANCELLED
+}
+
+model ProjectCounter {
+  year      Int      @id
+  lastValue Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+model Project {
+  id                 String              @id @default(cuid())
+  code               String              @unique
+  name               String
+  type               ProjectType
+  status             ProjectStatus       @default(PLANNING)
+  priority           ProjectPriority     @default(NORMAL)
+  description        String?
+  location           String?
+  customerId         String?
+  customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  clientContactName  String?
+  clientContactPhone String?
+  clientContactEmail String?
+  managerId          String
+  manager            User                @relation("ProjectManager", fields: [managerId], references: [id])
+  branchId           String?
+  branch             Branch?             @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  departmentId       String?
+  department         Department?         @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  plannedStart       DateTime?
+  plannedEnd         DateTime?
+  actualStart        DateTime?
+  actualEnd          DateTime?
+  contractValue      Decimal             @default(0) @db.Decimal(14, 2)
+  currency           String              @default("NPR")
+  createdById        String
+  createdBy          User                @relation("ProjectCreator", fields: [createdById], references: [id])
+  archivedAt         DateTime?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  members            ProjectMember[]
+  milestones         ProjectMilestone[]
+  budgetLines        ProjectBudgetLine[]
+  expenses           ProjectExpense[]
+  revenues           ProjectRevenue[]
+  tasks              WorkTask[]
+
+  @@index([status, plannedEnd])
+  @@index([type, status])
+  @@index([managerId, status])
+  @@index([customerId])
+  @@index([branchId])
+}
+
+model ProjectMember {
+  projectId         String
+  project           Project           @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  userId            String
+  user              User              @relation("ProjectMemberUser", fields: [userId], references: [id], onDelete: Cascade)
+  role              ProjectMemberRole @default(MEMBER)
+  allocationPercent Int?
+  hourlyCost        Decimal?          @db.Decimal(10, 2)
+  joinedAt          DateTime          @default(now())
+
+  @@id([projectId, userId])
+  @@index([userId])
+}
+
+model ProjectMilestone {
+  id          String                 @id @default(cuid())
+  projectId   String
+  project     Project                @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  dueDate     DateTime?
+  completedAt DateTime?
+  status      ProjectMilestoneStatus @default(PENDING)
+  weight      Int                    @default(1)
+  sortOrder   Int                    @default(0)
+  createdAt   DateTime               @default(now())
+  updatedAt   DateTime               @updatedAt
+  tasks       WorkTask[]
+
+  @@index([projectId, sortOrder])
+  @@index([status, dueDate])
+}
+
+model ProjectBudgetLine {
+  id            String              @id @default(cuid())
+  projectId     String
+  project       Project             @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  category      ProjectCostCategory
+  description   String
+  plannedAmount Decimal             @db.Decimal(14, 2)
+  createdAt     DateTime            @default(now())
+  updatedAt     DateTime            @updatedAt
+  expenses      ProjectExpense[]
+
+  @@index([projectId, category])
+}
+
+model ProjectExpense {
+  id              String                @id @default(cuid())
+  projectId       String
+  project         Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  budgetLineId    String?
+  budgetLine      ProjectBudgetLine?    @relation(fields: [budgetLineId], references: [id], onDelete: SetNull)
+  category        ProjectCostCategory
+  description     String
+  amount          Decimal               @db.Decimal(14, 2)
+  incurredOn      DateTime
+  vendor          String?
+  reference       String?
+  status          ProjectApprovalStatus @default(PENDING)
+  submittedById   String
+  submittedBy     User                  @relation("ProjectExpenseSubmitter", fields: [submittedById], references: [id])
+  approvedById    String?
+  approvedBy      User?                 @relation("ProjectExpenseApprover", fields: [approvedById], references: [id])
+  approvedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
+
+  @@index([projectId, status, incurredOn])
+  @@index([projectId, category])
+  @@index([submittedById])
+}
+
+model ProjectRevenue {
+  id          String               @id @default(cuid())
+  projectId   String
+  project     Project              @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  description String
+  amount      Decimal              @db.Decimal(14, 2)
+  status      ProjectRevenueStatus @default(PLANNED)
+  dueOn       DateTime?
+  invoicedOn  DateTime?
+  receivedOn  DateTime?
+  reference   String?
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+
+  @@index([projectId, status])
+}

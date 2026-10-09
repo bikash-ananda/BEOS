@@ -1,15 +1,16 @@
 model Customer {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   name      String
-  email     String   @unique
+  email     String    @unique
   phone     String?
   address   String?
   city      String?
   country   String?
   status    String // Active, Inactive, Blocked
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
   orders    Order[]
+  projects  Project[]
 }
 
 model Order {

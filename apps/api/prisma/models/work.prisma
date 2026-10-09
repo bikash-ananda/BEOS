@@ -139,11 +139,16 @@ model WorkTask {
   assignees    TaskAssignee[]
   comments     TaskComment[]
   attachments  TaskAttachment[]
+  projectId    String?
+  project      Project?           @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  milestoneId  String?
+  milestone    ProjectMilestone?  @relation(fields: [milestoneId], references: [id], onDelete: SetNull)
 
   @@index([status, dueAt])
   @@index([createdById, createdAt])
   @@index([meetingId, createdAt])
   @@index([agendaItemId, createdAt])
+  @@index([projectId, status])
 }
 
 model TaskAssignee {

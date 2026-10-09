@@ -21,6 +21,11 @@ export const PERMISSION_KEYS = {
   customersRead: 'customers.read',
   customersWrite: 'customers.write',
   customersManage: 'customers.manage',
+  projectsRead: 'projects.read',
+  projectsWrite: 'projects.write',
+  projectsManage: 'projects.manage',
+  projectsFinance: 'projects.finance',
+  projectsApprove: 'projects.approve',
 } as const;
 
 export type PermissionKey =
@@ -75,6 +80,26 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
   {
     key: PERMISSION_KEYS.customersManage,
     description: 'Deactivate and block customers',
+  },
+  {
+    key: PERMISSION_KEYS.projectsRead,
+    description: 'Read projects you belong to',
+  },
+  {
+    key: PERMISSION_KEYS.projectsWrite,
+    description: 'Create and edit projects, milestones and members',
+  },
+  {
+    key: PERMISSION_KEYS.projectsManage,
+    description: 'Manage all projects, status and archive',
+  },
+  {
+    key: PERMISSION_KEYS.projectsFinance,
+    description: 'View and enter project budgets, costs and revenue',
+  },
+  {
+    key: PERMISSION_KEYS.projectsApprove,
+    description: 'Approve or reject project expenses',
   },
 ];
 

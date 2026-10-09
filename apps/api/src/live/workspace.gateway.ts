@@ -10,6 +10,7 @@ import { parse } from 'cookie';
 import type { Server, Socket } from 'socket.io';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { ACCESS_COOKIE } from '../auth/auth.constants';
+import { DevAuthService } from '../auth/dev-auth.service';
 import { AuthTokenService } from '../auth/auth-token.service';
 import { WorkspaceEventsService } from './workspace-events.service';
 
@@ -36,6 +37,7 @@ export class WorkspaceGateway implements OnGatewayInit, OnGatewayConnection {
 
   constructor(
     private readonly tokens: AuthTokenService,
+    private readonly devAuth: DevAuthService,
     private readonly events: WorkspaceEventsService,
   ) {}
 
@@ -45,6 +47,19 @@ export class WorkspaceGateway implements OnGatewayInit, OnGatewayConnection {
 
   async handleConnection(client: AuthenticatedSocket) {
     try {
+      if (process.env.DEV_AUTH_BYPASS === 'true') {
+        const user = await this.devAuth.getUser();
+        if (!user.permissions.includes('workspace.access')) {
+          throw new Error('Local development user lacks workspace access');
+        }
+        client.data.user = user;
+        await client.join(`user:${user.id}`);
+        client.emit('workspace:ready', {
+          connectedAt: new Date().toISOString(),
+        });
+        return;
+      }
+
       const token = parse(client.handshake.headers.cookie ?? '')[ACCESS_COOKIE];
       if (!token) throw new Error('Missing access cookie');
       const user = await this.tokens.authenticate(token);

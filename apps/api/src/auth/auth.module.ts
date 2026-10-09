@@ -6,6 +6,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { Environment } from '../config/environment';
 import { AuthController } from './auth.controller';
 import { AuthCookieService } from './auth-cookie.service';
+import { DevAuthService } from './dev-auth.service';
 import { AuthService } from './auth.service';
 import { AuthTokenService } from './auth-token.service';
 import { AccessTokenGuard } from './guards/access-token.guard';
@@ -43,6 +44,7 @@ import { PasswordService } from './password.service';
     AuthService,
     AuthTokenService,
     AuthCookieService,
+    DevAuthService,
     InvitationService,
     PasswordResetService,
     PasswordService,
@@ -50,6 +52,6 @@ import { PasswordService } from './password.service';
     { provide: APP_GUARD, useClass: AccessTokenGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
-  exports: [AuthTokenService],
+  exports: [AuthTokenService, DevAuthService],
 })
 export class AuthModule {}

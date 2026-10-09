@@ -12,6 +12,7 @@ describe('environment configuration', () => {
     expect(environment.API_PORT).toBe(3001);
     expect(environment.WEB_ORIGIN).toBe('http://localhost:3000');
     expect(environment.AUTH_COOKIE_SECURE).toBe(false);
+    expect(environment.DEV_AUTH_BYPASS).toBe(false);
     expect(environment.API_RATE_LIMIT).toBe(100);
     expect(environment.FILE_USER_QUOTA_BYTES).toBe(1_073_741_824);
   });
@@ -51,6 +52,16 @@ describe('environment configuration', () => {
         NODE_ENV: 'production',
       }),
     ).toThrow('AUTH_COOKIE_SECURE must be true in production');
+  });
+
+  it('rejects the development auth bypass outside development', () => {
+    expect(() =>
+      validateEnvironment({
+        ...baseEnvironment,
+        NODE_ENV: 'test',
+        DEV_AUTH_BYPASS: 'true',
+      }),
+    ).toThrow('DEV_AUTH_BYPASS can only be enabled in development');
   });
 
   it('parses multiple allowed web origins', () => {

@@ -8,6 +8,7 @@ const environmentSchema = z.object({
   NODE_ENV: z
     .enum(['development', 'test', 'production'])
     .default('development'),
+  DEV_AUTH_BYPASS: booleanFromEnvironment.default(false),
   DATABASE_URL: z.string().url().startsWith('postgresql://'),
   API_PORT: z.coerce.number().int().min(1).max(65_535).default(3001),
   API_RATE_LIMIT: z.coerce.number().int().min(1).max(10_000).default(100),
@@ -104,6 +105,13 @@ export function validateEnvironment(
     !result.data.AUTH_COOKIE_SECURE
   ) {
     throw new Error('AUTH_COOKIE_SECURE must be true in production');
+  }
+
+  if (
+    result.data.DEV_AUTH_BYPASS &&
+    result.data.NODE_ENV !== 'development'
+  ) {
+    throw new Error('DEV_AUTH_BYPASS can only be enabled in development');
   }
 
   if (

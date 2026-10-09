@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { PUBLIC_SITE_URL } from "@/lib/site";
+import SiteFooter from "@/site/components/SiteFooter";
+import SiteHeader from "@/site/components/SiteHeader";
+import { getContent } from "@/site/content";
+import { LANG_META, SITE_LANGS, isSiteLang } from "@/site/languages";
+import "./site.css";
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return SITE_LANGS.map((lang) => ({ lang }));
+}
+
+type LayoutProps = { children: ReactNode; params: Promise<{ lang: string }> };
+
+export async function generateMetadata({
+  params,
+}: Pick<LayoutProps, "params">): Promise<Metadata> {
+  const { lang } = await params;
+  const base = { metadataBase: new URL(PUBLIC_SITE_URL.toString()) };
+  if (!isSiteLang(lang)) return base;
+  const c = getContent(lang);
+  return {
+    ...base,
+    title: {
+      default: `${c.meta.siteName} — ${c.meta.tagline}`,
+      template: `%s | ${c.meta.siteName}`,
+    },
+    description: c.meta.description,
+  };
+}
+
+export default async function LangLayout({ children, params }: LayoutProps) {
+  const { lang } = await params;
+  if (!isSiteLang(lang)) notFound();
+  const c = getContent(lang);
+  const base = `/${lang}`;
+
+  const nav = [
+    { href: `${base}/services`, label: c.nav.services },
+    { href: `${base}/global-services`, label: c.nav.global },
+    { href: `${base}/industries`, label: c.nav.industries },
+    { href: `${base}/projects`, label: c.nav.projects },
+    { href: `${base}/about`, label: c.nav.about },
+    { href: `${base}/contact`, label: c.nav.contact },
+  ];
+
+  return (
+    <div className="site" lang={lang} dir={LANG_META[lang].dir}>
+      <a className="s-skip" href="#content">
+        {c.common.skipToContent}
+      </a>
+      <SiteHeader
+        lang={lang}
+        brand={c.meta.siteName}
+        nav={nav}
+        cta={{ href: `${base}/contact`, label: c.common.requestQuote }}
+        labels={{
+          menu: c.common.menu,
+          closeMenu: c.common.closeMenu,
+          language: c.common.language,
+        }}
+      />
+      <main id="content">{children}</main>
+      <SiteFooter lang={lang} c={c} />
+    </div>
+  );
+}

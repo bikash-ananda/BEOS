@@ -1,0 +1,26 @@
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  QUALIFIED
+  CLOSED
+  SPAM
+}
+
+model PublicEnquiry {
+  id        String        @id @default(cuid())
+  name      String
+  email     String
+  company   String?
+  country   String
+  need      String
+  message   String
+  lang      String        @default("en")
+  status    EnquiryStatus @default(NEW)
+  ipHash    String?
+  userAgent String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  @@index([status, createdAt])
+  @@index([email])
+}

@@ -1,4 +1,4 @@
-ΓÇëERR_PNPM_RECURSIVE_EXEC_FIRST_FAILΓÇë Command failed with exit code 1: prisma migrate diff --from-schema C:\Users\Dell\AppData\Local\Temp\prisma-old --to-schema prisma --script
+ΓÇëERR_PNPM_RECURSIVE_EXEC_FIRST_FAILΓÇë Command failed with exit code 1: prisma migrate diff --from-schema C:\Users\Dell\AppData\Local\Temp\prisma-old2 --to-schema prisma --script
 System.Management.Automation.RemoteException
 Error: 
 unknown or unexpected option: --from-schema
@@ -42,4 +42,4 @@ System.Management.Automation.RemoteException
 System.Management.Automation.RemoteException
 undefined
 C:\Users\Dell\OneDrive\Desktop\BEOS\apps\api:
-ΓÇëERR_PNPM_RECURSIVE_EXEC_FIRST_FAILΓÇë Command failed with exit code 1: prisma migrate diff --from-schema C:\Users\Dell\AppData\Local\Temp\prisma-old --to-schema prisma --script
+ΓÇëERR_PNPM_RECURSIVE_EXEC_FIRST_FAILΓÇë Command failed with exit code 1: prisma migrate diff --from-schema C:\Users\Dell\AppData\Local\Temp\prisma-old2 --to-schema prisma --script

@@ -57,6 +57,7 @@ export default function SiteFooter({
         <span className="s-footer-links">
           <Link href={`/${lang}/privacy`}>{c.footer.privacy}</Link>
           <Link href={`/${lang}/terms`}>{c.footer.terms}</Link>
+          <Link href={`/${lang}/credits`}>{c.footer.credits}</Link>
           <Link href="/login">{c.common.staffSignIn}</Link>
         </span>
       </div>

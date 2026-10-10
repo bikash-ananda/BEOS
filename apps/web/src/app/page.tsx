@@ -1,31 +1,27 @@
-﻿import MitraExperience from "@/components/mitra/MitraExperience";
-import { PUBLIC_SITE_URL } from "@/lib/site";
+import type { Metadata } from "next";
+import Link from "next/link";
+import SiteRootRedirect from "@/components/site-root-redirect";
+import { LANG_META, SITE_LANGS } from "@/site/languages";
 
-const organizationStructuredData = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Mitra",
-  legalName: "Bikash Engineering Pvt. Ltd.",
-  url: PUBLIC_SITE_URL.toString(),
-  description:
-    "Engineering, technology and innovation services from Pokhara, Nepal.",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Pokhara",
-    addressCountry: "NP",
-  },
+export const metadata: Metadata = {
+  title: "Bikash Engineering",
+  alternates: { canonical: "/en" },
 };
 
-export default function Home() {
+export default function RootPage() {
   return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(organizationStructuredData).replace(/</g, "\\u003c"),
-        }}
-      />
-      <MitraExperience />
-    </>
+    <main style={{ padding: "3rem 1.5rem", fontFamily: "system-ui, sans-serif" }}>
+      <SiteRootRedirect />
+      <h1>Bikash Engineering</h1>
+      <ul style={{ display: "flex", gap: "1rem", flexWrap: "wrap", listStyle: "none", padding: 0 }}>
+        {SITE_LANGS.map((code) => (
+          <li key={code}>
+            <Link href={`/${code}`} lang={code}>
+              {LANG_META[code].native}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </main>
   );
 }

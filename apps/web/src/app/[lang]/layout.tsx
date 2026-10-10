@@ -1,4 +1,10 @@
 import type { Metadata } from "next";
+import {
+  Bricolage_Grotesque,
+  Figtree,
+  Noto_Sans_Arabic,
+  Noto_Sans_Devanagari,
+} from "next/font/google";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { PUBLIC_SITE_URL } from "@/lib/site";
@@ -7,6 +13,36 @@ import SiteHeader from "@/site/components/SiteHeader";
 import { getContent } from "@/site/content";
 import { LANG_META, SITE_LANGS, isSiteLang } from "@/site/languages";
 import "./site.css";
+
+const display = Bricolage_Grotesque({
+  subsets: ["latin"],
+  variable: "--f-display",
+  display: "swap",
+});
+const body = Figtree({
+  subsets: ["latin"],
+  variable: "--f-body",
+  display: "swap",
+});
+const devanagari = Noto_Sans_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--f-deva",
+  display: "swap",
+  preload: false,
+});
+const arabic = Noto_Sans_Arabic({
+  subsets: ["arabic"],
+  variable: "--f-arab",
+  display: "swap",
+  preload: false,
+});
+
+const fontClasses = [
+  display.variable,
+  body.variable,
+  devanagari.variable,
+  arabic.variable,
+].join(" ");
 
 export const dynamicParams = false;
 
@@ -26,7 +62,7 @@ export async function generateMetadata({
   return {
     ...base,
     title: {
-      default: `${c.meta.siteName} — ${c.meta.tagline}`,
+      default: `${c.meta.siteName} - ${c.meta.tagline}`,
       template: `%s | ${c.meta.siteName}`,
     },
     description: c.meta.description,
@@ -49,7 +85,11 @@ export default async function LangLayout({ children, params }: LayoutProps) {
   ];
 
   return (
-    <div className="site" lang={lang} dir={LANG_META[lang].dir}>
+    <div
+      className={`site ${fontClasses}`}
+      lang={lang}
+      dir={LANG_META[lang].dir}
+    >
       <a className="s-skip" href="#content">
         {c.common.skipToContent}
       </a>

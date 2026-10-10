@@ -47,3 +47,7 @@ apps/web/beos-frontend.zip
 
 .env.production
 .env
+
+.env.local
+
+.env.local

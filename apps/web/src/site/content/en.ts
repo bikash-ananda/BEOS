@@ -87,6 +87,17 @@ export const en = {
     ctaText:
       "Send a short brief. An engineer will reply with questions or a proposed approach.",
   },
+  planner: {
+    title: "When can we talk?",
+    cityLabel: "Your city",
+    autoLabel: "My current location",
+    yourHours: "Your working day",
+    ourHours: "Our working day in Nepal",
+    shared: "Shared hours",
+    resultSome: "Shared hours: {from} to {to} your time.",
+    resultNone: "No shared office hours. We arrange early or late calls.",
+    note: "Based on working days of {start}:00 to {end}:00 in both places, using today's time zone rules.",
+  },
   about: {
     title: "About Bikash Engineering",
     lead: "Bikash Engineering Pvt. Ltd. is an engineering and technology company based in Pokhara, Nepal. We combine traditional engineering disciplines with modern electronics, software and IoT.",
@@ -347,6 +358,7 @@ export const en = {
     contactTitle: "Contact",
     privacy: "Privacy",
     terms: "Terms",
+    credits: "Photo credits",
   },
   notFound: {
     title: "Page not found",

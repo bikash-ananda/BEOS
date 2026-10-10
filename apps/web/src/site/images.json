@@ -1,0 +1,145 @@
+{
+    "hero":  {
+                 "file":  "/site/hero.svg",
+                 "small":  "/site/hero.svg",
+                 "width":  2000,
+                 "height":  1250,
+                 "alt":  "hero",
+                 "color":  "#0b3a3f",
+                 "photographer":  "Placeholder",
+                 "photographerUrl":  "",
+                 "photoUrl":  ""
+             },
+    "electrical":  {
+                       "file":  "/site/electrical.svg",
+                       "small":  "/site/electrical.svg",
+                       "width":  2000,
+                       "height":  1250,
+                       "alt":  "electrical",
+                       "color":  "#11494f",
+                       "photographer":  "Placeholder",
+                       "photographerUrl":  "",
+                       "photoUrl":  ""
+                   },
+    "electronics":  {
+                        "file":  "/site/electronics.svg",
+                        "small":  "/site/electronics.svg",
+                        "width":  2000,
+                        "height":  1250,
+                        "alt":  "electronics",
+                        "color":  "#1c8a8f",
+                        "photographer":  "Placeholder",
+                        "photographerUrl":  "",
+                        "photoUrl":  ""
+                    },
+    "iot":  {
+                "file":  "/site/iot.svg",
+                "small":  "/site/iot.svg",
+                "width":  2000,
+                "height":  1250,
+                "alt":  "iot",
+                "color":  "#0e4a50",
+                "photographer":  "Placeholder",
+                "photographerUrl":  "",
+                "photoUrl":  ""
+            },
+    "mechanical":  {
+                       "file":  "/site/mechanical.svg",
+                       "small":  "/site/mechanical.svg",
+                       "width":  2000,
+                       "height":  1250,
+                       "alt":  "mechanical",
+                       "color":  "#16656a",
+                       "photographer":  "Placeholder",
+                       "photographerUrl":  "",
+                       "photoUrl":  ""
+                   },
+    "civil":  {
+                  "file":  "/site/civil.svg",
+                  "small":  "/site/civil.svg",
+                  "width":  2000,
+                  "height":  1250,
+                  "alt":  "civil",
+                  "color":  "#0b3a3f",
+                  "photographer":  "Placeholder",
+                  "photographerUrl":  "",
+                  "photoUrl":  ""
+              },
+    "architecture":  {
+                         "file":  "/site/architecture.svg",
+                         "small":  "/site/architecture.svg",
+                         "width":  2000,
+                         "height":  1250,
+                         "alt":  "architecture",
+                         "color":  "#1a7176",
+                         "photographer":  "Placeholder",
+                         "photographerUrl":  "",
+                         "photoUrl":  ""
+                     },
+    "research":  {
+                     "file":  "/site/research.svg",
+                     "small":  "/site/research.svg",
+                     "width":  2000,
+                     "height":  1250,
+                     "alt":  "research",
+                     "color":  "#11494f",
+                     "photographer":  "Placeholder",
+                     "photographerUrl":  "",
+                     "photoUrl":  ""
+                 },
+    "global":  {
+                   "file":  "/site/global.svg",
+                   "small":  "/site/global.svg",
+                   "width":  2000,
+                   "height":  1250,
+                   "alt":  "global",
+                   "color":  "#0e4a50",
+                   "photographer":  "Placeholder",
+                   "photographerUrl":  "",
+                   "photoUrl":  ""
+               },
+    "solar":  {
+                  "file":  "/site/solar.svg",
+                  "small":  "/site/solar.svg",
+                  "width":  2000,
+                  "height":  1250,
+                  "alt":  "solar",
+                  "color":  "#1c8a8f",
+                  "photographer":  "Placeholder",
+                  "photographerUrl":  "",
+                  "photoUrl":  ""
+              },
+    "team":  {
+                 "file":  "/site/team.svg",
+                 "small":  "/site/team.svg",
+                 "width":  2000,
+                 "height":  1250,
+                 "alt":  "team",
+                 "color":  "#16656a",
+                 "photographer":  "Placeholder",
+                 "photographerUrl":  "",
+                 "photoUrl":  ""
+             },
+    "pokhara":  {
+                    "file":  "/site/pokhara.svg",
+                    "small":  "/site/pokhara.svg",
+                    "width":  2000,
+                    "height":  1250,
+                    "alt":  "pokhara",
+                    "color":  "#0b3a3f",
+                    "photographer":  "Placeholder",
+                    "photographerUrl":  "",
+                    "photoUrl":  ""
+                },
+    "workshop":  {
+                     "file":  "/site/workshop.svg",
+                     "small":  "/site/workshop.svg",
+                     "width":  2000,
+                     "height":  1250,
+                     "alt":  "workshop",
+                     "color":  "#11494f",
+                     "photographer":  "Placeholder",
+                     "photographerUrl":  "",
+                     "photoUrl":  ""
+                 }
+}

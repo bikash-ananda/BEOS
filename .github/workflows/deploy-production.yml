@@ -1,0 +1,190 @@
+name: Deploy MITRA to Contabo
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      migrations_backed_up:
+        description: Confirm the coordinated production backup before deploying database migrations.
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: mitra-beos-production
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        run: |
+          docker buildx create --name beos-builder --driver docker-container --use
+          docker buildx inspect --bootstrap
+
+      - name: Log in to GitHub Container Registry
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Build and publish API image
+        run: >-
+          docker buildx build --platform linux/amd64
+          --file deploy/Dockerfile.api
+          --tag ghcr.io/bikash-ananda/beos-api:${GITHUB_SHA}
+          --push .
+
+      - name: Build and publish web image
+        run: >-
+          docker buildx build --platform linux/amd64
+          --file deploy/Dockerfile.web
+          --tag ghcr.io/bikash-ananda/beos-web:${GITHUB_SHA}
+          --push .
+
+  deploy:
+    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Configure SSH and pull images
+        env:
+          VPS_HOST: ${{ secrets.BEOS_VPS_HOST }}
+          VPS_USER: ${{ secrets.BEOS_VPS_USER }}
+          VPS_PORT: ${{ vars.BEOS_VPS_SSH_PORT || '22' }}
+          VPS_SSH_PRIVATE_KEY: ${{ secrets.BEOS_VPS_SSH_PRIVATE_KEY }}
+          VPS_KNOWN_HOSTS: ${{ secrets.BEOS_VPS_KNOWN_HOSTS }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_SHA: ${{ github.sha }}
+          ALLOW_MIGRATION_DEPLOY: ${{ inputs.migrations_backed_up || 'false' }}
+        run: |
+          set -euo pipefail
+          : "${VPS_HOST:?Set the BEOS_VPS_HOST repository secret}"
+          : "${VPS_USER:?Set the BEOS_VPS_USER repository secret}"
+          : "${VPS_SSH_PRIVATE_KEY:?Set the BEOS_VPS_SSH_PRIVATE_KEY repository secret}"
+          : "${VPS_KNOWN_HOSTS:?Set the BEOS_VPS_KNOWN_HOSTS repository secret}"
+          : "${REGISTRY_TOKEN:?GitHub did not provide the package token}"
+          [[ "$VPS_PORT" =~ ^[0-9]{1,5}$ ]] && (( VPS_PORT > 0 && VPS_PORT <= 65535 ))
+          [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
+          [[ "$ALLOW_MIGRATION_DEPLOY" == true || "$ALLOW_MIGRATION_DEPLOY" == false ]]
+
+          key_path="$RUNNER_TEMP/beos-vps-key"
+          known_hosts_path="$RUNNER_TEMP/beos-known-hosts"
+          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$key_path"
+          printf '%s\n' "$VPS_KNOWN_HOSTS" > "$known_hosts_path"
+          chmod 600 "$key_path" "$known_hosts_path"
+          ssh-keygen -F "[$VPS_HOST]:$VPS_PORT" -f "$known_hosts_path" >/dev/null
+
+          ssh_options=(-i "$key_path" -p "$VPS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts_path")
+          remote_docker_config="/tmp/beos-ghcr-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "test ! -e '$remote_docker_config' && install -d -m 700 '$remote_docker_config'"
+          printf '%s' "$REGISTRY_TOKEN" | ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "DOCKER_CONFIG='$remote_docker_config' docker login ghcr.io --username '$GITHUB_ACTOR' --password-stdin"
+          ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "DOCKER_CONFIG='$remote_docker_config' RELEASE_SHA='$RELEASE_SHA' ALLOW_MIGRATION_DEPLOY='$ALLOW_MIGRATION_DEPLOY' bash -s" <<'REMOTE'
+          set -euo pipefail
+          cleanup_registry_auth() {
+            docker logout ghcr.io >/dev/null 2>&1 || true
+            rm -f -- "$DOCKER_CONFIG/config.json"
+            rmdir -- "$DOCKER_CONFIG" 2>/dev/null || true
+          }
+          trap cleanup_registry_auth EXIT
+
+          deploy_root=/opt/mitra-beos
+          app_dir="$deploy_root/app"
+          runtime_env="$deploy_root/.env.production"
+          test -r "$runtime_env" || { echo "Missing runtime env file: $runtime_env" >&2; exit 1; }
+          test -d "$deploy_root" && test -w "$deploy_root" || { echo "Deployment user must own $deploy_root" >&2; exit 1; }
+          command -v docker >/dev/null
+          command -v git >/dev/null
+          command -v ss >/dev/null
+          docker compose version >/dev/null
+
+          for port in 80 443; do
+            listeners="$(ss -H -ltn "sport = :$port")"
+            if [ -n "$listeners" ]; then
+              containers="$(docker ps --filter "publish=$port" --format '{{.Names}}')"
+              if [ -z "$containers" ]; then
+                echo "Port $port has a host listener; refusing deployment to protect existing services." >&2
+                exit 1
+              fi
+              while IFS= read -r container; do
+                case "$container" in
+                  mitra-beos-web-*) ;;
+                  *) echo "Port $port is used by another container ($container); refusing deployment." >&2; exit 1 ;;
+                esac
+              done <<< "$containers"
+            fi
+          done
+
+          if [ -e "$app_dir" ] && [ ! -d "$app_dir/.git" ]; then
+            echo "Refusing to use existing non-repository path: $app_dir" >&2
+            exit 1
+          fi
+          if [ ! -d "$app_dir/.git" ]; then
+            git clone --no-checkout https://github.com/bikash-ananda/BEOS.git "$app_dir"
+          fi
+          origin="$(git -C "$app_dir" remote get-url origin)"
+          case "$origin" in
+            https://github.com/bikash-ananda/BEOS.git|git@github.com:bikash-ananda/BEOS.git) ;;
+            *) echo "Refusing to update unexpected origin: $origin" >&2; exit 1 ;;
+          esac
+          git -C "$app_dir" fetch --quiet --no-tags origin main
+
+          previous_sha=""
+          if [ -r "$deploy_root/deployed-sha" ]; then
+            previous_sha="$(cat "$deploy_root/deployed-sha")"
+          fi
+          migrations_changed=true
+          if [[ "$previous_sha" =~ ^[0-9a-f]{40}$ ]] && git -C "$app_dir" cat-file -e "$previous_sha^{commit}" 2>/dev/null && git -C "$app_dir" merge-base --is-ancestor "$previous_sha" "$RELEASE_SHA"; then
+            if git -C "$app_dir" diff --quiet "$previous_sha" "$RELEASE_SHA" -- apps/api/prisma/migrations; then
+              migrations_changed=false
+            fi
+          fi
+          if [ "$migrations_changed" = true ] && [ "$ALLOW_MIGRATION_DEPLOY" != true ]; then
+            echo "New or unverified database migrations are pending. Back up the database and files, then dispatch this workflow with migrations_backed_up=true." >&2
+            exit 1
+          fi
+
+          git -C "$app_dir" checkout --quiet --detach --force "$RELEASE_SHA"
+
+          if [ -e "$app_dir/.env.production" ] && [ ! -L "$app_dir/.env.production" ]; then
+            echo "Refusing to replace a non-symlink $app_dir/.env.production" >&2
+            exit 1
+          fi
+          ln -sfn "$runtime_env" "$app_dir/.env.production"
+          compose=(docker compose --project-name mitra-beos --env-file "$runtime_env" --file "$app_dir/docker-compose.prod.yml")
+          BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" config --quiet
+          BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" pull
+          cleanup_registry_auth
+          trap - EXIT
+
+          BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" up --detach --no-build --pull never
+          ready=0
+          for attempt in $(seq 1 36); do
+            if "${compose[@]}" exec --no-TTY api node -e 'fetch("http://127.0.0.1:3001/api/v1/ready").then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))' >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 5
+          done
+          if [ "$ready" -ne 1 ]; then
+            "${compose[@]}" ps
+            echo "API readiness failed for release $RELEASE_SHA" >&2
+            exit 1
+          fi
+          printf '%s\n' "$RELEASE_SHA" > "$deploy_root/deployed-sha"
+          echo "Deployed release $RELEASE_SHA"
+          REMOTE

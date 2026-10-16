@@ -12,7 +12,7 @@ import TeamCard, { TeamMember } from "./TeamCard";
  * image: "/mitra/team/bikash-ananda.jpg"
  */
 
-const teamMembers: TeamMember[] = [
+export const coreTeamMembers: TeamMember[] = [
   {
     id: "MITRA-ME-001",
     name: "Er. Laxmi Bhattarai",
@@ -22,7 +22,6 @@ const teamMembers: TeamMember[] = [
       "Mechanical Engineering · Machine Design · Fabrication · Automation",
     description:
       "Mechanical engineering and machine-development support for practical engineering, fabrication and automation projects.",
-    image: "/mitra/team/laxmi-bhattarai.jpg",
   },
 
   {
@@ -34,7 +33,6 @@ const teamMembers: TeamMember[] = [
       "Software Engineering · Digital Systems · Business Platforms · IT",
     description:
       "Leads software development and digital-system initiatives across MITRA platforms and technology projects.",
-    image: "/mitra/team/dhurba-subedi.jpg",
   },
 
   {
@@ -46,7 +44,6 @@ const teamMembers: TeamMember[] = [
       "Project Management · Operations · Engineering Coordination",
     description:
       "Coordinates company operations, projects, teams and engineering activities to support effective project delivery.",
-    image: "/mitra/team/kamal-baral.jpg",
   },
 
   {
@@ -58,7 +55,6 @@ const teamMembers: TeamMember[] = [
       "Electronics · Embedded Systems · PCB · Sensors · Electronic Systems",
     description:
       "Works on electronic systems, embedded technologies, sensors and practical electronics engineering projects.",
-    image: "/mitra/team/amosh-poudel.jpg",
   },
 
   {
@@ -70,7 +66,6 @@ const teamMembers: TeamMember[] = [
       "Computer Engineering · Software · Networks · Digital Systems",
     description:
       "Supports computer engineering, software, digital infrastructure and technology-system development.",
-    image: "/mitra/team/sandip-subedi.jpg",
   },
 
   {
@@ -82,7 +77,6 @@ const teamMembers: TeamMember[] = [
       "Civil Engineering · Structural Engineering · Infrastructure",
     description:
       "Works across civil and structural engineering requirements supporting infrastructure and multidisciplinary projects.",
-    image: "/mitra/team/research-thapa.jpg",
   },
 
   {
@@ -94,7 +88,6 @@ const teamMembers: TeamMember[] = [
       "Electrical Engineering · Power Systems · Control · Electrical Projects",
     description:
       "Supports electrical engineering, power, control and practical electrical-system projects.",
-    image: "/mitra/team/ganesh-neupane.jpg",
   },
 
   {
@@ -106,7 +99,6 @@ const teamMembers: TeamMember[] = [
       "IoT · Robotics · AI · Automation · Embedded Systems",
     description:
       "Leads development across IoT, robotics, AI-assisted systems, automation and connected engineering solutions.",
-    image: "/mitra/team/bikash-ananda.jpg",
   },
 ];
 
@@ -116,7 +108,7 @@ const teamMembers: TeamMember[] = [
  * These specialists support specific MITRA projects
  * according to technical requirements.
  */
-const projectSpecialists: TeamMember[] = [
+export const projectSpecialists: TeamMember[] = [
   {
     id: "MITRA-SUP-001",
     name: "Mr. Dharma Raj Bhattarai",
@@ -126,7 +118,6 @@ const projectSpecialists: TeamMember[] = [
       "Chemistry · Chemical Analysis · Project-Based Technical Support",
     description:
       "Provides specialist chemistry knowledge and technical support for projects requiring chemical and material-related expertise.",
-    image: "/mitra/team/dharma-raj-bhattarai.jpg",
   },
 
   {
@@ -138,8 +129,12 @@ const projectSpecialists: TeamMember[] = [
       "Veterinary Science · Animal Health · Wildlife & Agriculture Support",
     description:
       "Provides veterinary expertise for agriculture, livestock and wildlife-related technology and management projects.",
-    image: "/mitra/team/sudip-poudel.jpg",
   },
+];
+
+export const DEFAULT_TEAM_MEMBERS = [
+  ...coreTeamMembers,
+  ...projectSpecialists,
 ];
 
 export default function TeamSection() {
@@ -179,12 +174,12 @@ export default function TeamSection() {
             </div>
 
             <div className="hidden rounded-full bg-slate-100 px-4 py-2 text-xs font-bold text-slate-500 sm:block">
-              {teamMembers.length} Members
+              {coreTeamMembers.length} Members
             </div>
           </div>
 
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {teamMembers.map((member) => (
+            {coreTeamMembers.map((member) => (
               <TeamCard key={member.id} member={member} />
             ))}
           </div>

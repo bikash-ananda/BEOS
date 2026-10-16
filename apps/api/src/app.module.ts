@@ -19,6 +19,7 @@ import { KnowledgeModule } from './knowledge/knowledge.module';
 import { CustomersModule } from './customers/customers.module';
 import { EnquiriesModule } from './enquiries/enquiries.module';
 import { ProjectsModule } from './projects/projects.module';
+import { WebsiteContentModule } from './website-content/website-content.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ProjectsModule } from './projects/projects.module';
     CustomersModule,
     EnquiriesModule,
     ProjectsModule,
+    WebsiteContentModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

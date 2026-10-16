@@ -3,7 +3,7 @@
 import { useState } from "react";
 import ProjectCard, { Project } from "./ProjectCard";
 
-const runningProjects: Project[] = [
+export const runningProjects: Project[] = [
   {
     id: "MITRA-SF-001",
     title: "Smart Farming",
@@ -12,7 +12,7 @@ const runningProjects: Project[] = [
       "An integrated smart farming platform combining IoT sensors, agricultural monitoring, automation, robotics and intelligent decision support for practical modern farming.",
     technologies: ["IoT", "Sensors", "Robotics", "AI", "Automation"],
     status: "Running",
-    image: "/mitra/projects/smart-farming/smart-farming-01.jpg",
+    image: "/site/iot.svg",
   },
   {
     id: "MITRA-WM-001",
@@ -22,7 +22,7 @@ const runningProjects: Project[] = [
       "Technology-based wildlife management combining cameras, sensors, intelligent detection and automated responses to support agricultural and community protection.",
     technologies: ["AI", "Computer Vision", "Camera", "IoT", "Automation"],
     status: "Running",
-    image: "/mitra/projects/wildlife-management/wildlife-01.jpg",
+    image: "/site/research.svg",
   },
   {
     id: "MITRA-AHA-001",
@@ -32,7 +32,7 @@ const runningProjects: Project[] = [
       "AI-assisted systems designed to help people access information, complete tasks and interact with digital services more naturally.",
     technologies: ["AI", "LLM", "Automation", "Web", "Voice"],
     status: "Running",
-    image: "/mitra/projects/ai-human-assistance/ai-human-01.jpg",
+    image: "/site/hero.svg",
   },
   {
     id: "MITRA-RJS-001",
@@ -42,7 +42,7 @@ const runningProjects: Project[] = [
       "A digital platform concept connecting people, technical work and remote services through modern software and communication technologies.",
     technologies: ["Web", "Cloud", "AI", "Remote Operations"],
     status: "Running",
-    image: "/mitra/projects/remote-job-service/remote-job-01.jpg",
+    image: "/site/global.svg",
   },
   {
     id: "MITRA-EL-001",
@@ -52,7 +52,7 @@ const runningProjects: Project[] = [
       "Electrical engineering projects covering practical power, wiring, control, installation, maintenance and engineering system solutions.",
     technologies: ["Electrical", "Power", "Control", "Installation"],
     status: "Running",
-    image: "/mitra/projects/electrical/electrical-01.jpg",
+    image: "/site/electrical.svg",
   },
   {
     id: "MITRA-EE-001",
@@ -62,7 +62,7 @@ const runningProjects: Project[] = [
       "Electronic engineering work involving circuit development, embedded systems, PCB design, sensors, controllers and connected devices.",
     technologies: ["Electronics", "PCB", "Embedded", "Sensors", "IoT"],
     status: "Running",
-    image: "/mitra/projects/electronics/electronics-01.jpg",
+    image: "/site/electronics.svg",
   },
   {
     id: "MITRA-CE-001",
@@ -72,7 +72,7 @@ const runningProjects: Project[] = [
       "Civil engineering and construction work supporting practical infrastructure, structural development and engineering projects.",
     technologies: ["Civil", "Construction", "Infrastructure", "Engineering"],
     status: "Running",
-    image: "/mitra/projects/civil/civil-01.jpg",
+    image: "/site/civil.svg",
   },
   {
     id: "MITRA-ME-001",
@@ -82,7 +82,7 @@ const runningProjects: Project[] = [
       "Mechanical engineering projects combining machines, mechanisms, fabrication and automation for practical engineering applications.",
     technologies: ["Mechanical", "Machines", "Fabrication", "Automation"],
     status: "Running",
-    image: "/mitra/projects/mechanical/mechanical-01.jpg",
+    image: "/site/mechanical.svg",
   },
   {
     id: "MITRA-SW-001",
@@ -92,11 +92,11 @@ const runningProjects: Project[] = [
       "Custom software platforms, business systems, websites, digital services and intelligent applications for organizations and businesses.",
     technologies: ["Web", "Mobile", "AI", "Cloud", "Business Systems"],
     status: "Running",
-    image: "/mitra/projects/software/software-01.jpg",
+    image: "/site/hero.svg",
   },
 ];
 
-const upcomingProjects: Project[] = [
+export const upcomingProjects: Project[] = [
   {
     id: "MITRA-EN-001",
     title: "Power & Energy",
@@ -105,7 +105,7 @@ const upcomingProjects: Project[] = [
       "Research and engineering initiatives focused on practical power and energy systems for a more efficient and sustainable future.",
     technologies: ["Power", "Energy", "Automation", "Engineering"],
     status: "Upcoming",
-    image: "/mitra/projects/energy/energy-01.jpg",
+    image: "/site/solar.svg",
   },
   {
     id: "MITRA-SH-001",
@@ -115,7 +115,7 @@ const upcomingProjects: Project[] = [
       "Future renewable-energy projects exploring solar and hydro technologies, energy management and practical deployment in Nepal.",
     technologies: ["Solar", "Hydro", "Power Electronics", "Energy"],
     status: "Upcoming",
-    image: "/mitra/projects/energy/solar-hydro-01.jpg",
+    image: "/site/solar.svg",
   },
   {
     id: "MITRA-DC-001",
@@ -125,7 +125,7 @@ const upcomingProjects: Project[] = [
       "A future engineering direction combining electrical power, cooling, networking, monitoring, security and reliable digital infrastructure.",
     technologies: ["Power", "Cooling", "Networking", "IoT", "Infrastructure"],
     status: "Upcoming",
-    image: "/mitra/projects/data-centers/data-center-01.jpg",
+    image: "/site/workshop.svg",
   },
   {
     id: "MITRA-HR-001",
@@ -135,8 +135,13 @@ const upcomingProjects: Project[] = [
       "Long-term research into intelligent robotic systems combining mechanical design, electronics, embedded control, AI and human interaction.",
     technologies: ["Robotics", "AI", "Embedded", "Computer Vision", "Control"],
     status: "Upcoming",
-    image: "/mitra/projects/humanoid-robots/humanoid-01.jpg",
+    image: "/site/iot.svg",
   },
+];
+
+export const DEFAULT_PROJECTS: Project[] = [
+  ...runningProjects,
+  ...upcomingProjects,
 ];
 
 export default function ProjectSection() {

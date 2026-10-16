@@ -1220,6 +1220,70 @@ export interface paths {
         patch: operations["EnquiriesController_setStatus"];
         trace?: never;
     };
+    "/api/v1/website/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WebsiteContentController_publicContent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/media/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WebsiteContentController_media"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/manage/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["WebsiteContentController_manageContent"];
+        put: operations["WebsiteContentController_updateContent"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/website/manage/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["WebsiteContentController_uploadMedia"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/branches": {
         parameters: {
             query?: never;
@@ -1690,6 +1754,34 @@ export interface components {
         UpdateEnquiryStatusDto: {
             /** @enum {string} */
             status: "CLOSED" | "NEW" | "CONTACTED" | "QUALIFIED" | "SPAM";
+        };
+        WebsiteTeamMemberDto: {
+            id: string;
+            name: string;
+            position: string;
+            department: string;
+            specialization: string;
+            description: string;
+            image?: string;
+            published: boolean;
+        };
+        WebsiteProjectDto: {
+            id: string;
+            title: string;
+            category: string;
+            description: string;
+            technologies: string[];
+            /** @enum {string} */
+            status: "Running" | "Upcoming" | "Completed";
+            image?: string;
+            images?: string[];
+            /** Format: uri */
+            linkUrl?: string;
+            published: boolean;
+        };
+        UpdateWebsiteContentDto: {
+            teamMembers: components["schemas"]["WebsiteTeamMemberDto"][];
+            projects: components["schemas"]["WebsiteProjectDto"][];
         };
         CreateBranchDto: {
             name: string;
@@ -3979,6 +4071,97 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebsiteContentController_publicContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebsiteContentController_media: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebsiteContentController_manageContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebsiteContentController_updateContent: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateWebsiteContentDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    WebsiteContentController_uploadMedia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };

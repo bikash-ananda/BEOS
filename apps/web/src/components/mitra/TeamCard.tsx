@@ -1,16 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import type { WebsiteTeamMember } from "@/lib/public-content";
 
-export type TeamMember = {
-  id: string;
-  name: string;
-  position: string;
-  department: string;
-  specialization: string;
-  description: string;
-  image?: string;
-};
+export type TeamMember = WebsiteTeamMember;
 
 type TeamCardProps = {
   member: TeamMember;
@@ -26,6 +19,7 @@ export default function TeamCard({ member }: TeamCardProps) {
             src={member.image}
             alt={member.name}
             fill
+            unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
             className="object-cover object-center transition duration-700 group-hover:scale-105"
           />

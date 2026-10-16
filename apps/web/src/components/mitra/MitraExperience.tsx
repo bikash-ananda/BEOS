@@ -1,11 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { PublicLanguageProvider, usePublicLanguage } from "./PublicLanguageProvider";
 import MitraChat from "./MitraChat";
 import MitraEnquiryForm from "./MitraEnquiryForm";
 import PublicLanguageSwitcher from "./PublicLanguageSwitcher";
+import ProjectCard from "./ProjectCard";
+import TeamCard from "./TeamCard";
+import { DEFAULT_PROJECTS } from "./ProjectSection";
+import { DEFAULT_TEAM_MEMBERS } from "./TeamSection";
+import type { WebsiteContentData, WebsiteProject, WebsiteTeamMember } from "@/lib/public-content";
 
 const capabilityKeys = [
   "electrical",
@@ -18,20 +23,37 @@ const capabilityKeys = [
   "civil",
 ] as const;
 
-const expertiseKeys = [
-  "mechanical",
-  "softwareLead",
-  "electronics",
-  "computer",
-  "civil",
-  "electrical",
-  "robotics",
-  "manager",
-] as const;
-
 function PublicScreen() {
   const { messages } = usePublicLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [portfolioFilter, setPortfolioFilter] = useState<WebsiteProject["status"] | "All">("All");
+  const [websiteContent, setWebsiteContent] = useState<WebsiteContentData | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/v1/website/content", { cache: "no-store" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Public website content is unavailable");
+        return response.json() as Promise<WebsiteContentData>;
+      })
+      .then((content) => {
+        if (active) setWebsiteContent(content);
+      })
+      .catch(() => {
+        if (active) setWebsiteContent(null);
+      });
+    return () => { active = false; };
+  }, []);
+
+  const projects: WebsiteProject[] = websiteContent?.initialized
+    ? websiteContent.projects
+    : DEFAULT_PROJECTS;
+  const teamMembers: WebsiteTeamMember[] = websiteContent?.initialized
+    ? websiteContent.teamMembers
+    : DEFAULT_TEAM_MEMBERS;
+  const filteredProjects = portfolioFilter === "All"
+    ? projects
+    : projects.filter((project) => project.status === portfolioFilter);
 
   const scrollTo = (id: string) => {
     document.getElementById(id)?.scrollIntoView({
@@ -237,17 +259,37 @@ function PublicScreen() {
             <h2>{messages.projects.title}</h2>
             <p className="mitra-section-lead">{messages.projects.notice}</p>
           </div>
-          <div className="mitra-project-grid">
-            {messages.projects.focusAreas.map((area, index) => (
-              <article className="mitra-project mitra-interactive" key={area}>
-                <div className={`mitra-project-visual mitra-project-scene scene-${(index % 8) + 1}`}>
-                  <span aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
-                </div>
-                <h3>{area}</h3>
-                <p>{messages.projects.direction}</p>
-              </article>
-            ))}
+          <div className="mitra-portfolio-toolbar" aria-label="Filter projects">
+            {(["All", "Running", "Upcoming", "Completed"] as const).map((status) => {
+              const count = status === "All"
+                ? projects.length
+                : projects.filter((project) => project.status === status).length;
+              return (
+                <button
+                  key={status}
+                  type="button"
+                  className={portfolioFilter === status ? "is-active" : ""}
+                  onClick={() => setPortfolioFilter(status)}
+                  aria-pressed={portfolioFilter === status}
+                >
+                  {status === "Completed" ? "Finished" : status === "Running" ? "In progress" : status === "Upcoming" ? "Upcoming" : "All work"}
+                  <span>{count}</span>
+                </button>
+              );
+            })}
           </div>
+          {filteredProjects.length ? (
+            <div className="mitra-portfolio-grid">
+              {filteredProjects.map((project) => (
+                <ProjectCard key={project.id} project={project} />
+              ))}
+            </div>
+          ) : (
+            <div className="mitra-portfolio-empty">
+              <span>Portfolio update in progress</span>
+              <p>Our next project story will appear here soon.</p>
+            </div>
+          )}
         </section>
 
         <section id="technology" className="mitra-section mitra-technology">
@@ -323,12 +365,9 @@ function PublicScreen() {
             <h2>{messages.team.title}</h2>
             <p className="mitra-section-lead">{messages.team.description}</p>
           </div>
-          <div className="mitra-team-grid">
-            {expertiseKeys.map((role, index) => (
-              <article className="mitra-team-member" key={role}>
-                <span className="mitra-index">{String(index + 1).padStart(2, "0")}</span>
-                <div><h3>{messages.team.roles[role]}</h3></div>
-              </article>
+          <div className="mitra-team-grid mitra-people-grid">
+            {teamMembers.map((member) => (
+              <TeamCard key={member.id} member={member} />
             ))}
           </div>
         </section>

@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   ScrollText,
   Users,
+  PanelsTopLeft,
 } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
 import { useSession } from "../session-boundary";
@@ -16,8 +17,9 @@ import { RolesPanel } from "./roles-panel";
 import { UsersPanel } from "./users-panel";
 import { PermissionState } from "../ui";
 import { AuditPanel } from "./audit-panel";
+import { WebsiteContentPanel } from "./website-content-panel";
 
-type Tab = "users" | "invitations" | "roles" | "organization" | "audit";
+type Tab = "users" | "invitations" | "roles" | "organization" | "website" | "audit";
 
 export function AdminConsole() {
   const user = useSession();
@@ -29,6 +31,7 @@ export function AdminConsole() {
       user.permissions.includes("branches.manage") ||
       user.permissions.includes("departments.manage"),
     audit: user.permissions.includes("audit.read"),
+    website: user.permissions.includes("website-content.manage"),
   };
   const first = (Object.keys(allowed) as Tab[]).find((key) => allowed[key]);
   const [tab, setTab] = useState<Tab>(first ?? "users");
@@ -47,6 +50,7 @@ export function AdminConsole() {
     { key: "invitations", label: "Invitations", icon: MailPlus },
     { key: "roles", label: "Roles", icon: ShieldCheck },
     { key: "organization", label: "Organization", icon: Building2 },
+    { key: "website", label: "Website studio", icon: PanelsTopLeft },
     { key: "audit", label: "Audit", icon: ScrollText },
   ];
   const visibleTabs = tabs.filter(({ key }) => allowed[key]);
@@ -102,6 +106,7 @@ export function AdminConsole() {
         {tab === "invitations" && <InvitationsPanel />}
         {tab === "roles" && <RolesPanel />}
         {tab === "organization" && <OrganizationPanel />}
+        {tab === "website" && <WebsiteContentPanel />}
         {tab === "audit" && <AuditPanel />}
       </div>
       <div className="security-note">

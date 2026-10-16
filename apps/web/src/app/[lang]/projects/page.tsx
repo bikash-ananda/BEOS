@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import CtaBand from "@/site/components/CtaBand";
 import PageHead from "@/site/components/PageHead";
-import Photo from "@/site/components/Photo";
+import { PublicProjectsShowcase } from "@/components/mitra/public-website-showcases";
 import { getContent } from "@/site/content";
 import { isSiteLang } from "@/site/languages";
 import { pageMetadata } from "@/site/seo";
@@ -31,12 +31,10 @@ export default async function ProjectsPage({ params }: Props) {
         lead={c.projects.lead}
       />
       <section className="s-section">
-        <div className="s-container s-split">
-          <div>
-            <h2>{c.projects.emptyTitle}</h2>
-            <p className="s-lead">{c.projects.emptyText}</p>
-          </div>
-          <Photo name="workshop" className="s-photo" sizes="(min-width: 62rem) 560px, 100vw" />
+        <div className="s-container">
+          <h2>Featured project work</h2>
+          <p className="s-lead">Explore current initiatives, upcoming research, and completed work from our multidisciplinary team.</p>
+          <PublicProjectsShowcase contactHref={`${base}/contact`} />
         </div>
       </section>
       <CtaBand

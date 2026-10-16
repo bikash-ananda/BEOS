@@ -27,6 +27,7 @@ export const PERMISSION_KEYS = {
   projectsFinance: 'projects.finance',
   projectsApprove: 'projects.approve',
   enquiriesManage: 'enquiries.manage',
+  websiteContentManage: 'website-content.manage',
 } as const;
 
 export type PermissionKey =
@@ -105,6 +106,10 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
   {
     key: PERMISSION_KEYS.enquiriesManage,
     description: 'View and triage website enquiries',
+  },
+  {
+    key: PERMISSION_KEYS.websiteContentManage,
+    description: 'Manage public website team profiles, projects, and media',
   },
 ];
 

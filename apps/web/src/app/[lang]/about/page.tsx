@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import CtaBand from "@/site/components/CtaBand";
 import PageHead from "@/site/components/PageHead";
 import Photo from "@/site/components/Photo";
+import { PublicTeamShowcase } from "@/components/mitra/public-website-showcases";
 import { getContent } from "@/site/content";
 import { isSiteLang } from "@/site/languages";
 import { pageMetadata } from "@/site/seo";
@@ -54,6 +55,13 @@ export default async function AboutPage({ params }: Props) {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+      <section className="s-section">
+        <div className="s-container">
+          <h2>Meet the people behind the work</h2>
+          <p className="s-lead">Engineers, operators, and specialists bring their experience together to deliver practical solutions.</p>
+          <PublicTeamShowcase />
         </div>
       </section>
       <section className="s-loc">

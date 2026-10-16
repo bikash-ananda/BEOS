@@ -3628,6 +3628,93 @@
         ]
       }
     },
+    "/api/v1/website/content": {
+      "get": {
+        "operationId": "WebsiteContentController_publicContent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WebsiteContent"
+        ]
+      }
+    },
+    "/api/v1/website/media/{id}": {
+      "get": {
+        "operationId": "WebsiteContentController_media",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WebsiteContent"
+        ]
+      }
+    },
+    "/api/v1/website/manage/content": {
+      "get": {
+        "operationId": "WebsiteContentController_manageContent",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WebsiteContent"
+        ]
+      },
+      "put": {
+        "operationId": "WebsiteContentController_updateContent",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWebsiteContentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WebsiteContent"
+        ]
+      }
+    },
+    "/api/v1/website/manage/media": {
+      "post": {
+        "operationId": "WebsiteContentController_uploadMedia",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "WebsiteContent"
+        ]
+      }
+    },
     "/api/v1/identity/branches": {
       "get": {
         "operationId": "AdministrationController_listBranches",
@@ -5409,6 +5496,137 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "WebsiteTeamMemberDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "position": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "department": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "specialization": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1200
+          },
+          "image": {
+            "type": "string"
+          },
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "position",
+          "department",
+          "specialization",
+          "description",
+          "published"
+        ]
+      },
+      "WebsiteProjectDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1600
+          },
+          "technologies": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "Running",
+              "Upcoming",
+              "Completed"
+            ]
+          },
+          "image": {
+            "type": "string"
+          },
+          "images": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "linkUrl": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri"
+          },
+          "published": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "category",
+          "description",
+          "technologies",
+          "status",
+          "published"
+        ]
+      },
+      "UpdateWebsiteContentDto": {
+        "type": "object",
+        "properties": {
+          "teamMembers": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebsiteTeamMemberDto"
+            }
+          },
+          "projects": {
+            "maxItems": 80,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WebsiteProjectDto"
+            }
+          }
+        },
+        "required": [
+          "teamMembers",
+          "projects"
         ]
       },
       "CreateBranchDto": {

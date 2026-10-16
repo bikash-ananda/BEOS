@@ -61,6 +61,7 @@ model User {
   passwordResetsCreated    PasswordReset[]             @relation("PasswordResetCreator")
   notifications            Notification[]
   uploadedFiles            FileRecord[]                @relation("FileUploader")
+  websiteMedia             WebsiteMedia[]
   discussions              Discussion[]
   discussionComments       DiscussionComment[]
   discussionReactions      DiscussionReaction[]

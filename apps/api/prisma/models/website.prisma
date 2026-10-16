@@ -1,0 +1,20 @@
+model WebsiteContent {
+  id          String   @id
+  teamMembers Json     @default("[]") @db.JsonB
+  projects    Json     @default("[]") @db.JsonB
+  updatedAt   DateTime @updatedAt
+}
+
+model WebsiteMedia {
+  id           String   @id @default(cuid())
+  originalName String
+  storageKey   String   @unique
+  mimeType     String
+  sizeBytes    Int
+  sha256       String
+  uploadedById String
+  uploadedBy   User     @relation(fields: [uploadedById], references: [id], onDelete: Restrict)
+  createdAt    DateTime @default(now())
+
+  @@index([uploadedById, createdAt])
+}

@@ -1,21 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import { ExternalLink, Images, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import type { WebsiteProject } from "@/lib/public-content";
 
-export type ProjectStatus = "Running" | "Upcoming" | "Completed";
-
-export type Project = {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  technologies: string[];
-  status: ProjectStatus;
-  image?: string;
-};
+export type ProjectStatus = WebsiteProject["status"];
+export type Project = WebsiteProject;
 
 type ProjectCardProps = {
   project: Project;
+  contactHref?: string;
 };
 
 const statusStyles: Record<ProjectStatus, string> = {
@@ -24,16 +19,32 @@ const statusStyles: Record<ProjectStatus, string> = {
   Completed: "bg-blue-50 text-blue-700 border-blue-200",
 };
 
-export default function ProjectCard({ project }: ProjectCardProps) {
+export default function ProjectCard({ project, contactHref = "#contact" }: ProjectCardProps) {
+  const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const images = project.images?.length
+    ? project.images
+    : project.image
+      ? [project.image]
+      : [];
+  const cover = images[0];
+  useEffect(() => {
+    if (galleryIndex === null) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setGalleryIndex(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [galleryIndex]);
   return (
     <article className="group overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition duration-500 hover:-translate-y-2 hover:shadow-2xl">
       {/* Project image */}
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
-        {project.image ? (
+        {cover ? (
           <Image
-            src={project.image}
+            src={cover}
             alt={project.title}
             fill
+            unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
             className="object-cover transition duration-700 group-hover:scale-105"
           />
@@ -62,6 +73,16 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         >
           {project.status}
         </div>
+        {images.length > 1 && (
+          <button
+            type="button"
+            className="absolute bottom-4 right-4 inline-flex min-h-9 items-center gap-2 rounded-xl border border-white/20 bg-[#102b45]/80 px-3 text-xs font-bold text-white backdrop-blur transition hover:bg-[#e55a2f]"
+            onClick={() => setGalleryIndex(0)}
+            aria-label={`Open ${images.length} project images for ${project.title}`}
+          >
+            <Images size={15} /> {images.length} photos
+          </button>
+        )}
       </div>
 
       {/* Content */}
@@ -96,16 +117,44 @@ export default function ProjectCard({ project }: ProjectCardProps) {
             MITRA Engineering
           </span>
 
-          <button
-            type="button"
+          <a
+            href={project.linkUrl || contactHref}
+            target={project.linkUrl ? "_blank" : undefined}
+            rel={project.linkUrl ? "noreferrer" : undefined}
             className="inline-flex min-h-10 items-center gap-2 rounded-xl bg-[#102b45] px-4 py-2 text-sm font-bold text-white transition hover:bg-[#e55a2f]"
-            aria-label={`View ${project.title} project`}
+            aria-label={project.linkUrl ? `Open ${project.title} project link` : `Ask us about ${project.title}`}
           >
-            View project
-            <span aria-hidden="true">→</span>
-          </button>
+            {project.linkUrl ? "View project" : "Ask about project"}
+            {project.linkUrl ? <ExternalLink size={15} /> : <span aria-hidden="true">→</span>}
+          </a>
         </div>
       </div>
+      {galleryIndex !== null && (
+        <div
+          className="fixed inset-0 z-[100] grid place-items-center bg-[#081b2c]/95 p-5 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${project.title} image gallery`}
+          onClick={() => setGalleryIndex(null)}
+        >
+          <button
+            type="button"
+            className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/20 bg-white/10 text-white hover:bg-white/20"
+            aria-label="Close image gallery"
+            onClick={() => setGalleryIndex(null)}
+          ><X /></button>
+          <div className="w-full max-w-5xl" onClick={(event) => event.stopPropagation()}>
+            <div className="relative aspect-[16/10] overflow-hidden rounded-2xl bg-black/30">
+              <Image src={images[galleryIndex]} alt={`${project.title} photo ${galleryIndex + 1}`} fill unoptimized sizes="90vw" className="object-contain" />
+            </div>
+            <div className="mt-4 flex items-center justify-between text-sm font-semibold text-white/80">
+              <button type="button" disabled={galleryIndex === 0} onClick={() => setGalleryIndex((value) => Math.max(0, (value ?? 0) - 1))} className="rounded-lg border border-white/15 px-4 py-2 disabled:opacity-35">Previous</button>
+              <span>{galleryIndex + 1} / {images.length}</span>
+              <button type="button" disabled={galleryIndex === images.length - 1} onClick={() => setGalleryIndex((value) => Math.min(images.length - 1, (value ?? 0) + 1))} className="rounded-lg border border-white/15 px-4 py-2 disabled:opacity-35">Next</button>
+            </div>
+          </div>
+        </div>
+      )}
     </article>
   );
 }

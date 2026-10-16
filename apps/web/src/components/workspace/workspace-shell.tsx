@@ -43,6 +43,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
     "departments.manage",
     "invitations.manage",
     "audit.read",
+    "website-content.manage",
   ].some((permission) => user.permissions.includes(permission));
   const unread = useQuery({
     queryKey: ["notifications", "unread-count"],

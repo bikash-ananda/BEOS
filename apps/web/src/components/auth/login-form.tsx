@@ -74,7 +74,7 @@ export function LoginForm() {
         {form.formState.isSubmitting ? "Signing in…" : "Enter workspace"}
       </Button>
       <p className="form-help">
-        Need access? Ask a BEOS administrator for an invitation. If you received
+        Need access? Ask a Mitra administrator for an invitation. If you received
         a reset link, <Link href="/reset-password">use it here</Link>.
       </p>
     </form>

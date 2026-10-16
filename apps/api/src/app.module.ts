@@ -18,6 +18,7 @@ import { WorkModule } from './work/work.module';
 import { KnowledgeModule } from './knowledge/knowledge.module';
 import { CustomersModule } from './customers/customers.module';
 import { EnquiriesModule } from './enquiries/enquiries.module';
+import { ProjectsModule } from './projects/projects.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { EnquiriesModule } from './enquiries/enquiries.module';
     KnowledgeModule,
     CustomersModule,
     EnquiriesModule,
+    ProjectsModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

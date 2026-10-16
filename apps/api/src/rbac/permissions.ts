@@ -144,6 +144,12 @@ export const SYSTEM_ROLES: ReadonlyArray<{
       PERMISSION_KEYS.tasksRead,
       PERMISSION_KEYS.tasksWrite,
       PERMISSION_KEYS.tasksManage,
+      PERMISSION_KEYS.customersRead,
+      PERMISSION_KEYS.customersWrite,
+      PERMISSION_KEYS.projectsRead,
+      PERMISSION_KEYS.projectsWrite,
+      PERMISSION_KEYS.projectsFinance,
+      PERMISSION_KEYS.projectsApprove,
     ],
   },
   ...['Accountant', 'Engineer', 'Storekeeper', 'Technician', 'HR', 'Sales'].map(
@@ -160,6 +166,26 @@ export const SYSTEM_ROLES: ReadonlyArray<{
         PERMISSION_KEYS.meetingsWrite,
         PERMISSION_KEYS.tasksRead,
         PERMISSION_KEYS.tasksWrite,
+        ...(name === 'Accountant'
+          ? [
+              PERMISSION_KEYS.projectsRead,
+              PERMISSION_KEYS.projectsFinance,
+              PERMISSION_KEYS.projectsApprove,
+            ]
+          : []),
+        ...(name === 'Engineer' ||
+        name === 'Storekeeper' ||
+        name === 'Technician'
+          ? [PERMISSION_KEYS.projectsRead]
+          : []),
+        ...(name === 'Sales'
+          ? [
+              PERMISSION_KEYS.customersRead,
+              PERMISSION_KEYS.customersWrite,
+              PERMISSION_KEYS.projectsRead,
+              PERMISSION_KEYS.projectsWrite,
+            ]
+          : []),
       ],
     }),
   ),

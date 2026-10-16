@@ -93,6 +93,7 @@ export class CreateTaskDto {
   @IsOptional() @IsEnum(TaskPriority) priority?: TaskPriority;
   @IsOptional() @IsDateString() dueAt?: string;
   @IsOptional() @IsString() meetingId?: string;
+  @IsOptional() @IsString() projectId?: string;
   @IsOptional() @IsString() agendaItemId?: string;
   @IsArray()
   @ArrayUnique()
@@ -130,6 +131,7 @@ export class TaskListQueryDto extends WorkListQueryDto {
   @IsOptional() @IsEnum(TaskStatus) status?: TaskStatus;
   @IsOptional() @IsEnum(TaskPriority) priority?: TaskPriority;
   @IsOptional() @IsString() @MaxLength(64) assigneeId?: string;
+  @IsOptional() @IsString() @MaxLength(64) projectId?: string;
   @IsOptional() @Transform(toBoolean) @IsBoolean() mine?: boolean;
   @IsOptional() @Transform(toBoolean) @IsBoolean() overdue?: boolean;
 }

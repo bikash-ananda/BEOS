@@ -27,7 +27,7 @@ export function SessionBoundary({ children }: { children: ReactNode }) {
   if (session.isPending) {
     return (
       <main className="loading-screen" aria-live="polite">
-        <div className="loading-mark">BE</div>
+        <div className="loading-mark">M</div>
         <p>Opening your workspace…</p>
       </main>
     );
@@ -36,7 +36,7 @@ export function SessionBoundary({ children }: { children: ReactNode }) {
     if (session.error instanceof ApiError && session.error.status === 401) {
       return (
         <main className="loading-screen" aria-live="polite">
-          <div className="loading-mark">BE</div>
+          <div className="loading-mark">M</div>
           <p>Returning to sign in…</p>
         </main>
       );
@@ -44,7 +44,7 @@ export function SessionBoundary({ children }: { children: ReactNode }) {
     return (
       <main className="session-error" role="alert">
         <div>
-          <h1>BEOS could not open your workspace.</h1>
+          <h1>Mitra could not open your workspace.</h1>
           <p>
             {session.error.message || "Check your connection and try again."}
           </p>

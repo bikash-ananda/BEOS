@@ -100,7 +100,8 @@ code and verification pass.
 
 ## Later product backlog
 
-- [ ] CRM, customers, projects, quotations, and service requests.
+- [ ] Leads and opportunities, quotations, service requests, and extended CRM
+      workflows around the customer and project workspaces.
 - [ ] Sales orders, invoices, payments, and verified Nepal billing rules.
 - [ ] Suppliers, procurement, warehouses, and inventory.
 - [ ] Accounting and financial reporting.

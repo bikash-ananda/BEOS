@@ -14,6 +14,7 @@ import {
   ProjectListQueryDto,
   UpdateProjectDto,
 } from './project.dto';
+import { ListQueryDto } from '../common/dto/list-query.dto';
 
 const TRANSITIONS: Record<ProjectStatus, ProjectStatus[]> = {
   DRAFT: ['PLANNING', 'CANCELLED'],
@@ -132,6 +133,38 @@ export class ProjectsService {
     return { items, total, page: query.page, limit: query.limit };
   }
 
+  async people(user: AuthenticatedUser, query: ListQueryDto) {
+    const search = query.search?.trim();
+    const where: Prisma.UserWhereInput = {
+      isActive: true,
+      ...(!user.permissions.includes('projects.manage') &&
+        user.branch && { branchId: user.branch.id }),
+      ...(search && {
+        OR: [
+          { fullName: { contains: search, mode: 'insensitive' } },
+          { email: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+    };
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.user.findMany({
+        where,
+        orderBy: { fullName: 'asc' },
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          branch: { select: { id: true, name: true, code: true } },
+          department: { select: { id: true, name: true, code: true } },
+        },
+      }),
+      this.prisma.user.count({ where }),
+    ]);
+    return { items, total, page: query.page, limit: query.limit };
+  }
+
   async get(user: AuthenticatedUser, id: string) {
     await this.assertAccess(user, id);
     const project = await this.prisma.project.findUniqueOrThrow({
@@ -173,6 +206,13 @@ export class ProjectsService {
 
   async create(user: AuthenticatedUser, input: CreateProjectDto, ip?: string) {
     this.assertDates(input.plannedStart, input.plannedEnd);
+    if (
+      input.customerId !== undefined &&
+      input.customerId !== null &&
+      !user.permissions.includes('customers.read')
+    ) {
+      throw new ForbiddenException('Customer access requires customers.read');
+    }
     await this.assertRefs(input);
 
     const project = await this.prisma.$transaction(async (tx) => {
@@ -230,6 +270,12 @@ export class ProjectsService {
     ip?: string,
   ) {
     const current = await this.assertEditor(user, id);
+    if (
+      input.customerId !== undefined &&
+      !user.permissions.includes('customers.read')
+    ) {
+      throw new ForbiddenException('Customer access requires customers.read');
+    }
     const existing = await this.prisma.project.findUniqueOrThrow({
       where: { id },
       select: { plannedStart: true, plannedEnd: true },

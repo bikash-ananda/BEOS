@@ -21,7 +21,7 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "bootstrap:admin": "ts-node --transpile-only src/scripts/bootstrap-admin.ts",
     "rbac:seed": "ts-node --transpile-only src/scripts/seed-rbac.ts",
-    "openapi:export": "nest build && node dist/scripts/export-openapi.js openapi.json"
+    "openapi:export": "nest build && node dist/src/scripts/export-openapi.js openapi.json"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",

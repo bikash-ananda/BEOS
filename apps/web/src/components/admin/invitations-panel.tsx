@@ -96,7 +96,7 @@ export function InvitationsPanel() {
       <section className="management-form">
         <h2>Invite a team member</h2>
         <p>
-          BEOS creates a single-use link. It is copied to your clipboard so you
+          Mitra creates a single-use link. It is copied to your clipboard so you
           can deliver it through your approved channel.
         </p>
         <QueryGate

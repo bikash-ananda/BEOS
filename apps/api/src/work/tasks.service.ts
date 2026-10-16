@@ -5,6 +5,7 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { WorkspaceEventsService } from '../live/workspace-events.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { ProjectsService } from '../projects/projects.service';
 import {
   CreateTaskCommentDto,
   CreateTaskDto,
@@ -50,6 +51,7 @@ export class TasksService {
     private readonly notifications: NotificationsService,
     private readonly audit: AuditService,
     private readonly events: WorkspaceEventsService,
+    private readonly projects: ProjectsService,
   ) {}
 
   async list(user: AuthenticatedUser, query: TaskListQueryDto) {
@@ -62,6 +64,7 @@ export class TasksService {
         ...(query.assigneeId
           ? [{ assignees: { some: { userId: query.assigneeId } } }]
           : []),
+        ...(query.projectId ? [{ projectId: query.projectId }] : []),
         ...(query.mine ? [{ assignees: { some: { userId: user.id } } }] : []),
         ...(query.overdue
           ? [
@@ -126,6 +129,7 @@ export class TasksService {
     ipAddress?: string,
   ) {
     if (input.meetingId) await this.access.assertMeeting(user, input.meetingId);
+    if (input.projectId) await this.projects.assertAccess(user, input.projectId);
     if (input.agendaItemId) {
       if (!input.meetingId) {
         throw new ForbiddenException(
@@ -152,6 +156,7 @@ export class TasksService {
           priority: input.priority,
           dueAt: input.dueAt ? new Date(input.dueAt) : undefined,
           meetingId: input.meetingId,
+          projectId: input.projectId,
           agendaItemId: input.agendaItemId,
           createdById: user.id,
           assignees: {
@@ -183,6 +188,7 @@ export class TasksService {
           metadata: {
             assignees: assigneeIds.length,
             meetingId: input.meetingId,
+            projectId: input.projectId,
           },
         },
         tx,

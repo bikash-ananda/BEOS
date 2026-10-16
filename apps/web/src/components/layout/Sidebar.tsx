@@ -1,5 +1,4 @@
 "use client";
-import Link from "next/link";
 
 type SidebarProps = {
   collapsed: boolean;
@@ -39,7 +38,7 @@ export default function Sidebar({
 
         {!collapsed && (
           <div className="ml-3 min-w-0">
-            <div className="font-bold text-[#153d70]">BEOS</div>
+            <div className="font-bold text-[#153d70]">Mitra</div>
             <div className="truncate text-[10px] text-slate-500">
               Bikash Engineering
             </div>

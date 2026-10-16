@@ -772,6 +772,454 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectsController_list"];
+        put?: never;
+        post: operations["ProjectsController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectsController_people"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectsController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ProjectsController_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["ProjectsController_changeStatus"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProjectTeamController_addMember"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/members/{memberId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ProjectTeamController_removeMember"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/milestones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProjectTeamController_addMilestone"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/milestones/{milestoneId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ProjectTeamController_removeMilestone"];
+        options?: never;
+        head?: never;
+        patch: operations["ProjectTeamController_updateMilestone"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectFinanceController_analytics"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectFinanceController_listBudget"];
+        put?: never;
+        post: operations["ProjectFinanceController_addBudgetLine"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/budget/{lineId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ProjectFinanceController_removeBudgetLine"];
+        options?: never;
+        head?: never;
+        patch: operations["ProjectFinanceController_updateBudgetLine"];
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/expenses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectFinanceController_listExpenses"];
+        put?: never;
+        post: operations["ProjectFinanceController_addExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/expenses/{expenseId}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["ProjectFinanceController_decideExpense"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/expenses/{expenseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ProjectFinanceController_removeExpense"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/revenue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ProjectFinanceController_listRevenue"];
+        put?: never;
+        post: operations["ProjectFinanceController_addRevenue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{projectId}/revenue/{revenueId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["ProjectFinanceController_removeRevenue"];
+        options?: never;
+        head?: never;
+        patch: operations["ProjectFinanceController_updateRevenue"];
+        trace?: never;
+    };
+    "/api/v1/knowledge/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KnowledgeController_listDocuments"];
+        put?: never;
+        post: operations["KnowledgeController_createDocument"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/documents/from-file/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KnowledgeController_createDocumentFromFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/documents/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["KnowledgeController_getDocument"];
+        put?: never;
+        post?: never;
+        delete: operations["KnowledgeController_deleteDocument"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/knowledge/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["KnowledgeController_search"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_list"];
+        put?: never;
+        post: operations["CustomersController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CustomersController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["CustomersController_update"];
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomersController_deactivate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomersController_block"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customers/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["CustomersController_activate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublicEnquiriesController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["EnquiriesController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/enquiries/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["EnquiriesController_setStatus"];
+        trace?: never;
+    };
     "/api/v1/identity/branches": {
         parameters: {
             query?: never;
@@ -1041,6 +1489,7 @@ export interface components {
             priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
             dueAt?: string;
             meetingId?: string;
+            projectId?: string;
             agendaItemId?: string;
             assigneeIds: string[];
         };
@@ -1051,11 +1500,196 @@ export interface components {
             priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
             /** @enum {string} */
             status?: "COMPLETED" | "CANCELLED" | "NOT_STARTED" | "IN_PROGRESS" | "BLOCKED";
-            dueAt?: string;
+            dueAt?: string | null;
             assigneeIds?: string[];
         };
         CreateTaskCommentDto: {
             body: string;
+        };
+        CreateProjectDto: {
+            name: string;
+            /** @enum {string} */
+            type: "SOFTWARE" | "OTHER" | "ENGINEERING" | "CONSTRUCTION" | "AGRICULTURE" | "IOT" | "AI" | "RESEARCH";
+            /** @enum {string} */
+            priority?: "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
+            description?: string;
+            location?: string;
+            customerId?: string;
+            clientContactName?: string;
+            clientContactPhone?: string;
+            /** Format: email */
+            clientContactEmail?: string;
+            managerId: string;
+            branchId?: string;
+            departmentId?: string;
+            plannedStart?: string;
+            plannedEnd?: string;
+            contractValue?: number;
+        };
+        UpdateProjectDto: {
+            name?: string;
+            /** @enum {string} */
+            type?: "SOFTWARE" | "OTHER" | "ENGINEERING" | "CONSTRUCTION" | "AGRICULTURE" | "IOT" | "AI" | "RESEARCH";
+            /** @enum {string} */
+            priority?: "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
+            description?: string;
+            location?: string;
+            customerId?: string;
+            clientContactName?: string;
+            clientContactPhone?: string;
+            /** Format: email */
+            clientContactEmail?: string;
+            managerId?: string;
+            branchId?: string;
+            departmentId?: string;
+            plannedStart?: string;
+            plannedEnd?: string;
+            contractValue?: number;
+        };
+        ProjectStatusDto: {
+            /** @enum {string} */
+            status: "COMPLETED" | "CANCELLED" | "DRAFT" | "PLANNING" | "ACTIVE" | "ON_HOLD";
+        };
+        AddMemberDto: {
+            userId: string;
+            /** @enum {string} */
+            role?: "MANAGER" | "LEAD" | "ENGINEER" | "TECHNICIAN" | "MEMBER" | "OBSERVER";
+            allocationPercent?: number;
+            hourlyCost?: number;
+        };
+        CreateMilestoneDto: {
+            name: string;
+            description?: string;
+            dueDate?: string;
+            weight?: number;
+            sortOrder?: number;
+        };
+        UpdateMilestoneDto: {
+            name?: string;
+            description?: string;
+            dueDate?: string;
+            weight?: number;
+            sortOrder?: number;
+            /** @enum {string} */
+            status?: "COMPLETED" | "CANCELLED" | "PENDING" | "IN_PROGRESS";
+        };
+        CreateBudgetLineDto: {
+            /** @enum {string} */
+            category: "MATERIAL" | "LABOR" | "EQUIPMENT" | "SUBCONTRACT" | "TRANSPORT" | "TRAVEL" | "SOFTWARE" | "PERMITS" | "OVERHEAD" | "OTHER";
+            description: string;
+            plannedAmount: number;
+        };
+        UpdateBudgetLineDto: {
+            /** @enum {string} */
+            category?: "MATERIAL" | "LABOR" | "EQUIPMENT" | "SUBCONTRACT" | "TRANSPORT" | "TRAVEL" | "SOFTWARE" | "PERMITS" | "OVERHEAD" | "OTHER";
+            description?: string;
+            plannedAmount?: number;
+        };
+        CreateExpenseDto: {
+            /** @enum {string} */
+            category: "MATERIAL" | "LABOR" | "EQUIPMENT" | "SUBCONTRACT" | "TRANSPORT" | "TRAVEL" | "SOFTWARE" | "PERMITS" | "OVERHEAD" | "OTHER";
+            description: string;
+            amount: number;
+            incurredOn: string;
+            vendor?: string;
+            reference?: string;
+            budgetLineId?: string;
+        };
+        ExpenseDecisionDto: {
+            /** @enum {string} */
+            decision: "APPROVE" | "REJECT";
+            reason?: string;
+        };
+        CreateRevenueDto: {
+            description: string;
+            amount: number;
+            /** @enum {string} */
+            status?: "CANCELLED" | "PLANNED" | "INVOICED" | "RECEIVED";
+            dueOn?: string;
+            invoicedOn?: string;
+            receivedOn?: string;
+            reference?: string;
+        };
+        UpdateRevenueDto: {
+            description?: string;
+            amount?: number;
+            /** @enum {string} */
+            status?: "CANCELLED" | "PLANNED" | "INVOICED" | "RECEIVED";
+            dueOn?: string;
+            invoicedOn?: string;
+            receivedOn?: string;
+            reference?: string;
+        };
+        CreateKnowledgeDocumentDto: {
+            title: string;
+            description?: string;
+            /** @enum {string} */
+            sourceType: "product" | "project" | "company" | "faq" | "technical" | "manual" | "datasheet" | "website" | "uploaded_document";
+            /** @enum {string} */
+            language: "en" | "ne" | "zh" | "ja" | "ko" | "ru" | "de" | "fr" | "es" | "it" | "pt" | "ar" | "hi";
+            content: string;
+            fileId?: string;
+            metadata?: {
+                [key: string]: unknown;
+            };
+            isPublic?: boolean;
+        };
+        IngestKnowledgeFileDto: {
+            title?: string;
+            description?: string;
+            /** @enum {string} */
+            sourceType: "product" | "project" | "company" | "faq" | "technical" | "manual" | "datasheet" | "website" | "uploaded_document";
+            /** @enum {string} */
+            language: "en" | "ne" | "zh" | "ja" | "ko" | "ru" | "de" | "fr" | "es" | "it" | "pt" | "ar" | "hi";
+            metadata?: {
+                [key: string]: unknown;
+            };
+            isPublic?: boolean;
+        };
+        SearchKnowledgeDto: {
+            query: string;
+            /** @enum {string} */
+            language?: "en" | "ne" | "zh" | "ja" | "ko" | "ru" | "de" | "fr" | "es" | "it" | "pt" | "ar" | "hi";
+            limit?: number;
+            publicOnly?: boolean;
+        };
+        CreateCustomerDto: {
+            name: string;
+            /** Format: email */
+            email: string;
+            phone?: string;
+            address?: string;
+            city?: string;
+            country?: string;
+            /** @enum {string} */
+            status?: "Active" | "Inactive" | "Blocked";
+        };
+        UpdateCustomerDto: {
+            name?: string;
+            /** Format: email */
+            email?: string;
+            phone?: string;
+            address?: string;
+            city?: string;
+            country?: string;
+            /** @enum {string} */
+            status?: "Active" | "Inactive" | "Blocked";
+        };
+        CreateEnquiryDto: {
+            name: string;
+            /** Format: email */
+            email: string;
+            company?: string;
+            country: string;
+            need: string;
+            message: string;
+            /** @enum {string} */
+            lang?: "en" | "ne" | "hi" | "ar" | "zh" | "de";
+            website?: string;
+        };
+        UpdateEnquiryStatusDto: {
+            /** @enum {string} */
+            status: "CLOSED" | "NEW" | "CONTACTED" | "QUALIFIED" | "SPAM";
         };
         CreateBranchDto: {
             name: string;
@@ -2356,6 +2990,12 @@ export interface operations {
                 limit: components["schemas"]["Object"];
                 from?: string;
                 to?: string;
+                status?: "COMPLETED" | "CANCELLED" | "NOT_STARTED" | "IN_PROGRESS" | "BLOCKED";
+                priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+                assigneeId?: string;
+                projectId?: string;
+                mine?: boolean;
+                overdue?: boolean;
             };
             header?: never;
             path?: never;
@@ -2487,6 +3127,862 @@ export interface operations {
                 content: {
                     "application/json": Record<string, never>;
                 };
+            };
+        };
+    };
+    ProjectsController_list: {
+        parameters: {
+            query: {
+                search?: string;
+                status?: "COMPLETED" | "CANCELLED" | "DRAFT" | "PLANNING" | "ACTIVE" | "ON_HOLD";
+                type?: "SOFTWARE" | "OTHER" | "ENGINEERING" | "CONSTRUCTION" | "AGRICULTURE" | "IOT" | "AI" | "RESEARCH";
+                managerId?: string;
+                customerId?: string;
+                page: components["schemas"]["Object"];
+                limit: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectsController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateProjectDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectsController_people: {
+        parameters: {
+            query: {
+                search?: string;
+                page: components["schemas"]["Object"];
+                limit: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectsController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectsController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProjectDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectsController_changeStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectTeamController_addMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddMemberDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectTeamController_removeMember: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                memberId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectTeamController_addMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateMilestoneDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectTeamController_removeMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                milestoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectTeamController_updateMilestone: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                milestoneId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMilestoneDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_analytics: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_listBudget: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_addBudgetLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBudgetLineDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_removeBudgetLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_updateBudgetLine: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                lineId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBudgetLineDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_listExpenses: {
+        parameters: {
+            query?: {
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+                category?: "MATERIAL" | "LABOR" | "EQUIPMENT" | "SUBCONTRACT" | "TRANSPORT" | "TRAVEL" | "SOFTWARE" | "PERMITS" | "OVERHEAD" | "OTHER";
+            };
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_addExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateExpenseDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_decideExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                expenseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExpenseDecisionDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_removeExpense: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                expenseId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_listRevenue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_addRevenue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateRevenueDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_removeRevenue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                revenueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProjectFinanceController_updateRevenue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                projectId: string;
+                revenueId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateRevenueDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KnowledgeController_listDocuments: {
+        parameters: {
+            query?: {
+                publicOnly?: string;
+                language?: unknown;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KnowledgeController_createDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateKnowledgeDocumentDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KnowledgeController_createDocumentFromFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IngestKnowledgeFileDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KnowledgeController_getDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KnowledgeController_deleteDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    KnowledgeController_search: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SearchKnowledgeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>[];
+                };
+            };
+        };
+    };
+    CustomersController_list: {
+        parameters: {
+            query: {
+                search?: string;
+                status?: "Active" | "Inactive" | "Blocked";
+                page: components["schemas"]["Object"];
+                limit: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCustomerDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": Record<string, never>;
+                };
+            };
+        };
+    };
+    CustomersController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCustomerDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_deactivate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_block: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    CustomersController_activate: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicEnquiriesController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateEnquiryDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EnquiriesController_list: {
+        parameters: {
+            query: {
+                status?: "CLOSED" | "NEW" | "CONTACTED" | "QUALIFIED" | "SPAM";
+                page: components["schemas"]["Object"];
+                limit: components["schemas"]["Object"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EnquiriesController_setStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateEnquiryStatusDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

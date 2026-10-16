@@ -4,7 +4,9 @@ import {
   Bell,
   BriefcaseBusiness,
   Building2,
+  ContactRound,
   FileText,
+  FolderKanban,
   LayoutGrid,
   LogOut,
   Menu,
@@ -32,10 +34,16 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const canReadFiles = user.permissions.includes("files.read");
   const canReadCommunication = user.permissions.includes("communication.read");
   const canReadWork = user.permissions.includes("meetings.read") && user.permissions.includes("tasks.read");
-  const canAdmin = user.permissions.some(
-    (permission) =>
-      permission.endsWith(".manage") || permission === "audit.read",
-  );
+  const canReadProjects = user.permissions.includes("projects.read");
+  const canReadCustomers = user.permissions.includes("customers.read");
+  const canAdmin = [
+    "users.manage",
+    "roles.manage",
+    "branches.manage",
+    "departments.manage",
+    "invitations.manage",
+    "audit.read",
+  ].some((permission) => user.permissions.includes(permission));
   const unread = useQuery({
     queryKey: ["notifications", "unread-count"],
     queryFn: () => apiFetch<{ count: number }>("/notifications/unread-count"),
@@ -82,10 +90,10 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         className={`side-rail ${open ? "side-rail-open" : ""}`}
       >
         <div className="brand-lockup side-brand">
-          <span className="brand-mark">BE</span>
+          <span className="brand-mark">M</span>
           <span>
-            <strong>BEOS</strong>
-            <small>Bikash Engineering</small>
+            <strong>Mitra</strong>
+            <small>Business Operating Companion</small>
           </span>
         </div>
         <button
@@ -135,6 +143,26 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             >
               <BriefcaseBusiness />
               Meetings &amp; Tasks
+            </Link>
+          )}
+          {canReadProjects && (
+            <Link
+              className={pathname.startsWith("/projects") ? "active" : ""}
+              href="/projects"
+              onClick={() => setOpen(false)}
+            >
+              <FolderKanban />
+              Projects
+            </Link>
+          )}
+          {canReadCustomers && (
+            <Link
+              className={pathname.startsWith("/customers") ? "active" : ""}
+              href="/customers"
+              onClick={() => setOpen(false)}
+            >
+              <ContactRound />
+              Customers
             </Link>
           )}
           <Link
@@ -192,7 +220,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <Menu />
           </button>
           <span className="header-coordinate">
-            BE / OPS / {workspaceCoordinate(pathname)}
+            MITRA / OPS / {workspaceCoordinate(pathname)}
           </span>
           <button
             ref={notificationButton}
@@ -224,6 +252,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 }
 
 function workspaceCoordinate(pathname: string) {
+  if (pathname.startsWith("/projects")) return "PROJECTS";
+  if (pathname.startsWith("/customers")) return "CUSTOMERS";
   if (pathname.startsWith("/admin")) return "ADMIN";
   if (pathname.startsWith("/files")) return "FILES";
   if (pathname.startsWith("/notifications")) return "NOTIFICATIONS";

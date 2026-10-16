@@ -1,0 +1,73 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Mitra: Install dependencies",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "install", "--frozen-lockfile"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Build all",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Build API",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "api", "build"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Build web",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "web", "build"],
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: API tests",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "api", "test", "--runInBand"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Web tests",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "web", "test"],
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Refresh API types",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "api", "openapi:export"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Generate web API types",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "web", "api:types"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Mitra: Validate Prisma schema",
+      "type": "shell",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "api", "exec", "prisma", "validate"],
+      "problemMatcher": []
+    }
+  ]
+}

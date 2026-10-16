@@ -209,6 +209,248 @@ export type TaskStatus =
   | "BLOCKED"
   | "COMPLETED"
   | "CANCELLED";
+export type ProjectType =
+  | "ENGINEERING"
+  | "SOFTWARE"
+  | "CONSTRUCTION"
+  | "AGRICULTURE"
+  | "IOT"
+  | "AI"
+  | "RESEARCH"
+  | "OTHER";
+export type ProjectStatus =
+  | "DRAFT"
+  | "PLANNING"
+  | "ACTIVE"
+  | "ON_HOLD"
+  | "COMPLETED"
+  | "CANCELLED";
+export type ProjectPriority = "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
+export type ProjectMemberRole =
+  | "MANAGER"
+  | "LEAD"
+  | "ENGINEER"
+  | "TECHNICIAN"
+  | "MEMBER"
+  | "OBSERVER";
+export type ProjectMilestoneStatus =
+  | "PENDING"
+  | "IN_PROGRESS"
+  | "COMPLETED"
+  | "CANCELLED";
+export type ProjectCostCategory =
+  | "MATERIAL"
+  | "LABOR"
+  | "EQUIPMENT"
+  | "SUBCONTRACT"
+  | "TRANSPORT"
+  | "TRAVEL"
+  | "SOFTWARE"
+  | "PERMITS"
+  | "OVERHEAD"
+  | "OTHER";
+export type ProjectApprovalStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type ProjectRevenueStatus = "PLANNED" | "INVOICED" | "RECEIVED" | "CANCELLED";
+
+export interface ProjectPerson {
+  id: string;
+  fullName: string;
+  email: string;
+  branch: OrganizationRef | null;
+  department: OrganizationRef | null;
+}
+
+export interface ProjectCustomerOption {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  city: string | null;
+}
+
+export interface ProjectMember {
+  projectId: string;
+  userId: string;
+  role: ProjectMemberRole;
+  allocationPercent: number | null;
+  hourlyCost?: number | null;
+  joinedAt: string;
+  user: Pick<ProjectPerson, "id" | "fullName" | "email">;
+}
+
+export interface ProjectMilestone {
+  id: string;
+  projectId: string;
+  name: string;
+  description: string | null;
+  dueDate: string | null;
+  completedAt: string | null;
+  status: ProjectMilestoneStatus;
+  weight: number;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectListItem {
+  id: string;
+  code: string;
+  name: string;
+  type: ProjectType;
+  status: ProjectStatus;
+  priority: ProjectPriority;
+  plannedStart: string | null;
+  plannedEnd: string | null;
+  contractValue?: number;
+  manager: Pick<ProjectPerson, "id" | "fullName" | "email">;
+  customer: { id: string; name: string } | null;
+  progressPercent: number;
+  isLate: boolean;
+}
+
+export interface ProjectDetail {
+  id: string;
+  code: string;
+  name: string;
+  type: ProjectType;
+  status: ProjectStatus;
+  priority: ProjectPriority;
+  description: string | null;
+  location: string | null;
+  customerId: string | null;
+  clientContactName: string | null;
+  clientContactPhone: string | null;
+  clientContactEmail: string | null;
+  managerId: string;
+  manager: Pick<ProjectPerson, "id" | "fullName" | "email">;
+  branchId: string | null;
+  branch: OrganizationRef | null;
+  departmentId: string | null;
+  department: OrganizationRef | null;
+  plannedStart: string | null;
+  plannedEnd: string | null;
+  actualStart: string | null;
+  actualEnd: string | null;
+  contractValue?: number;
+  currency: string;
+  createdById: string;
+  createdBy: Pick<ProjectPerson, "id" | "fullName" | "email">;
+  archivedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  customer: ProjectCustomerOption | null;
+  members: ProjectMember[];
+  milestones: ProjectMilestone[];
+  _count: { tasks: number };
+  progressPercent: number;
+}
+
+export interface ProjectAnalytics {
+  progress: {
+    percent: number;
+    source: "MILESTONES" | "TASKS" | "STATUS" | "NONE";
+    milestonesDone: number;
+    milestonesTotal: number;
+    tasksDone: number;
+    tasksTotal: number;
+  };
+  cost: {
+    totalBudget: number;
+    actualCost: number;
+    pendingCost: number;
+    remainingBudget: number;
+    usedPercent: number | null;
+    byCategory: Array<{
+      category: ProjectCostCategory;
+      budget: number;
+      actual: number;
+      pending: number;
+      variance: number;
+      usedPercent: number | null;
+    }>;
+    overBudgetCategories: ProjectCostCategory[];
+  };
+  revenue: {
+    contractValue: number;
+    invoiced: number;
+    received: number;
+    receivable: number;
+    uninvoiced: number;
+  };
+  profitability: {
+    profitToDate: number;
+    cashProfitToDate: number;
+    forecastCostAtCompletion: number | null;
+    forecastProfit: number | null;
+    forecastMarginPercent: number | null;
+  };
+  schedule: {
+    plannedDays: number | null;
+    elapsedDays: number | null;
+    expectedPercent: number | null;
+    daysToPlannedEnd: number | null;
+    overdueMilestones: number;
+    overdueTasks: number;
+    forecastEnd: string | null;
+    forecastDelayDays: number | null;
+  };
+  earnedValue: {
+    plannedValue: number | null;
+    earnedValue: number;
+    actualCost: number;
+    cpi: number | null;
+    spi: number | null;
+    estimateAtCompletion: number | null;
+    varianceAtCompletion: number | null;
+  };
+  health: { status: "GREEN" | "AMBER" | "RED" | "NOT_STARTED" | "CLOSED"; reasons: string[] };
+}
+
+export interface ProjectBudgetLine {
+  id: string;
+  projectId: string;
+  category: ProjectCostCategory;
+  description: string;
+  plannedAmount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectExpense {
+  id: string;
+  projectId: string;
+  budgetLineId: string | null;
+  category: ProjectCostCategory;
+  description: string;
+  amount: number;
+  incurredOn: string;
+  vendor: string | null;
+  reference: string | null;
+  status: ProjectApprovalStatus;
+  submittedById: string;
+  submittedBy: { id: string; fullName: string };
+  approvedBy: { id: string; fullName: string } | null;
+  approvedAt: string | null;
+  rejectionReason: string | null;
+  budgetLine: { id: string; description: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectRevenue {
+  id: string;
+  projectId: string;
+  description: string;
+  amount: number;
+  status: ProjectRevenueStatus;
+  dueOn: string | null;
+  invoicedOn: string | null;
+  receivedOn: string | null;
+  reference: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export type WorkPerson = Pick<
   CommunicationPerson,
   "id" | "fullName" | "branch" | "department"
@@ -243,6 +485,7 @@ export interface WorkTaskSummary {
   createdBy: { id: string; fullName: string };
   assignees: Array<{ userId: string; user: { id: string; fullName: string } }>;
   meeting: { id: string; title: string } | null;
+  projectId?: string | null;
   _count: { comments: number; attachments: number };
 }
 

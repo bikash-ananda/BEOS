@@ -146,11 +146,13 @@ export function MeetingForm({
 
 export function TaskForm({
   meetingId,
+  projectId,
   agendaItemId,
   onClose,
   onCreated,
 }: {
   meetingId?: string;
+  projectId?: string;
   agendaItemId?: string;
   onClose: () => void;
   onCreated: (task: WorkTaskDetail) => void;
@@ -170,6 +172,7 @@ export function TaskForm({
           priority,
           ...(dueAt && { dueAt: new Date(dueAt).toISOString() }),
           meetingId,
+          projectId,
           agendaItemId,
           assigneeIds,
         }),

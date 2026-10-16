@@ -14,7 +14,7 @@ async function bootstrap() {
   const port = config.get('API_PORT', { infer: true });
 
   await app.listen(port);
-  Logger.log(`BEOS API listening on port ${port}`, 'Bootstrap');
+  Logger.log(`Mitra API listening on port ${port}`, 'Bootstrap');
 }
 
 void bootstrap();

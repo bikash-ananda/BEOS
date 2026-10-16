@@ -1,5 +1,6 @@
 ﻿import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -57,6 +58,11 @@ export class CustomersService {
   }
 
   async create(user: AuthenticatedUser, input: CreateCustomerDto, ip?: string) {
+    if (input.status && !user.permissions.includes('customers.manage')) {
+      throw new ForbiddenException(
+        'Customer status changes require customers.manage',
+      );
+    }
     try {
       const customer = await this.prisma.customer.create({
         data: {
@@ -86,6 +92,11 @@ export class CustomersService {
     input: UpdateCustomerDto,
     ip?: string,
   ) {
+    if (input.status && !user.permissions.includes('customers.manage')) {
+      throw new ForbiddenException(
+        'Customer status changes require customers.manage',
+      );
+    }
     await this.get(id);
     try {
       const customer = await this.prisma.customer.update({
@@ -116,6 +127,11 @@ export class CustomersService {
     status: 'Inactive' | 'Blocked' | 'Active',
     ip?: string,
   ) {
+    if (!user.permissions.includes('customers.manage')) {
+      throw new ForbiddenException(
+        'Customer status changes require customers.manage',
+      );
+    }
     await this.get(id);
     const customer = await this.prisma.customer.update({
       where: { id },

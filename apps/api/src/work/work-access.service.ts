@@ -6,10 +6,14 @@ import {
 import { Prisma } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
+import { ProjectsService } from '../projects/projects.service';
 
 @Injectable()
 export class WorkAccessService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly projects: ProjectsService,
+  ) {}
 
   meetingWhere(user: AuthenticatedUser): Prisma.MeetingWhereInput {
     return {
@@ -26,6 +30,9 @@ export class WorkAccessService {
         { createdById: user.id },
         { assignees: { some: { userId: user.id } } },
         { meeting: this.meetingWhere(user) },
+        ...(user.permissions.includes('projects.read')
+          ? [{ project: { is: this.projects.visibleWhere(user) } }]
+          : []),
       ],
     };
   }

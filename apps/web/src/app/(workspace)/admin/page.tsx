@@ -7,7 +7,7 @@ export default function AdminPage() {
         <div>
           <h1>Company access, with accountability.</h1>
           <p>
-            Manage the people and organizational structure that every BEOS
+            Manage the people and organizational structure that every Mitra
             module will rely on.
           </p>
         </div>

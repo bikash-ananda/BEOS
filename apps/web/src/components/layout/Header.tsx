@@ -36,7 +36,7 @@ export default function Header({
           </div>
 
           <div className="hidden text-xs text-slate-500 sm:block">
-            BEOS · Bikash Engineering Pvt. Ltd.
+            Mitra · Powered by BEOS
           </div>
         </div>
       </div>
@@ -93,7 +93,7 @@ export default function Header({
           aria-label="Open user menu"
           title="User menu"
         >
-          BE
+          MT
         </button>
       </div>
     </header>

@@ -1,7 +1,8 @@
-# BEOS — Bikash Engineering Operating System
+# Mitra — Business Operating Platform
 
-Digital operating system for **Bikash Engineering Pvt. Ltd.** in Pokhara,
-Nepal.
+Mitra is the operating platform for **Bikash Engineering Pvt. Ltd.** in
+Pokhara, Nepal. BEOS remains the name of the underlying repository and service
+architecture.
 
 BEOS is a pnpm modular-monolith workspace:
 
@@ -101,11 +102,18 @@ decisions, and assigned tasks; and `/files` for authorized company documents.
 These surfaces use persisted records and show truthful empty states rather than
 demo data.
 
-## Phase 1 operations
+## Workspace operations
 
-The Phase 1 workspace includes identity, administration, files, notifications,
-communication, meetings, and tasks. Progress and verification evidence live in
+The protected workspace includes identity and administration, files,
+notifications, communication, meetings, tasks, customers, and project delivery.
+Projects provide a permission-scoped register, team and milestone tracking,
+task links, and finance views for authorized roles. Project health and financial
+figures come from persisted budgets, expenses, approvals, and revenue records.
+Progress and verification evidence live in
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+
+VS Code users can run the repository build, API and web tests, OpenAPI type
+generation, and Prisma validation from the Mitra tasks in `.vscode/tasks.json`.
 
 Coordinated PostgreSQL and file recovery procedures live in
 [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md). Production configuration,

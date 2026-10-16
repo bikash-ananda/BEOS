@@ -1,0 +1,824 @@
+.projects-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.dashboard-projects > header,
+.dashboard-projects > header > div,
+.dashboard-projects li > a {
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-projects > header,
+.dashboard-projects li > a {
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.dashboard-projects > header a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--mitra-blue);
+  font-size: 0.82rem;
+  text-decoration: none;
+}
+
+.dashboard-projects > header a svg,
+.dashboard-projects li > a > svg {
+  width: 1rem;
+}
+
+.dashboard-projects ul {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-projects li {
+  border-top: 1px solid #edf0f3;
+}
+
+.dashboard-projects li > a {
+  padding: 0.75rem 0.2rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.dashboard-projects li > a > span:first-child {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.12rem;
+}
+
+.dashboard-projects li strong,
+.dashboard-projects li b {
+  color: var(--mitra-navy);
+  font-size: 0.84rem;
+}
+
+.dashboard-projects li small {
+  color: var(--mitra-muted);
+  font-size: 0.74rem;
+}
+
+.project-register,
+.project-panel,
+.project-finance {
+  border: 1px solid var(--mitra-line);
+  background: var(--mitra-white);
+  box-shadow: 0 12px 34px rgb(16 43 69 / 4%);
+}
+
+.project-register {
+  padding: 1.25rem;
+}
+
+.project-register-header,
+.project-register-header > div:first-child,
+.project-filters,
+.project-pagination,
+.project-detail-heading,
+.project-heading-actions,
+.project-panel > header,
+.project-finance-header,
+.project-finance-panel > header,
+.project-inline-actions,
+.project-team-form {
+  display: flex;
+  align-items: center;
+}
+
+.project-register-header,
+.project-panel > header,
+.project-finance-panel > header {
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.project-register-header h2,
+.project-panel h2,
+.project-finance-header h2 {
+  margin: 0;
+  color: var(--mitra-navy);
+  font-size: 1.05rem;
+}
+
+.project-register-header p,
+.project-panel header p,
+.project-finance-header p,
+.project-finance-panel header p {
+  margin: 0.25rem 0 0;
+  color: var(--mitra-muted);
+  font-size: 0.82rem;
+}
+
+.project-filters {
+  gap: 0.55rem;
+}
+
+.project-search {
+  display: flex;
+  min-width: min(22rem, 100%);
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--mitra-line);
+  padding: 0 0.7rem;
+  color: var(--mitra-muted);
+}
+
+.project-search svg {
+  width: 1rem;
+  flex: 0 0 auto;
+}
+
+.project-search input,
+.project-filter select,
+.project-status-control select,
+.project-team-form select,
+.project-form input,
+.project-form select,
+.project-form textarea,
+.project-inline-form input,
+.project-inline-form select,
+.project-inline-form textarea {
+  min-height: 2.55rem;
+  border: 1px solid var(--mitra-line);
+  border-radius: 0.2rem;
+  background: var(--mitra-white);
+  color: var(--mitra-text);
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+}
+
+.project-search input {
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  padding-left: 0;
+  outline-offset: 0.1rem;
+}
+
+.project-filter select {
+  min-width: 8.8rem;
+}
+
+.project-table-wrap {
+  margin-top: 1.2rem;
+  overflow-x: auto;
+}
+
+.project-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.9rem;
+}
+
+.project-table th {
+  padding: 0.7rem 0.65rem;
+  border-bottom: 1px solid var(--mitra-line);
+  color: var(--mitra-muted);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.project-table td {
+  padding: 0.85rem 0.65rem;
+  border-bottom: 1px solid #edf0f3;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+.project-table tbody tr:hover {
+  background: #f8fafc;
+}
+
+.project-table-link {
+  display: grid;
+  min-width: 15rem;
+  gap: 0.12rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-table-link strong {
+  color: var(--mitra-navy);
+  font-weight: 700;
+}
+
+.project-table-link small,
+.project-code,
+.project-muted {
+  color: var(--mitra-muted);
+}
+
+.project-code {
+  font-size: 0.68rem;
+  font-weight: 750;
+  letter-spacing: 0.09em;
+}
+
+.project-status,
+.project-late-label,
+.expense-status {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--mitra-line);
+  padding: 0.25rem 0.5rem;
+  color: var(--mitra-navy);
+  font-size: 0.72rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-active,
+.milestone-completed,
+.expense-approved {
+  color: #176147;
+  background: #edf8f2;
+}
+
+.status-completed {
+  color: #31577f;
+  background: #eef4fa;
+}
+
+.status-on-hold,
+.status-draft,
+.status-planning,
+.expense-pending {
+  color: #80520b;
+  background: #fff7e6;
+}
+
+.status-cancelled,
+.expense-rejected {
+  color: #8c3434;
+  background: #fff0f0;
+}
+
+.project-late-label {
+  margin-left: 0.35rem;
+  border-color: #e8b6ae;
+  color: #a33b2c;
+  background: #fff3f0;
+}
+
+.project-progress-cell {
+  display: grid;
+  min-width: 8rem;
+  gap: 0.4rem;
+}
+
+.project-progress-track {
+  display: block;
+  height: 0.35rem;
+  overflow: hidden;
+  background: #e8edf1;
+}
+
+.project-progress-track > span {
+  display: block;
+  height: 100%;
+  background: var(--mitra-blue);
+}
+
+.project-pagination {
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 1rem;
+  color: var(--mitra-muted);
+  font-size: 0.82rem;
+}
+
+.project-pagination > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.project-detail-page {
+  display: grid;
+  gap: 1.1rem;
+}
+
+.project-back-link {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--mitra-blue);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.project-back-link svg {
+  width: 1rem;
+}
+
+.project-detail-heading {
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 2rem;
+  border-bottom: 1px solid var(--mitra-line);
+  padding: 0.5rem 0 1.1rem;
+}
+
+.project-detail-heading h1 {
+  margin: 0.25rem 0 0.45rem;
+  color: var(--mitra-navy);
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+  letter-spacing: -0.035em;
+}
+
+.project-detail-heading p:not(.rail-label) {
+  max-width: 58rem;
+  margin: 0;
+  color: var(--mitra-muted);
+}
+
+.project-heading-context,
+.project-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.85rem;
+}
+
+.project-heading-context span {
+  border-left: 2px solid #d6dee5;
+  padding-left: 0.55rem;
+  color: #475c70;
+  font-size: 0.78rem;
+}
+
+.project-heading-actions {
+  justify-content: flex-end;
+  margin-top: 0;
+}
+
+.project-status-control select {
+  min-width: 8rem;
+  min-height: 2.35rem;
+  font-size: 0.82rem;
+}
+
+.project-metrics,
+.project-finance-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  border: 1px solid var(--mitra-line);
+  background: var(--mitra-white);
+}
+
+.project-metrics article,
+.project-finance-metrics article {
+  display: grid;
+  min-height: 7rem;
+  align-content: start;
+  gap: 0.45rem;
+  border-right: 1px solid var(--mitra-line);
+  border-bottom: 1px solid var(--mitra-line);
+  padding: 1rem;
+}
+
+.project-metrics article > span,
+.project-finance-metrics article > span {
+  color: var(--mitra-muted);
+  font-size: 0.74rem;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.project-metrics article > strong,
+.project-finance-metrics article > strong {
+  overflow-wrap: anywhere;
+  color: var(--mitra-navy);
+  font-size: 1.45rem;
+  line-height: 1.15;
+}
+
+.project-metrics article > small,
+.project-finance-metrics article > small {
+  color: var(--mitra-muted);
+  font-size: 0.75rem;
+}
+
+.project-metrics .project-progress-track {
+  margin-top: 0.3rem;
+}
+
+.project-metric-title {
+  font-size: 1rem !important;
+}
+
+.project-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(18rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.project-panel {
+  min-width: 0;
+  padding: 1rem;
+}
+
+.project-panel > header > svg {
+  width: 1.3rem;
+  color: var(--mitra-blue);
+}
+
+.project-task-list,
+.project-milestone-list,
+.project-team-list {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.project-task-row {
+  display: grid;
+  grid-template-columns: auto minmax(8rem, 1fr) minmax(6rem, 0.8fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  border-top: 1px solid #edf0f3;
+  padding: 0.72rem 0.1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.project-task-row:hover .project-task-title {
+  color: var(--mitra-blue);
+}
+
+.project-task-title {
+  font-size: 0.88rem;
+  font-weight: 650;
+}
+
+.project-task-assignees,
+.project-task-due,
+.project-muted {
+  font-size: 0.76rem;
+}
+
+.task-status {
+  color: var(--mitra-muted);
+  font-size: 0.72rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.task-status-completed {
+  color: var(--mitra-success);
+}
+
+.task-status-blocked {
+  color: var(--mitra-danger);
+}
+
+.project-milestone-list li,
+.project-team-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  border-top: 1px solid #edf0f3;
+  padding: 0.8rem 0;
+}
+
+.milestone-marker,
+.project-avatar {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf3f8;
+  color: var(--mitra-blue);
+}
+
+.milestone-marker svg {
+  width: 1rem;
+}
+
+.milestone-content,
+.project-team-list li > span:nth-child(2) {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 0.15rem;
+}
+
+.milestone-content strong,
+.project-team-list strong {
+  color: var(--mitra-navy);
+  font-size: 0.86rem;
+}
+
+.milestone-content small,
+.project-team-list small {
+  color: var(--mitra-muted);
+  font-size: 0.74rem;
+}
+
+.milestone-content p {
+  margin: 0.2rem 0;
+  color: #526477;
+  font-size: 0.8rem;
+}
+
+.milestone-status-control select {
+  max-width: 8rem;
+  min-height: 2.2rem;
+  border: 1px solid var(--mitra-line);
+  background: #fff;
+  padding: 0.35rem;
+  color: var(--mitra-text);
+  font: inherit;
+  font-size: 0.74rem;
+}
+
+.project-team-form {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) auto auto;
+  gap: 0.45rem;
+  margin: 1rem 0;
+}
+
+.project-team-form select {
+  min-width: 0;
+  width: 100%;
+  font-size: 0.78rem;
+}
+
+.project-team-list .button {
+  padding: 0.4rem;
+  font-size: 0.72rem;
+}
+
+.project-inline-form {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid var(--mitra-line);
+  background: #f8fafb;
+  margin: 0.85rem 0;
+  padding: 0.9rem;
+}
+
+.project-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.project-form .field,
+.project-inline-form .field {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--mitra-text);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.project-inline-actions {
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.project-finance {
+  padding: 1.1rem;
+}
+
+.project-finance-header {
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.project-finance-metrics {
+  margin-top: 0.9rem;
+}
+
+.project-finance-metrics article {
+  min-height: 6rem;
+}
+
+.project-finance-metrics article > strong {
+  font-size: 1.2rem;
+}
+
+.project-finance-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.project-finance-panel {
+  min-width: 0;
+  border: 1px solid var(--mitra-line);
+  padding: 0.9rem;
+}
+
+.project-finance-panel h3 {
+  margin: 0;
+  color: var(--mitra-navy);
+  font-size: 0.94rem;
+}
+
+.project-finance-list {
+  display: grid;
+  margin-top: 0.7rem;
+}
+
+.project-finance-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-top: 1px solid #edf0f3;
+  padding: 0.65rem 0;
+  font-size: 0.82rem;
+}
+
+.project-finance-list > div > span:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.15rem;
+}
+
+.project-finance-list small {
+  color: var(--mitra-muted);
+  font-size: 0.73rem;
+}
+
+.project-expense-row {
+  flex-wrap: wrap;
+}
+
+.project-expense-value {
+  display: grid;
+  justify-items: end;
+  gap: 0.2rem;
+}
+
+.project-expense-actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.project-expense-actions .button {
+  padding: 0.35rem;
+  font-size: 0.72rem;
+}
+
+.project-health-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.7rem;
+  border: 1px solid #e6cf9a;
+  background: #fff9ea;
+  padding: 0.9rem 1rem;
+  color: #75520e;
+  font-size: 0.84rem;
+}
+
+.project-health-note svg {
+  width: 1.1rem;
+  flex: 0 0 auto;
+}
+
+.project-health-note ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.project-health-note.health-red {
+  border-color: #e7bbb5;
+  background: #fff3f0;
+  color: #933729;
+}
+
+.project-dialog {
+  width: min(48rem, calc(100vw - 2rem));
+  max-height: min(90vh, 60rem);
+  overflow: auto;
+  border: 1px solid var(--mitra-line);
+  padding: 0;
+  color: var(--mitra-text);
+}
+
+.project-dialog::backdrop {
+  background: rgb(9 24 39 / 55%);
+}
+
+.project-form {
+  display: grid;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.project-form > header,
+.project-form > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.project-form > header {
+  border-bottom: 1px solid var(--mitra-line);
+  padding-bottom: 0.85rem;
+}
+
+.project-form > header h2 {
+  margin: 0.2rem 0 0;
+  color: var(--mitra-navy);
+}
+
+.project-customer-field {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 0.75rem;
+}
+
+.project-customer-field .field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+@media (max-width: 980px) {
+  .project-register-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .project-filters {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .project-search {
+    flex: 1 1 18rem;
+  }
+
+  .project-overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .project-register,
+  .project-panel,
+  .project-finance {
+    padding: 0.8rem;
+  }
+
+  .project-detail-heading {
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-heading-actions {
+    justify-content: flex-start;
+  }
+
+  .project-task-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .project-task-assignees,
+  .project-task-due {
+    grid-column: 2;
+  }
+
+  .project-finance-grid,
+  .project-form-grid,
+  .project-customer-field {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .project-team-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .project-team-form select:first-of-type {
+    grid-column: 1 / -1;
+  }
+
+  .project-health-note {
+    font-size: 0.78rem;
+  }
+}

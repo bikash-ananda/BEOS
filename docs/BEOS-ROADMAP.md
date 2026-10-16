@@ -8,12 +8,15 @@ Nepal-specific tax, payroll and statutory rules below (VAT, TDS, SSF, Bikram Sam
 - Customers API (permissions, validation, audit)
 - Projects: schema, analytics engine (progress, cost by category, profit, CPI/SPI, forecast, health), services
 
-## Phase 1 - Finish Projects and make it usable (next)
-1. Projects controller, module, routes, permission seeding for roles (STEP 18d)
-2. Link tasks to project and milestone; task filters by project
-3. Projects web UI: portfolio list, project detail tabs (overview, milestones, team, budget, costs, revenue, analytics), cost entry form
-4. Portfolio dashboard: projects by status/type/health, late projects, margin, receivables
-5. Scheduled job: nightly health snapshot and overdue alerts to project managers
+## Project delivery workspace
+- [x] Add project routes, access checks, role permissions, and finance approvals.
+- [x] Link tasks to projects and filter the task list by project.
+- [x] Add the project register and detail workspace for milestones, team,
+      budget, expenses, revenue, and calculated analytics.
+- [x] Show the user's accessible projects on the workspace dashboard.
+- [ ] Add milestone assignment to tasks and portfolio metrics for project
+      health, late delivery, margin, and receivables.
+- [ ] Add scheduled health snapshots and overdue alerts for project managers.
 
 ## Phase 2 - Finance and accounting
 1. Chart of accounts, fiscal years (BS and AD), periods and period lock

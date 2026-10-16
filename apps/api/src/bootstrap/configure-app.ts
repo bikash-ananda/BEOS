@@ -36,8 +36,8 @@ export function configureApp(app: INestApplication): OpenAPIObject {
   app.useGlobalFilters(new ApiExceptionFilter());
 
   const openApiConfig = new DocumentBuilder()
-    .setTitle('BEOS API')
-    .setDescription('Bikash Engineering Operating System API')
+    .setTitle('Mitra API')
+    .setDescription('Mitra Business Operating Platform API')
     .setVersion('1.0')
     .addCookieAuth(ACCESS_COOKIE)
     .build();

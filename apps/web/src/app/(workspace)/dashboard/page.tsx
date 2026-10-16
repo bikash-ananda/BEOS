@@ -15,7 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useSession } from "@/components/session-boundary";
 import { Button } from "@/components/ui";
 import { apiFetch } from "@/lib/api";
-import type { Branch, ManagedUser, Page, Role, WorkSummary } from "@/lib/types";
+import type { Branch, ManagedUser, Page, ProjectListItem, Role, WorkSummary } from "@/lib/types";
 
 export default function WorkspaceDashboardPage() {
   const user = useSession();
@@ -23,6 +23,7 @@ export default function WorkspaceDashboardPage() {
   const canReadWork =
     user.permissions.includes("meetings.read") &&
     user.permissions.includes("tasks.read");
+  const canReadProjects = user.permissions.includes("projects.read");
   const users = useQuery({
     queryKey: ["users", "summary"],
     queryFn: () => apiFetch<Page<ManagedUser>>("/identity/users?limit=1"),
@@ -41,12 +42,18 @@ export default function WorkspaceDashboardPage() {
     queryFn: () => apiFetch<WorkSummary>("/work/summary"),
     enabled: canReadWork,
   });
+  const projects = useQuery({
+    queryKey: ["projects", "dashboard"],
+    queryFn: () => apiFetch<Page<ProjectListItem>>("/projects?limit=5"),
+    enabled: canReadProjects,
+  });
   const firstName = user.fullName.split(" ")[0];
   const summaryFailed = [
     users,
     branches,
     roles,
     ...(canReadWork ? [work] : []),
+    ...(canReadProjects ? [projects] : []),
   ].some((query) => query.isError);
 
   function retrySummary() {
@@ -54,6 +61,7 @@ export default function WorkspaceDashboardPage() {
     void branches.refetch();
     void roles.refetch();
     if (canReadWork) void work.refetch();
+    if (canReadProjects) void projects.refetch();
   }
 
   return (
@@ -209,6 +217,36 @@ export default function WorkspaceDashboardPage() {
               <small>Incomplete work past its due date</small>
             </div>
           </dl>
+        </section>
+      )}
+      {canReadProjects && (
+        <section className="scope-register dashboard-projects" aria-labelledby="projects-summary-heading">
+          <header>
+            <div>
+              <h2 id="projects-summary-heading">Project delivery</h2>
+              <p>{projects.data?.total ?? 0} projects in your access scope</p>
+            </div>
+            <Link href="/projects">Open project register <ArrowUpRight /></Link>
+          </header>
+          {projects.isPending ? (
+            <p className="project-muted" role="status">Loading project records…</p>
+          ) : projects.isError ? (
+            <p className="project-muted" role="alert">Project records are unavailable right now.</p>
+          ) : projects.data?.items.length ? (
+            <ul>
+              {projects.data.items.map((project) => (
+                <li key={project.id}>
+                  <Link href={`/projects?project=${encodeURIComponent(project.id)}`}>
+                    <span><strong>{project.code}</strong><b>{project.name}</b><small>{project.customer?.name ?? "No customer linked"} · {project.manager.fullName}</small></span>
+                    <span className={`project-status status-${project.status.toLowerCase().replace("_", "-")}`}>{project.isLate ? "Past planned end" : `${project.progressPercent}% complete`}</span>
+                    <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="project-muted">No projects are assigned to your account yet.</p>
+          )}
         </section>
       )}
       <section className="workspace-grid">

@@ -1,0 +1,42 @@
+.customer-register { overflow: hidden; }
+.customer-register-header, .customer-pagination { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.25rem 1.5rem; }
+.customer-register-header { border-bottom: 1px solid var(--line, #e2e8f0); }
+.customer-register-header h2 { margin: 0; font-size: 1rem; }
+.customer-register-header p { margin: .35rem 0 0; color: #64748b; font-size: .82rem; }
+.customer-filters { display: flex; gap: .65rem; }
+.customer-search, .customer-filter { display: flex; align-items: center; gap: .55rem; min-height: 2.65rem; padding: 0 .75rem; border: 1px solid #dbe3ed; border-radius: .75rem; background: #fff; }
+.customer-search svg { width: 1rem; color: #64748b; }
+.customer-search input, .customer-filter select { min-width: 10rem; border: 0; outline: 0; background: transparent; color: #0f172a; font: inherit; font-size: .85rem; }
+.customer-filter select { min-width: 8rem; }
+.customer-table-wrap { overflow-x: auto; }
+.customer-table { width: 100%; border-collapse: collapse; text-align: left; }
+.customer-table th { padding: .85rem 1.5rem; color: #64748b; background: #f8fafc; font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; }
+.customer-table td { padding: 1rem 1.5rem; border-top: 1px solid #eef2f7; color: #334155; font-size: .86rem; vertical-align: middle; }
+.customer-table td:first-child strong, .customer-table td:first-child small { display: block; }
+.customer-table td:first-child strong { color: #0f172a; }
+.customer-table td:first-child small { margin-top: .25rem; color: #64748b; }
+.customer-muted { color: #94a3b8; }
+.customer-status { display: inline-flex; border-radius: 999px; padding: .28rem .6rem; font-size: .73rem; font-weight: 700; }
+.customer-status-active { color: #047857; background: #d1fae5; }
+.customer-status-inactive { color: #475569; background: #e2e8f0; }
+.customer-status-blocked { color: #b91c1c; background: #fee2e2; }
+.customer-actions { white-space: nowrap; }
+.customer-actions .button { min-height: 2rem; padding: .35rem .55rem; font-size: .78rem; }
+.customer-pagination { border-top: 1px solid #eef2f7; color: #64748b; font-size: .82rem; }
+.customer-pagination > div { display: flex; gap: .5rem; }
+.customer-modal-backdrop { position: fixed; z-index: 80; inset: 0; display: grid; place-items: center; padding: 1rem; background: rgb(15 23 42 / 55%); }
+.customer-modal { width: min(100%, 42rem); max-height: min(90vh, 52rem); overflow-y: auto; border-radius: 1.25rem; background: #fff; box-shadow: 0 24px 80px rgb(15 23 42 / 25%); }
+.customer-modal > header { display: flex; justify-content: space-between; gap: 1rem; padding: 1.5rem 1.6rem; border-bottom: 1px solid #e2e8f0; }
+.customer-modal > header > div { display: flex; align-items: center; gap: .85rem; }
+.customer-modal-icon { display: grid; width: 2.8rem; height: 2.8rem; place-items: center; border-radius: .85rem; color: #166534; background: #dcfce7; }
+.customer-modal h2 { margin: 0; color: #0f172a; font-size: 1.15rem; }
+.customer-modal header p { margin: .35rem 0 0; color: #64748b; font-size: .82rem; }
+.customer-modal-close { align-self: flex-start; border: 0; background: transparent; color: #64748b; font-size: 1.5rem; cursor: pointer; }
+.customer-modal form { padding: 1.5rem 1.6rem; }
+.customer-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.customer-form-grid label { display: grid; gap: .4rem; color: #334155; font-size: .8rem; font-weight: 650; }
+.customer-form-grid input, .customer-form-grid select, .customer-form-grid textarea { width: 100%; min-height: 2.65rem; padding: .65rem .75rem; border: 1px solid #dbe3ed; border-radius: .7rem; color: #0f172a; background: #fff; font: inherit; font-weight: 400; }
+.customer-form-grid textarea { resize: vertical; }
+.customer-address { grid-column: 1 / -1; }
+.customer-modal form > footer { display: flex; justify-content: flex-end; gap: .65rem; margin-top: 1.3rem; }
+@media (max-width: 700px) { .customer-register-header { align-items: stretch; flex-direction: column; } .customer-filters { flex-direction: column; } .customer-search input { width: 100%; } .customer-form-grid { grid-template-columns: 1fr; } .customer-address { grid-column: auto; } .customer-modal > header, .customer-modal form { padding: 1.1rem; } }

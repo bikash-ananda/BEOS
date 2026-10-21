@@ -1,0 +1,9 @@
+[[sources]]
+id = "mitra"
+dsn = "${MITRA_MCP_POSTGRES_DSN}"
+
+[[tools]]
+name = "execute_sql"
+source = "mitra"
+readonly = true
+max_rows = 200

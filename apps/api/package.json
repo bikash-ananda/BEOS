@@ -19,6 +19,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
+    "mcp:stdio": "ts-node --transpile-only src/mcp/stdio.ts",
     "bootstrap:admin": "ts-node --transpile-only src/scripts/bootstrap-admin.ts",
     "rbac:seed": "ts-node --transpile-only src/scripts/seed-rbac.ts",
     "openapi:export": "nest build && node dist/src/scripts/export-openapi.js openapi.json"
@@ -33,6 +34,7 @@
     "@nestjs/swagger": "^11.4.7",
     "@nestjs/throttler": "^6.5.0",
     "@nestjs/websockets": "^11.2.3",
+    "@modelcontextprotocol/sdk": "^1.32.1",
     "@prisma/client": "6.19.3",
     "adm-zip": "^0.6.1",
     "argon2": "0.45.1",

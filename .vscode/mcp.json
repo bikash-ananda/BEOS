@@ -1,0 +1,52 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "mitraUserEmail",
+      "description": "Active Mitra account email with projects.read permission",
+      "password": false
+    },
+    {
+      "type": "promptString",
+      "id": "postgresDsn",
+      "description": "PostgreSQL DSN for a read-only database role",
+      "password": true
+    }
+  ],
+  "servers": {
+    "mitra-projects": {
+      "type": "stdio",
+      "command": "corepack",
+      "args": ["pnpm", "--filter", "api", "--silent", "mcp:stdio"],
+      "env": {
+        "MCP_USER_EMAIL": "${input:mitraUserEmail}"
+      }
+    },
+    "workspace-files": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem@2.0.0",
+        "${workspaceFolder}"
+      ]
+    },
+    "postgres-readonly": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@bytebase/dbhub@1.5.0",
+        "--config",
+        "${workspaceFolder}/.vscode/dbhub.toml"
+      ],
+      "env": {
+        "MITRA_MCP_POSTGRES_DSN": "${input:postgresDsn}"
+      }
+    },
+    "github-readonly": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly"
+    }
+  }
+}

@@ -34,6 +34,8 @@ Desktop.ini
 !.vscode/extensions.json
 !.vscode/settings.json
 !.vscode/tasks.json
+!.vscode/mcp.json
+!.vscode/dbhub.toml
 
 # Prisma
 apps/api/prisma/*.db
@@ -53,3 +55,4 @@ apps/web/beos-frontend.zip
 .env.local
 
 .env.local
+.tsupgrader/

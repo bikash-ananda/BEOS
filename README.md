@@ -47,7 +47,7 @@ Local endpoints:
 - API database readiness: http://localhost:3001/api/v1/ready
 - API documentation: http://localhost:3001/api/docs
 
-PostgreSQL is exposed only on `127.0.0.1:5432` for local development.
+PostgreSQL is exposed only on `127.0.0.1:5433` for local development.
 
 `WEB_ORIGIN` is the API's allowlist for credentialed browser requests.
 `BACKEND_URL` is server-only Next.js configuration used to proxy `/api`
@@ -114,6 +114,30 @@ Progress and verification evidence live in
 
 VS Code users can run the repository build, API and web tests, OpenAPI type
 generation, and Prisma validation from the Mitra tasks in `.vscode/tasks.json`.
+
+VS Code also has project-scoped MCP servers in `.vscode/mcp.json`. They provide
+workspace file tools, read-only GitHub tools, read-only PostgreSQL access, and
+Mitra project lookups. On first use, VS Code prompts for a Mitra account email
+and a PostgreSQL DSN; the account must have `projects.read`. The Mitra project
+tools use the same project visibility and finance-permission rules as the API.
+The PostgreSQL DSN must belong to a read-only database role; create one for the
+local database before connecting:
+
+```sql
+CREATE ROLE mitra_mcp_reader LOGIN PASSWORD 'replace-with-a-unique-password'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
+GRANT CONNECT ON DATABASE beos TO mitra_mcp_reader;
+GRANT USAGE ON SCHEMA public TO mitra_mcp_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO mitra_mcp_reader;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public
+  GRANT SELECT ON TABLES TO mitra_mcp_reader;
+```
+
+Enter a DSN such as
+`postgresql://mitra_mcp_reader:<url-encoded-password>@127.0.0.1:5433/beos`.
+Do not grant this role write privileges or use the application's database
+credentials. Sign in to GitHub when VS Code prompts. MCP servers can be
+managed from the Command Palette with **MCP: List Servers**.
 
 Coordinated PostgreSQL and file recovery procedures live in
 [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md). Production configuration,

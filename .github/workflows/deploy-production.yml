@@ -1,12 +1,17 @@
-name: Deploy MITRA to Contabo
+name: Deploy MITRA to production
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
     inputs:
+      deploy:
+        description: Confirm that this manually selected main-branch commit should be deployed.
+        required: true
+        default: false
+        type: boolean
       migrations_backed_up:
-        description: Confirm the coordinated production backup before deploying database migrations.
+        description: Confirm the coordinated production database and file backup before deploying new migrations.
         required: false
         default: false
         type: boolean
@@ -16,15 +21,175 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:16@sha256:a902560563d3a5661228585f53474c5065e7f273b21ffd77e555a8b5682c5690
+        env:
+          POSTGRES_USER: beos
+          POSTGRES_PASSWORD: beos
+          POSTGRES_DB: beos_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U beos -d beos_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://beos:beos@localhost:5432/beos_test?schema=public
+      AUTH_ACCESS_SECRET: test-only-access-secret-at-least-32-characters
+      AUTH_COOKIE_SECURE: "false"
+      WEB_ORIGIN: http://localhost:3000
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.34.5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install locked dependencies
+        id: install
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate Prisma schema
+        id: prisma-validate
+        continue-on-error: true
+        run: pnpm --filter api exec prisma validate
+
+      - name: Generate Prisma client
+        id: prisma-generate
+        continue-on-error: true
+        run: pnpm --filter api exec prisma generate
+
+      - name: Lint API
+        id: lint-api
+        continue-on-error: true
+        run: pnpm --filter api lint
+
+      - name: Lint web
+        id: lint-web
+        continue-on-error: true
+        run: pnpm --filter web lint
+
+      - name: Type-check API
+        id: types-api
+        continue-on-error: true
+        run: pnpm --filter api exec tsc --noEmit
+
+      - name: Type-check web
+        id: types-web
+        continue-on-error: true
+        run: pnpm --filter web exec tsc --noEmit
+
+      - name: Run API unit tests
+        id: test-api
+        continue-on-error: true
+        run: pnpm --filter api exec jest --runInBand
+
+      - name: Run web unit tests
+        id: test-web
+        continue-on-error: true
+        run: pnpm --filter web test
+
+      - name: Apply migrations to the isolated CI database
+        id: migrate-ci
+        continue-on-error: true
+        run: pnpm --filter api exec prisma migrate deploy
+
+      - name: Run API integration tests
+        id: test-api-integration
+        continue-on-error: true
+        run: pnpm --filter api exec jest --config ./test/jest-e2e.json --runInBand
+
+      - name: Build API for production
+        id: build-api
+        continue-on-error: true
+        run: pnpm --filter api build
+
+      - name: Build web for production
+        id: build-web
+        continue-on-error: true
+        run: pnpm --filter web build
+
+      - name: Validate production Compose configuration
+        id: compose-config
+        continue-on-error: true
+        env:
+          BEOS_IMAGE_TAG: ${{ github.sha }}
+          POSTGRES_PASSWORD: test-only-compose-password
+          TRUST_PROXY_HOPS: "2"
+        run: |
+          cp deploy/.env.production.example .env.production
+          trap 'rm -f .env.production' EXIT
+          docker compose --project-name mitra-beos \
+            --env-file .env.production \
+            --file docker-compose.prod.yml \
+            config --quiet
+
+      - name: Require every validation to pass
+        if: always()
+        env:
+          INSTALL_OUTCOME: ${{ steps.install.outcome }}
+          PRISMA_VALIDATE_OUTCOME: ${{ steps.prisma-validate.outcome }}
+          PRISMA_GENERATE_OUTCOME: ${{ steps.prisma-generate.outcome }}
+          LINT_API_OUTCOME: ${{ steps.lint-api.outcome }}
+          LINT_WEB_OUTCOME: ${{ steps.lint-web.outcome }}
+          TYPES_API_OUTCOME: ${{ steps.types-api.outcome }}
+          TYPES_WEB_OUTCOME: ${{ steps.types-web.outcome }}
+          TEST_API_OUTCOME: ${{ steps.test-api.outcome }}
+          TEST_WEB_OUTCOME: ${{ steps.test-web.outcome }}
+          MIGRATE_CI_OUTCOME: ${{ steps.migrate-ci.outcome }}
+          TEST_API_INTEGRATION_OUTCOME: ${{ steps.test-api-integration.outcome }}
+          BUILD_API_OUTCOME: ${{ steps.build-api.outcome }}
+          BUILD_WEB_OUTCOME: ${{ steps.build-web.outcome }}
+          COMPOSE_CONFIG_OUTCOME: ${{ steps.compose-config.outcome }}
+        run: |
+          outcomes=(
+            "$INSTALL_OUTCOME"
+            "$PRISMA_VALIDATE_OUTCOME"
+            "$PRISMA_GENERATE_OUTCOME"
+            "$LINT_API_OUTCOME"
+            "$LINT_WEB_OUTCOME"
+            "$TYPES_API_OUTCOME"
+            "$TYPES_WEB_OUTCOME"
+            "$TEST_API_OUTCOME"
+            "$TEST_WEB_OUTCOME"
+            "$MIGRATE_CI_OUTCOME"
+            "$TEST_API_INTEGRATION_OUTCOME"
+            "$BUILD_API_OUTCOME"
+            "$BUILD_WEB_OUTCOME"
+            "$COMPOSE_CONFIG_OUTCOME"
+          )
+          for outcome in "${outcomes[@]}"; do
+            if [ "$outcome" != success ]; then
+              echo "A required validation step did not pass." >&2
+              exit 1
+            fi
+          done
+
   build:
-    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy == true)
+    needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 45
     permissions:
       contents: read
       packages: write
     steps:
-      - name: Check out main
+      - name: Check out source
         uses: actions/checkout@v4
 
       - name: Set up Docker Buildx
@@ -48,11 +213,12 @@ jobs:
         run: >-
           docker buildx build --platform linux/amd64
           --file deploy/Dockerfile.web
+          --build-arg NEXT_PUBLIC_API_ORIGIN=
           --tag ghcr.io/bikash-ananda/beos-web:${GITHUB_SHA}
           --push .
 
   deploy:
-    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
+    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy == true)
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -60,7 +226,7 @@ jobs:
       contents: read
       packages: read
     steps:
-      - name: Configure SSH and pull images
+      - name: Configure SSH and deploy the exact release
         env:
           VPS_HOST: ${{ secrets.BEOS_VPS_HOST }}
           VPS_USER: ${{ secrets.BEOS_VPS_USER }}
@@ -77,6 +243,8 @@ jobs:
           : "${VPS_SSH_PRIVATE_KEY:?Set the BEOS_VPS_SSH_PRIVATE_KEY repository secret}"
           : "${VPS_KNOWN_HOSTS:?Set the BEOS_VPS_KNOWN_HOSTS repository secret}"
           : "${REGISTRY_TOKEN:?GitHub did not provide the package token}"
+          [[ "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ ]]
+          [[ "$VPS_USER" =~ ^[A-Za-z_][A-Za-z0-9_-]*$ ]]
           [[ "$VPS_PORT" =~ ^[0-9]{1,5}$ ]] && (( VPS_PORT > 0 && VPS_PORT <= 65535 ))
           [[ "$RELEASE_SHA" =~ ^[0-9a-f]{40}$ ]]
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
@@ -87,7 +255,13 @@ jobs:
           printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$key_path"
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$known_hosts_path"
           chmod 600 "$key_path" "$known_hosts_path"
-          ssh-keygen -F "[$VPS_HOST]:$VPS_PORT" -f "$known_hosts_path" >/dev/null
+          known_host_found=0
+          if ssh-keygen -F "[$VPS_HOST]:$VPS_PORT" -f "$known_hosts_path" >/dev/null; then
+            known_host_found=1
+          elif [ "$VPS_PORT" = 22 ] && ssh-keygen -F "$VPS_HOST" -f "$known_hosts_path" >/dev/null; then
+            known_host_found=1
+          fi
+          [ "$known_host_found" -eq 1 ] || { echo "No verified SSH host key found for the configured host and port." >&2; exit 1; }
 
           ssh_options=(-i "$key_path" -p "$VPS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts_path")
           remote_docker_config="/tmp/beos-ghcr-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
@@ -100,34 +274,49 @@ jobs:
             rm -f -- "$DOCKER_CONFIG/config.json"
             rmdir -- "$DOCKER_CONFIG" 2>/dev/null || true
           }
+          capture_diagnostics() {
+            diagnostics="/opt/mitra-beos/deploy-failure-$RELEASE_SHA.log"
+            umask 077
+            (set +e; "${compose[@]}" ps; "${compose[@]}" logs --tail=200) >"$diagnostics" 2>&1
+            chmod 600 "$diagnostics"
+            echo "Deployment diagnostics retained at $diagnostics" >&2
+          }
           trap cleanup_registry_auth EXIT
 
           deploy_root=/opt/mitra-beos
           app_dir="$deploy_root/app"
           runtime_env="$deploy_root/.env.production"
-          test -r "$runtime_env" || { echo "Missing runtime env file: $runtime_env" >&2; exit 1; }
           test -d "$deploy_root" && test -w "$deploy_root" || { echo "Deployment user must own $deploy_root" >&2; exit 1; }
+          test -f "$runtime_env" && test ! -L "$runtime_env" && test -r "$runtime_env" || { echo "Missing or unsafe runtime env file: $runtime_env" >&2; exit 1; }
+          test "$(stat -c '%a' "$runtime_env")" = 600 || { echo "Set $runtime_env permissions to 600" >&2; exit 1; }
+          for variable in POSTGRES_PASSWORD BEOS_IMAGE_TAG WEB_ORIGIN AUTH_ACCESS_SECRET AUTH_COOKIE_SECURE TRUST_PROXY_HOPS; do
+            grep -Eq "^${variable}=.+" "$runtime_env" || { echo "Missing required variable in $runtime_env: $variable" >&2; exit 1; }
+          done
+          grep -Fxq 'AUTH_COOKIE_SECURE=true' "$runtime_env" || { echo "AUTH_COOKIE_SECURE must be true in production" >&2; exit 1; }
+          postgres_password="$(sed -n 's/^POSTGRES_PASSWORD=//p' "$runtime_env")"
+          access_secret="$(sed -n 's/^AUTH_ACCESS_SECRET=//p' "$runtime_env")"
+          configured_image_tag="$(sed -n 's/^BEOS_IMAGE_TAG=//p' "$runtime_env")"
+          web_origin="$(sed -n 's/^WEB_ORIGIN=//p' "$runtime_env")"
+          proxy_hops="$(sed -n 's/^TRUST_PROXY_HOPS=//p' "$runtime_env")"
+          [[ "$postgres_password" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "POSTGRES_PASSWORD must be a 64-character hex secret" >&2; exit 1; }
+          [[ "$access_secret" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "AUTH_ACCESS_SECRET must be a 64-character hex secret" >&2; exit 1; }
+          [[ "$configured_image_tag" =~ ^[0-9a-f]{40}$ ]] || { echo "BEOS_IMAGE_TAG must be a 40-character commit SHA" >&2; exit 1; }
+          [[ "$web_origin" == https://mitrasolution.com.np ]] || { echo "WEB_ORIGIN must be https://mitrasolution.com.np" >&2; exit 1; }
+          [[ "$proxy_hops" == 2 ]] || { echo "TRUST_PROXY_HOPS must be 2 for the configured proxy chain" >&2; exit 1; }
           command -v docker >/dev/null
           command -v git >/dev/null
           command -v ss >/dev/null
+          command -v curl >/dev/null
           docker compose version >/dev/null
 
-          for port in 80 443; do
-            listeners="$(ss -H -ltn "sport = :$port")"
-            if [ -n "$listeners" ]; then
-              containers="$(docker ps --filter "publish=$port" --format '{{.Names}}')"
-              if [ -z "$containers" ]; then
-                echo "Port $port has a host listener; refusing deployment to protect existing services." >&2
-                exit 1
-              fi
-              while IFS= read -r container; do
-                case "$container" in
-                  mitra-beos-web-*) ;;
-                  *) echo "Port $port is used by another container ($container); refusing deployment." >&2; exit 1 ;;
-                esac
-              done <<< "$containers"
-            fi
-          done
+          listeners="$(ss -H -ltn "sport = :8081")"
+          published="$(docker ps --filter publish=8081 --format '{{.Names}} {{.Label "com.docker.compose.project"}} {{.Label "com.docker.compose.service"}}')"
+          if [ -n "$listeners" ] || [ -n "$published" ]; then
+            [ -n "$published" ] || { echo "Port 8081 is occupied by a host service; refusing deployment." >&2; exit 1; }
+            while IFS=' ' read -r container project service; do
+              [ "$project" = mitra-beos ] && [ "$service" = web ] || { echo "Port 8081 is used by an unrelated container ($container); refusing deployment." >&2; exit 1; }
+            done <<< "$published"
+          fi
 
           if [ -e "$app_dir" ] && [ ! -d "$app_dir/.git" ]; then
             echo "Refusing to use existing non-repository path: $app_dir" >&2
@@ -154,11 +343,11 @@ jobs:
             fi
           fi
           if [ "$migrations_changed" = true ] && [ "$ALLOW_MIGRATION_DEPLOY" != true ]; then
-            echo "New or unverified database migrations are pending. Back up the database and files, then dispatch this workflow with migrations_backed_up=true." >&2
+            echo "New or unverified database migrations are pending. Back up the database and uploaded files, then manually dispatch this workflow with deploy=true and migrations_backed_up=true." >&2
             exit 1
           fi
 
-          git -C "$app_dir" checkout --quiet --detach --force "$RELEASE_SHA"
+          git -C "$app_dir" checkout --quiet --detach "$RELEASE_SHA"
 
           if [ -e "$app_dir/.env.production" ] && [ ! -L "$app_dir/.env.production" ]; then
             echo "Refusing to replace a non-symlink $app_dir/.env.production" >&2
@@ -166,25 +355,36 @@ jobs:
           fi
           ln -sfn "$runtime_env" "$app_dir/.env.production"
           compose=(docker compose --project-name mitra-beos --env-file "$runtime_env" --file "$app_dir/docker-compose.prod.yml")
-          BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" config --quiet
-          BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" pull
+          if ! BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" config --quiet; then
+            capture_diagnostics
+            exit 1
+          fi
+          if ! BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" pull; then
+            capture_diagnostics
+            exit 1
+          fi
           cleanup_registry_auth
           trap - EXIT
 
-          BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" up --detach --no-build --pull never
+          if ! BEOS_IMAGE_TAG="$RELEASE_SHA" "${compose[@]}" up --detach --no-build --pull never; then
+            capture_diagnostics
+            exit 1
+          fi
           ready=0
           for attempt in $(seq 1 36); do
-            if "${compose[@]}" exec --no-TTY api node -e 'fetch("http://127.0.0.1:3001/api/v1/ready").then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))' >/dev/null 2>&1; then
+            if "${compose[@]}" exec --no-TTY api node -e 'fetch("http://127.0.0.1:3001/api/v1/ready").then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))' >/dev/null 2>&1 &&
+              curl --fail --silent http://127.0.0.1:8081/ >/dev/null &&
+              curl --fail --silent http://127.0.0.1:8081/api/v1/health >/dev/null; then
               ready=1
               break
             fi
             sleep 5
           done
           if [ "$ready" -ne 1 ]; then
-            "${compose[@]}" ps
-            echo "API readiness failed for release $RELEASE_SHA" >&2
+            capture_diagnostics
             exit 1
           fi
           printf '%s\n' "$RELEASE_SHA" > "$deploy_root/deployed-sha"
-          echo "Deployed release $RELEASE_SHA"
+          chmod 600 "$deploy_root/deployed-sha"
+          echo "Deployed and verified release $RELEASE_SHA"
           REMOTE

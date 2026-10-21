@@ -1,0 +1,12 @@
+.git
+.vscode
+.pnpm-store
+**/node_modules
+**/.next
+**/out
+**/dist
+**/coverage
+**/.tsupgrader
+**/.impeccable
+**/.env
+**/.env.*

@@ -129,7 +129,8 @@ export class TasksService {
     ipAddress?: string,
   ) {
     if (input.meetingId) await this.access.assertMeeting(user, input.meetingId);
-    if (input.projectId) await this.projects.assertAccess(user, input.projectId);
+    if (input.projectId)
+      await this.projects.assertAccess(user, input.projectId);
     if (input.agendaItemId) {
       if (!input.meetingId) {
         throw new ForbiddenException(

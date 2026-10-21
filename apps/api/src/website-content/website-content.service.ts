@@ -80,8 +80,12 @@ export class WebsiteContentService {
         'image' in item ? item.image : undefined,
         'images' in item ? item.images : undefined,
       ].flatMap((value) => (Array.isArray(value) ? value : [value]));
-      if (imagePaths.some((value) => value && !publishedImagePath.test(value))) {
-        throw new BadRequestException('Website images must use an uploaded or local image');
+      if (
+        imagePaths.some((value) => value && !publishedImagePath.test(value))
+      ) {
+        throw new BadRequestException(
+          'Website images must use an uploaded or local image',
+        );
       }
     }
 
@@ -125,9 +129,18 @@ export class WebsiteContentService {
       throw new BadRequestException('Image exceeds the configured size limit');
     }
     const mimeType = this.detectImageType(file.buffer, file.originalname);
-    const originalName = file.originalname
-      .replace(/[\\/\x00-\x1f\x7f]/g, '_')
-      .slice(0, 180) || 'website-image';
+    const originalName =
+      Array.from(file.originalname, (character) => {
+        const code = character.charCodeAt(0);
+        return character === '/' ||
+          character === '\\' ||
+          code <= 0x1f ||
+          code === 0x7f
+          ? '_'
+          : character;
+      })
+        .join('')
+        .slice(0, 180) || 'website-image';
     const stored = await this.storage.write(file.buffer);
     try {
       const record = await this.prisma.$transaction(async (transaction) => {
@@ -140,7 +153,12 @@ export class WebsiteContentService {
             sha256: stored.sha256,
             uploadedById: user.id,
           },
-          select: { id: true, originalName: true, mimeType: true, sizeBytes: true },
+          select: {
+            id: true,
+            originalName: true,
+            mimeType: true,
+            sizeBytes: true,
+          },
         });
         await this.audit.record(
           {
@@ -179,16 +197,22 @@ export class WebsiteContentService {
     if (
       extension === '.png' &&
       buffer.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex'))
-    ) return 'image/png';
+    )
+      return 'image/png';
     if (
       ['.jpg', '.jpeg'].includes(extension) &&
-      buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff
-    ) return 'image/jpeg';
+      buffer.length >= 3 &&
+      buffer[0] === 0xff &&
+      buffer[1] === 0xd8 &&
+      buffer[2] === 0xff
+    )
+      return 'image/jpeg';
     if (
       extension === '.webp' &&
       buffer.subarray(0, 4).toString() === 'RIFF' &&
       buffer.subarray(8, 12).toString() === 'WEBP'
-    ) return 'image/webp';
+    )
+      return 'image/webp';
     throw new BadRequestException('Use a valid PNG, JPEG, or WebP image');
   }
 

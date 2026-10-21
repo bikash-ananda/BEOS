@@ -1,9 +1,6 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
-import {
-  authUserInclude,
-  toAuthenticatedUser,
-} from './auth-user';
+import { authUserInclude, toAuthenticatedUser } from './auth-user';
 
 const DEV_AUTH_EMAIL = 'admin@example.com';
 const DEV_SESSION_FAMILY_ID = 'local-development-auth-bypass';

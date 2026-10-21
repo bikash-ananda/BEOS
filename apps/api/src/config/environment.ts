@@ -107,10 +107,7 @@ export function validateEnvironment(
     throw new Error('AUTH_COOKIE_SECURE must be true in production');
   }
 
-  if (
-    result.data.DEV_AUTH_BYPASS &&
-    result.data.NODE_ENV !== 'development'
-  ) {
+  if (result.data.DEV_AUTH_BYPASS && result.data.NODE_ENV !== 'development') {
     throw new Error('DEV_AUTH_BYPASS can only be enabled in development');
   }
 

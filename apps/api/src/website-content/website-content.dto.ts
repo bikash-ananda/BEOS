@@ -31,23 +31,37 @@ class WebsiteProjectDto {
   @IsString() @MaxLength(160) title!: string;
   @IsString() @MaxLength(180) category!: string;
   @IsString() @MaxLength(1600) description!: string;
-  @IsArray() @ArrayMaxSize(12) @IsString({ each: true })
-  @MaxLength(60, { each: true }) technologies!: string[];
+  @IsArray()
+  @ArrayMaxSize(12)
+  @IsString({ each: true })
+  @MaxLength(60, { each: true })
+  technologies!: string[];
   @IsIn(['Running', 'Upcoming', 'Completed']) status!: string;
   @IsOptional() @IsString() @Matches(internalImagePath) image?: string;
-  @IsOptional() @IsArray() @ArrayMaxSize(8) @IsString({ each: true })
-  @Matches(internalImagePath, { each: true }) images?: string[];
-  @IsOptional() @IsString() @MaxLength(500)
-  @IsUrl({ require_protocol: true, protocols: ['http', 'https'] }) linkUrl?: string;
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(8)
+  @IsString({ each: true })
+  @Matches(internalImagePath, { each: true })
+  images?: string[];
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  @IsUrl({ require_protocol: true, protocols: ['http', 'https'] })
+  linkUrl?: string;
   @IsBoolean() published!: boolean;
 }
 
 export class UpdateWebsiteContentDto {
-  @IsArray() @ArrayMaxSize(60) @ValidateNested({ each: true })
+  @IsArray()
+  @ArrayMaxSize(60)
+  @ValidateNested({ each: true })
   @Type(() => WebsiteTeamMemberDto)
   teamMembers!: WebsiteTeamMemberDto[];
 
-  @IsArray() @ArrayMaxSize(80) @ValidateNested({ each: true })
+  @IsArray()
+  @ArrayMaxSize(80)
+  @ValidateNested({ each: true })
   @Type(() => WebsiteProjectDto)
   projects!: WebsiteProjectDto[];
 }

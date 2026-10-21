@@ -36,7 +36,10 @@ export class WebsiteContentController {
 
   @Public()
   @Get('media/:id')
-  async media(@Param('id') id: string, @Res({ passthrough: true }) response: Response) {
+  async media(
+    @Param('id') id: string,
+    @Res({ passthrough: true }) response: Response,
+  ) {
     const image = await this.content.mediaPath(id);
     response.set({
       'Content-Type': image.mimeType,

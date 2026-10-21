@@ -11,6 +11,13 @@ export interface ParsedDocument {
   metadata?: Record<string, unknown>;
 }
 
+type PdfParser = {
+  getText(): Promise<unknown>;
+  destroy(): Promise<void>;
+};
+
+type PdfParserConstructor = new (options: { data: Uint8Array }) => PdfParser;
+
 function cellText(value: unknown): string {
   if (typeof value === 'string') return value;
   if (
@@ -22,6 +29,22 @@ function cellText(value: unknown): string {
   }
   return value instanceof Date ? value.toISOString() : '';
 }
+
+function extractedPdfText(result: unknown): string {
+  if (
+    typeof result !== 'object' ||
+    result === null ||
+    !('text' in result) ||
+    typeof result.text !== 'string'
+  ) {
+    throw new BadRequestException(
+      'Unable to extract text from the PDF document',
+    );
+  }
+
+  return result.text;
+}
+
 @Injectable()
 export class DocumentParserService {
   async parse(
@@ -111,23 +134,25 @@ export class DocumentParserService {
     const text = this.parseText(buffer);
 
     try {
-      const value = JSON.parse(text);
+      const value = JSON.parse(text) as unknown;
+      const formatted = JSON.stringify(value, null, 2);
+      if (typeof formatted !== 'string') {
+        throw new BadRequestException('The JSON document is invalid');
+      }
 
-      return JSON.stringify(value, null, 2);
+      return formatted;
     } catch {
       throw new BadRequestException('The JSON document is invalid');
     }
   }
 
   private async parsePdf(buffer: Buffer): Promise<string> {
-    const parser = new PDFParse({
+    const parser = new (PDFParse as PdfParserConstructor)({
       data: new Uint8Array(buffer),
     });
 
     try {
-      const result = await parser.getText();
-
-      return result.text;
+      return extractedPdfText(await parser.getText());
     } catch {
       throw new BadRequestException(
         'Unable to extract text from the PDF document',

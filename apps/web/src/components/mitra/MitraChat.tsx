@@ -92,7 +92,13 @@ export default function MitraChat() {
   }, [t.greeting]);
 
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+    const list = listRef.current;
+    if (!list) return;
+    if (typeof list.scrollTo === "function") {
+      list.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+    } else {
+      list.scrollTop = list.scrollHeight;
+    }
   }, [messages, isSending]);
 
   useEffect(() => () => {
@@ -306,6 +312,7 @@ export default function MitraChat() {
                 <textarea id="mitra-message" value={input} onChange={(event) => setInput(event.target.value)} placeholder={t.placeholder} rows={2} maxLength={4000} className="min-h-14 min-w-0 flex-1 resize-none rounded-2xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-[#e55a2f]" />
                 <button type="submit" disabled={isSending || (!input.trim() && !attachment)} className="min-h-14 min-w-14 rounded-2xl bg-[#e55a2f] px-4 font-black text-white hover:bg-[#f2764f] disabled:cursor-not-allowed disabled:opacity-50" aria-label={t.send}>{isSending ? "…" : "→"}</button>
               </div>
+              <p role="note" className="mt-2 text-center text-[11px] leading-4 text-slate-500">{t.privacyNotice}</p>
               {notice && <p role="status" className="mt-2 text-center text-xs text-slate-600">{notice}</p>}
               <div className="mt-2 text-center text-[11px] text-slate-500">{t.footer}</div>
             </form>

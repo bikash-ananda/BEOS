@@ -121,7 +121,7 @@ describe("public language catalogs", () => {
         MESSAGES[language].team.description,
         MESSAGES[language].innovation.text,
         MESSAGES[language].footer.rights,
-        MESSAGES[language].chat.preview,
+        MESSAGES[language].chat.privacyNotice,
       ];
       const englishSections = [
         MESSAGES.en.brand.subtitle,
@@ -143,7 +143,7 @@ describe("public language catalogs", () => {
         MESSAGES.en.team.description,
         MESSAGES.en.innovation.text,
         MESSAGES.en.footer.rights,
-        MESSAGES.en.chat.preview,
+        MESSAGES.en.chat.privacyNotice,
       ];
       localizedSections.forEach((text, index) => {
         expect(text, `${language} public section ${index}`).not.toBe(
@@ -183,7 +183,7 @@ describe("public language catalogs", () => {
       name: MESSAGES.ja.chat.language,
     });
     expect(within(chatSwitcher).getAllByRole("option")).toHaveLength(13);
-    expect(within(chatDialog).getByText(MESSAGES.ja.chat.preview)).toBeVisible();
+    expect(within(chatDialog).getByText(MESSAGES.ja.chat.privacyNotice)).toBeVisible();
 
     await user.selectOptions(chatSwitcher, "de");
     expect(

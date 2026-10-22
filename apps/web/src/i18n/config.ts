@@ -256,10 +256,9 @@ export type PublicMessages = {
     voice: string;
     stopVoice: string;
     greeting: string;
-    reply: string;
     accessibility: string;
     language: string;
-    preview: string;
+    privacyNotice: string;
     unsupportedVoice: string;
     increaseText: string;
     decreaseText: string;
@@ -566,12 +565,10 @@ const EN_MESSAGES: PublicMessages = {
     stopVoice: "Stop listening",
     greeting:
       "Namaste! I’m MITRA, your engineering friend. What would you like to build or improve?",
-    reply:
-      "Thanks for sharing. This is a preview: your message has not been sent or saved.",
     accessibility: "Accessibility",
     language: "Language",
-    preview:
-      "Preview only: replies are scripted, and messages or attachments are not saved or sent.",
+    privacyNotice:
+      "Messages and images are sent to MITRA’s assistant to prepare a reply. Conversation history is kept in temporary server memory for up to 30 minutes; feedback is stored.",
     unsupportedVoice: "Voice input is not supported in this browser. Please type instead.",
     increaseText: "Increase text size",
     decreaseText: "Decrease text size",
@@ -874,12 +871,10 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       stopVoice: "सुन्न बन्द गर्नुहोस्",
       greeting:
         "नमस्ते! म MITRA—तपाईंको इन्जिनियरिङ साथी हुँ। तपाईं के बनाउन वा सुधार गर्न चाहनुहुन्छ?",
-      reply:
-        "आफ्नो कुरा साझा गर्नुभएकोमा धन्यवाद। यो पूर्वावलोकन मात्र हो; तपाईंको सन्देश पठाइएको वा सुरक्षित गरिएको छैन।",
       accessibility: "पहुँचयोग्यता",
       language: "भाषा",
-      preview:
-        "यो पूर्वावलोकन मात्र हो: जवाफहरू पहिल्यै तयार गरिएका हुन्; सन्देश वा फाइल पठाइँदैन र सुरक्षित गरिँदैन।",
+      privacyNotice:
+        "जवाफ तयार गर्न सन्देश र तस्बिर MITRA सहायकमा पठाइन्छन्। कुराकानीको इतिहास सर्भरको अस्थायी मेमोरीमा बढीमा ३० मिनेट रहन्छ; प्रतिक्रिया सुरक्षित गरिन्छ।",
       unsupportedVoice:
         "यो ब्राउजरमा आवाजबाट लेख्ने सुविधा उपलब्ध छैन। कृपया टाइप गर्नुहोस्।",
       increaseText: "अक्षरको आकार बढाउनुहोस्",

@@ -253,6 +253,7 @@ jobs:
           key_path="$RUNNER_TEMP/beos-vps-key"
           known_hosts_path="$RUNNER_TEMP/beos-known-hosts"
           printf '%s' "$VPS_SSH_PRIVATE_KEY_B64" | base64 --decode > "$key_path"
+          chmod 600 "$key_path"
           ssh-keygen -y -f "$key_path" >/dev/null
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$known_hosts_path"
           chmod 600 "$key_path" "$known_hosts_path"

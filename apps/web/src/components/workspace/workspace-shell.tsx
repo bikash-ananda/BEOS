@@ -13,6 +13,7 @@ import {
   Menu,
   MessagesSquare,
   ShieldCheck,
+  UserRoundCog,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -194,6 +195,14 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             {!!unread.data?.count && (
               <span className="rail-count">{unread.data.count}</span>
             )}
+          </Link>
+          <Link
+            className={pathname.startsWith("/account") ? "active" : ""}
+            href="/account"
+            onClick={() => setOpen(false)}
+          >
+            <UserRoundCog />
+            Account security
           </Link>
           {canAdmin && (
             <Link

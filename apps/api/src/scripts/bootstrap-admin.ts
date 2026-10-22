@@ -7,7 +7,7 @@ import { IdentitySeedService } from '../rbac/identity-seed.service';
 const inputSchema = z.object({
   BOOTSTRAP_ADMIN_EMAIL: z.string().email(),
   BOOTSTRAP_ADMIN_NAME: z.string().min(2).max(120),
-  BOOTSTRAP_ADMIN_PASSWORD: z.string().min(12).max(128),
+  BOOTSTRAP_ADMIN_PASSWORD: z.string().min(11).max(128),
 });
 
 async function bootstrap(): Promise<void> {

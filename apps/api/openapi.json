@@ -4149,6 +4149,60 @@
         "tags": [
           "Administration"
         ]
+      },
+      "delete": {
+        "operationId": "AdministrationController_deleteUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "beos_access": []
+          }
+        ],
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/identity/users/{id}/approve": {
+      "post": {
+        "operationId": "AdministrationController_approveUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "beos_access": []
+          }
+        ],
+        "tags": [
+          "Administration"
+        ]
       }
     }
   },
@@ -4184,7 +4238,7 @@
           },
           "password": {
             "type": "string",
-            "minLength": 12,
+            "minLength": 11,
             "maxLength": 128
           }
         },
@@ -4288,7 +4342,7 @@
         "properties": {
           "currentPassword": {
             "type": "string",
-            "minLength": 12,
+            "minLength": 11,
             "maxLength": 128
           },
           "newPassword": {

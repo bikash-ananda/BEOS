@@ -67,21 +67,14 @@ pnpm --filter api rbac:seed
 Create the first administrator once by supplying credentials through temporary
 environment variables:
 
-```sh
-BOOTSTRAP_ADMIN_EMAIL="admin@example.com" \
-BOOTSTRAP_ADMIN_NAME="Administrator" \
-BOOTSTRAP_ADMIN_PASSWORD="replace-with-a-strong-password" \
-pnpm --filter api bootstrap:admin
-```
-
 In Windows PowerShell, enter the credentials at prompts rather than saving
 them in an environment file:
 
 ```powershell
 pnpm --filter api rbac:seed
-$env:BOOTSTRAP_ADMIN_EMAIL = Read-Host "Administrator email"
+$env:BOOTSTRAP_ADMIN_EMAIL = "bikashengineering100@gmail.com"
 $env:BOOTSTRAP_ADMIN_NAME = Read-Host "Administrator full name"
-$password = Read-Host "Administrator password (at least 12 characters)" -AsSecureString
+$password = Read-Host "Initial administrator password (at least 11 characters)" -AsSecureString
 $env:BOOTSTRAP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $password).Password
 pnpm --filter api bootstrap:admin
 Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL, Env:BOOTSTRAP_ADMIN_NAME, Env:BOOTSTRAP_ADMIN_PASSWORD
@@ -89,11 +82,16 @@ Remove-Variable password
 ```
 
 The bootstrap command refuses to overwrite an existing account. Do not place
-the administrator password in a tracked environment file.
+the administrator password in a tracked environment file. Sign in using the
+Password tab on `/login`; change the initial password at `/account` after the
+first sign-in.
 
 After signing in, administrators can create branches and departments, define
 custom roles, generate one-time invitation and password-reset links, update
-employee assignments, and disable accounts from `/admin`.
+employee assignments, approve or remove employee access, and create password
+reset links from `/admin`. Account removal revokes sessions while preserving
+business records and audit history. Employees can change their own password at
+`/account`; new and reset passwords must be at least 12 characters.
 
 Employees with the corresponding permissions can use `/communication` for
 company discussions, conversations, and announcements; `/work` for meetings,

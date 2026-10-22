@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Patch,
@@ -141,5 +142,25 @@ export class AdministrationController {
     @Req() request: Request,
   ) {
     return this.users.update(id, input, user, request.ip);
+  }
+
+  @RequirePermissions(PERMISSION_KEYS.usersManage)
+  @Post('users/:id/approve')
+  approveUser(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: Request,
+  ) {
+    return this.users.approve(id, user, request.ip);
+  }
+
+  @RequirePermissions(PERMISSION_KEYS.usersManage)
+  @Delete('users/:id')
+  deleteUser(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: Request,
+  ) {
+    return this.users.deleteAccount(id, user, request.ip);
   }
 }

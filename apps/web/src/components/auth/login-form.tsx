@@ -42,6 +42,13 @@ export function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  useEffect(() => {
+    if (search.get("password") === "changed") {
+      setMode("password-login");
+      setSuccessMsg("Your password was changed. Sign in with your new password.");
+    }
+  }, [search]);
+
   // Cooldown countdown timer
   useEffect(() => {
     if (countdown <= 0) return;

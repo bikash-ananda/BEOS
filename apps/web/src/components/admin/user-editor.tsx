@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { apiFetch, jsonBody } from "@/lib/api";
 import { copyText } from "@/lib/clipboard";
 import type { Branch, Department, ManagedUser, Role } from "@/lib/types";
+import { useSession } from "../session-boundary";
 import { Button, Field, QueryGate } from "../ui";
 
 export function UserEditor({
@@ -15,6 +16,8 @@ export function UserEditor({
   user: ManagedUser;
   onClose: () => void;
 }) {
+  const actor = useSession();
+  const isSuperAdmin = actor.roles.includes("Super Admin");
   const client = useQueryClient();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [resetLink, setResetLink] = useState<string | null>(null);
@@ -75,6 +78,26 @@ export function UserEditor({
       const copied = await copyText(link);
       if (copied) toast.success("Password reset link copied");
       else toast.warning("Reset link created. Copy the link shown below.");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const approve = useMutation({
+    mutationFn: () =>
+      apiFetch(`/identity/users/${user.id}/approve`, { method: "POST" }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["users"] });
+      toast.success("Account approved");
+      onClose();
+    },
+    onError: (error) => toast.error(error.message),
+  });
+  const remove = useMutation({
+    mutationFn: () =>
+      apiFetch(`/identity/users/${user.id}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["users"] });
+      toast.success("Account access removed");
+      onClose();
     },
     onError: (error) => toast.error(error.message),
   });
@@ -188,12 +211,18 @@ export function UserEditor({
             <input
               type="checkbox"
               checked={form.isActive}
+              disabled={!isSuperAdmin && !user.isActive}
               onChange={(event) =>
                 setForm({ ...form, isActive: event.target.checked })
               }
             />
-            <span>Account is active</span>
+            <span>{form.isActive ? "Account access is active" : "Account access is disabled"}</span>
           </label>
+          {!user.isActive && !isSuperAdmin && (
+            <p className="form-help">
+              Only a Super Admin can approve and reactivate this account.
+            </p>
+          )}
           <div className="form-actions">
             <Button disabled={save.isPending || !form.roleIds.length}>
               {save.isPending ? "Saving…" : "Save changes"}
@@ -202,6 +231,16 @@ export function UserEditor({
               Cancel
             </Button>
           </div>
+          {isSuperAdmin && !user.isActive && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={approve.isPending}
+              onClick={() => approve.mutate()}
+            >
+              {approve.isPending ? "Approving…" : "Approve account"}
+            </Button>
+          )}
           <Button
             type="button"
             variant="quiet"
@@ -236,6 +275,32 @@ export function UserEditor({
               </Button>
             </div>
           )}
+          {isSuperAdmin &&
+            actor.id !== user.id &&
+            !user.roles.some(({ name }) => name === "Super Admin") && (
+              <div className="account-removal">
+                <p>
+                  Removing access revokes active sessions and keeps business
+                  records and audit history.
+                </p>
+                <Button
+                  type="button"
+                  variant="danger"
+                  disabled={remove.isPending}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        `Remove BEOS login access for ${user.fullName}? Business records and audit history will be retained.`,
+                      )
+                    ) {
+                      remove.mutate();
+                    }
+                  }}
+                >
+                  {remove.isPending ? "Removing access…" : "Remove account access"}
+                </Button>
+              </div>
+            )}
         </form>
       </QueryGate>
     </aside>

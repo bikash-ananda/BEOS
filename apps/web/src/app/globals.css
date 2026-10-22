@@ -2308,3 +2308,28 @@ a {
     will-change: auto;
   }
 }
+.account-security-card {
+  max-width: 42rem;
+}
+
+.account-security-card > p {
+  color: var(--muted, #64748b);
+  max-width: 54ch;
+}
+
+.account-password-form {
+  margin-top: 1.5rem;
+}
+
+.account-removal {
+  border-top: 1px solid var(--line, #d9e2ec);
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+  padding-top: 1rem;
+}
+
+.account-removal p {
+  color: var(--muted, #64748b);
+  margin: 0;
+}

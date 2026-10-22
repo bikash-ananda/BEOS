@@ -85,6 +85,9 @@ export class UsersService {
     if (targetIsPrivileged && !actorIsSuperAdmin) {
       throw new ForbiddenException('Only a Super Admin can manage this user');
     }
+    if (input.isActive === true && !target.isActive && !actorIsSuperAdmin) {
+      throw new ForbiddenException('Only a Super Admin can approve an account');
+    }
 
     const roleIds = input.roleIds
       ? await this.validateRoles(input.roleIds, actorIsSuperAdmin)
@@ -126,6 +129,10 @@ export class UsersService {
             where: { userId: id, revokedAt: null },
             data: { revokedAt: new Date() },
           });
+          await transaction.passwordReset.updateMany({
+            where: { userId: id, usedAt: null, revokedAt: null },
+            data: { revokedAt: new Date() },
+          });
         }
         await this.notifications.create(
           {
@@ -160,6 +167,99 @@ export class UsersService {
       }
       throw error;
     }
+  }
+
+  async approve(id: string, actor: AuthenticatedUser, ipAddress?: string) {
+    if (!actor.roles.includes('Super Admin')) {
+      throw new ForbiddenException('Only a Super Admin can approve an account');
+    }
+    if (id === actor.id) {
+      throw new BadRequestException('You cannot approve your own account');
+    }
+
+    const target = await this.prisma.user.findUnique({
+      where: { id },
+      select: { id: true, email: true, fullName: true, isActive: true },
+    });
+    if (!target) throw new NotFoundException('User not found');
+    if (target.isActive) return target;
+
+    return this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.update({
+        where: { id },
+        data: { isActive: true },
+        select: { id: true, email: true, fullName: true, isActive: true },
+      });
+      await this.notifications.create(
+        {
+          userId: id,
+          type: 'ACCOUNT',
+          title: 'BEOS account approved',
+          message: 'A Super Admin approved your account access.',
+          href: '/',
+        },
+        transaction,
+      );
+      await this.audit.record(
+        {
+          action: 'identity.user_approved',
+          entityType: 'User',
+          entityId: id,
+          userId: actor.id,
+          ipAddress,
+        },
+        transaction,
+      );
+      return user;
+    });
+  }
+
+  async deleteAccount(id: string, actor: AuthenticatedUser, ipAddress?: string) {
+    if (!actor.roles.includes('Super Admin')) {
+      throw new ForbiddenException('Only a Super Admin can remove an account');
+    }
+    if (id === actor.id) {
+      throw new BadRequestException('You cannot remove your own account');
+    }
+
+    const target = await this.prisma.user.findUnique({
+      where: { id },
+      include: { roles: { include: { role: true } } },
+    });
+    if (!target) throw new NotFoundException('User not found');
+    if (target.roles.some(({ role }) => role.name === 'Super Admin')) {
+      throw new BadRequestException(
+        'Remove the Super Admin role before disabling this account',
+      );
+    }
+
+    return this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.update({
+        where: { id },
+        data: { isActive: false },
+        select: { id: true, email: true, fullName: true, isActive: true },
+      });
+      await transaction.authSession.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await transaction.passwordReset.updateMany({
+        where: { userId: id, usedAt: null, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await this.audit.record(
+        {
+          action: 'identity.user_removed',
+          entityType: 'User',
+          entityId: id,
+          userId: actor.id,
+          ipAddress,
+          metadata: { accessDisabled: true, historyRetained: true },
+        },
+        transaction,
+      );
+      return user;
+    });
   }
 
   private async validateRoles(ids: string[], actorIsSuperAdmin: boolean) {

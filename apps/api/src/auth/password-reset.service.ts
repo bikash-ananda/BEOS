@@ -118,7 +118,7 @@ export class PasswordResetService {
 
       await transaction.user.update({
         where: { id: reset.userId },
-        data: { passwordHash, passwordChangedAt: new Date(), isActive: true },
+        data: { passwordHash, passwordChangedAt: new Date() },
       });
       await transaction.authSession.updateMany({
         where: { userId: reset.userId, revokedAt: null },

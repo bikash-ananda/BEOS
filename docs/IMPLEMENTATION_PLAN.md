@@ -299,3 +299,22 @@ an AI provider key; permission-aware AI assistance remains in the backlog.
 - Formatting, lint, API unit tests, 14 database end-to-end tests, web component
   tests, generated-contract freshness, Prisma validation/generation, TypeScript
   checking, desktop/mobile browser journeys, and both production builds pass.
+
+## Iteration 9 account access notes
+
+- The first-admin bootstrap and password login accept the supplied 11-character
+  initial credential; newly chosen and reset passwords retain a 12-character
+  minimum. Bootstrap credentials are collected at a secure PowerShell prompt
+  and are never stored in the repository.
+- Added an account security page for self-service password changes. Successful
+  changes revoke existing sessions and return the employee to sign in.
+- Super Admins can approve disabled employee accounts and remove other
+  employees' login access. Removal revokes sessions and pending reset links,
+  while retaining related company records and audit history. Approval, removal,
+  password changes, and reset actions are audited.
+- The local PostgreSQL service at `localhost:5433` did not respond during this
+  iteration, so the requested administrator account was not provisioned in the
+  local database. Run the documented bootstrap after the configured database
+  is available.
+- API and web production builds and generated OpenAPI client contract passed.
+  The web build retains the existing homepage `<img>` optimization warning.

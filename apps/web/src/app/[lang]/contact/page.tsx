@@ -43,22 +43,22 @@ export default async function ContactPage({ params }: Props) {
                 <dt>{c.contact.timezoneLabel}</dt>
                 <dd>{c.contact.timezoneValue}</dd>
               </div>
-              {COMPANY.email && (
-                <div>
+              {COMPANY.emails.map((email) => (
+                <div key={email}>
                   <dt>{c.contact.emailLabel}</dt>
-                  <dd>
-                    <a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a>
-                  </dd>
+                  <dd dir="ltr"><a href={`mailto:${email}`}>{email}</a></dd>
                 </div>
-              )}
-              {COMPANY.phone && (
-                <div>
-                  <dt>{c.contact.phoneLabel}</dt>
-                  <dd dir="ltr">{COMPANY.phone}</dd>
-                </div>
-              )}
+              ))}
+              <div>
+                <dt>{c.contact.phoneLabel}</dt>
+                <dd dir="ltr"><a href={`tel:${COMPANY.phone}`}>{COMPANY.phone}</a></dd>
+              </div>
+              <div>
+                <dt>WhatsApp</dt>
+                <dd><a href={`https://wa.me/${COMPANY.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer" dir="ltr">{COMPANY.whatsapp}</a></dd>
+              </div>
             </dl>
-            <p className="s-planner-note" style={{ marginTop: "1.25rem" }}>
+            <p className="s-muted-note" style={{ marginTop: "1.25rem" }}>
               {c.contact.responseNote}
             </p>
           </div>

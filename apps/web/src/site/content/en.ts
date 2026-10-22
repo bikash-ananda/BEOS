@@ -14,6 +14,7 @@ export const en = {
     global: "Work with us",
     industries: "Industries",
     projects: "Projects",
+    team: "Team",
     contact: "Contact",
   },
   common: {
@@ -21,7 +22,6 @@ export const en = {
     menu: "Menu",
     closeMenu: "Close menu",
     language: "Language",
-    requestQuote: "Request a quote",
     talkToEngineer: "Talk to an engineer",
     learnMore: "Learn more",
     viewAllServices: "View all services",
@@ -86,17 +86,6 @@ export const en = {
     ctaTitle: "Tell us what you need to build",
     ctaText:
       "Send a short brief. An engineer will reply with questions or a proposed approach.",
-  },
-  planner: {
-    title: "When can we talk?",
-    cityLabel: "Your city",
-    autoLabel: "My current location",
-    yourHours: "Your working day",
-    ourHours: "Our working day in Nepal",
-    shared: "Shared hours",
-    resultSome: "Shared hours: {from} to {to} your time.",
-    resultNone: "No shared office hours. We arrange early or late calls.",
-    note: "Based on working days of {start}:00 to {end}:00 in both places, using today's time zone rules.",
   },
   about: {
     title: "About Mitra",
@@ -300,6 +289,11 @@ export const en = {
     emptyText:
       "We are documenting recent projects with client approval. If you need examples in a specific discipline, ask us and we will share what we can, under NDA where required.",
   },
+  team: {
+    title: "Meet the team",
+    description:
+      "Engineers, designers and builders working together from Pokhara for clients across Nepal and international markets.",
+  },
   contact: {
     title: "Start a conversation",
     lead: "Describe what you want to build or improve. Include your deadline and any drawings or specifications you already have.",
@@ -341,6 +335,7 @@ export const en = {
     privacySections: [
       { title: "What we collect", text: "The details you send through the contact form: your name, email, company, country and project description." },
       { title: "How we use it", text: "To reply to your enquiry and to prepare a proposal. We do not sell personal data." },
+      { title: "Website assistant", text: "Chat text and optional PNG, JPEG or WebP images are sent to our configured AI inference service to answer your question. Chat turns are kept temporarily in API memory for up to 30 minutes and are not saved as chat history. Helpful / not helpful votes are retained with a pseudonymous visitor key to improve which public information is shown. Voice input and read-aloud use the speech features provided by your browser." },
       { title: "How long we keep it", text: "Enquiries are kept only as long as needed for the business relationship and legal obligations." },
       { title: "Your choices", text: "You can ask us to correct or delete your details by contacting us." },
     ],

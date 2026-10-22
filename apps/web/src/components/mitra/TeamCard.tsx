@@ -22,6 +22,7 @@ export default function TeamCard({ member }: TeamCardProps) {
             unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
             className="object-cover object-center transition duration-700 group-hover:scale-105"
+            style={{ objectPosition: member.imagePosition ?? "50% 50%" }}
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#102b45] via-[#173f67] to-[#e55a2f]">

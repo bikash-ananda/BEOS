@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PUBLIC_SITE_URL } from "@/lib/site";
-import OverlapPlanner from "@/site/components/OverlapPlanner";
 import Photo from "@/site/components/Photo";
 import { getContent } from "@/site/content";
 import type { ImageKey } from "@/site/images";
-import { isSiteLang } from "@/site/languages";
+import { isSiteLang, SITE_LANGS } from "@/site/languages";
+import { COMPANY } from "@/site/config";
 import { pageMetadata } from "@/site/seo";
 
 type Props = { params: Promise<{ lang: string }> };
@@ -45,6 +45,24 @@ export default async function HomePage({ params }: Props) {
     name: c.meta.siteName,
     url: new URL(base, PUBLIC_SITE_URL).toString(),
     description: c.meta.description,
+    email: COMPANY.email,
+    telephone: COMPANY.phone,
+    contactPoint: [
+      {
+        "@type": "ContactPoint",
+        telephone: COMPANY.phone,
+        email: COMPANY.email,
+        contactType: "customer support",
+        availableLanguage: SITE_LANGS,
+      },
+      {
+        "@type": "ContactPoint",
+        email: COMPANY.emails[1],
+        contactType: "general enquiries",
+        availableLanguage: SITE_LANGS,
+      },
+    ],
+    areaServed: ["Nepal", "Japan", "China", "Europe", "Worldwide"],
     address: {
       "@type": "PostalAddress",
       addressLocality: "Pokhara",
@@ -69,14 +87,20 @@ export default async function HomePage({ params }: Props) {
             <p className="s-lead">{c.home.lead}</p>
             <div className="s-actions">
               <Link className="s-btn s-btn-primary" href={`${base}/contact`}>
-                {c.common.requestQuote}
+                {c.common.talkToEngineer}
               </Link>
               <Link className="s-btn s-btn-light" href={`${base}/services`}>
                 {c.common.viewAllServices}
               </Link>
             </div>
           </div>
-          <OverlapPlanner copy={c.planner} />
+        </div>
+        <div className="s-hero-art" aria-hidden="true">
+          <div className="s-hero-orbit s-hero-orbit-one" />
+          <div className="s-hero-orbit s-hero-orbit-two" />
+          <div className="s-hero-cube"><i /><i /><i /><i /><i /><i /></div>
+          <span className="s-hero-spark s-hero-spark-one" />
+          <span className="s-hero-spark s-hero-spark-two" />
         </div>
       </section>
 

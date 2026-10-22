@@ -20,6 +20,7 @@ import { CustomersModule } from './customers/customers.module';
 import { EnquiriesModule } from './enquiries/enquiries.module';
 import { ProjectsModule } from './projects/projects.module';
 import { WebsiteContentModule } from './website-content/website-content.module';
+import { PublicChatModule } from './public-chat/public-chat.module';
 
 @Module({
   imports: [
@@ -53,6 +54,8 @@ import { WebsiteContentModule } from './website-content/website-content.module';
             'req.body.password',
             'req.body.currentPassword',
             'req.body.newPassword',
+            'req.body.message',
+            'req.body.image',
             'req.body.token',
             'res.headers.set-cookie',
           ],
@@ -71,6 +74,7 @@ import { WebsiteContentModule } from './website-content/website-content.module';
     EnquiriesModule,
     ProjectsModule,
     WebsiteContentModule,
+    PublicChatModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

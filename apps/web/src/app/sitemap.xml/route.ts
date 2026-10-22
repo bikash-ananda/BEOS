@@ -11,6 +11,7 @@ const PATHS = [
   "/global-services",
   "/industries",
   "/projects",
+  "/team",
   "/about",
   "/contact",
   "/privacy",
@@ -26,7 +27,7 @@ export function GET() {
         (alt) =>
           `    <xhtml:link rel="alternate" hreflang="${LANG_META[alt].hreflang}" href="${abs(`/${alt}${path}`)}" />`,
       ).concat(
-        `    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(`/${DEFAULT_LANG}${path}`)}" />`,
+        `    <xhtml:link rel="alternate" hreflang="x-default" href="${abs(path ? `/${DEFAULT_LANG}${path}` : "/")}" />`,
       );
       return `  <url>\n    <loc>${abs(`/${lang}${path}`)}</loc>\n${links.join("\n")}\n  </url>`;
     }),

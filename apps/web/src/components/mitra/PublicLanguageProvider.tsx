@@ -39,12 +39,18 @@ function browserLanguage(): PublicLanguage {
 
 export function PublicLanguageProvider({
   children,
+  initialLanguage,
 }: {
   children: ReactNode;
+  initialLanguage?: PublicLanguage;
 }) {
-  const [language, setLanguageState] = useState<PublicLanguage>("en");
+  const [language, setLanguageState] = useState<PublicLanguage>(initialLanguage ?? "en");
 
   useEffect(() => {
+    if (initialLanguage) {
+      setLanguageState(initialLanguage);
+      return;
+    }
     let stored: string | null = null;
     try {
       stored = window.localStorage.getItem(STORAGE_KEY);
@@ -58,7 +64,7 @@ export function PublicLanguageProvider({
     }
 
     setLanguageState(browserLanguage());
-  }, []);
+  }, [initialLanguage]);
 
   useEffect(() => {
     document.documentElement.lang = language;

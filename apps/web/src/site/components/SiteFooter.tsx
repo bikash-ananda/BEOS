@@ -43,10 +43,11 @@ export default function SiteFooter({
           <ul>
             <li>{c.contact.locationValue}</li>
             <li>{c.contact.timezoneValue}</li>
-            {COMPANY.email && (
-              <li><a href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></li>
-            )}
-            {COMPANY.phone && <li dir="ltr">{COMPANY.phone}</li>}
+            {COMPANY.emails.map((email) => (
+              <li key={email}><a href={`mailto:${email}`} dir="ltr">{email}</a></li>
+            ))}
+            <li><a href={`tel:${COMPANY.phone}`} dir="ltr">{COMPANY.phone}</a></li>
+            <li><a href={`https://wa.me/${COMPANY.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">WhatsApp</a></li>
           </ul>
         </div>
       </div>

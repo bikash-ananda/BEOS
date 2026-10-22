@@ -1,31 +1,30 @@
-﻿"use client";
+"use client";
 
 import {
   ChangeEvent,
   FormEvent,
   useEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
-import { LANGUAGE_NAMES, usePublicLanguage } from "./PublicLanguageProvider";
-import {
-  isPublicLanguage,
-  PUBLIC_LANGUAGES,
-  type PublicLanguage,
-} from "@/i18n/config";
+import Image from "next/image";
+import { ThumbsDown, ThumbsUp, Volume2, X } from "lucide-react";
+import { usePublicLanguage } from "./PublicLanguageProvider";
+import type { PublicLanguage } from "@/i18n/config";
 
+type Source = { id: string; title: string };
+type Feedback = "helpful" | "not-helpful";
 type Message = {
-  id: number;
+  id: string;
   role: "user" | "assistant";
   text: string;
-  attachment?: string;
+  attachment?: { name: string; preview: string };
+  answerId?: string;
+  sources?: Source[];
+  feedback?: Feedback;
 };
 
-type BrowserSpeechRecognitionEvent = {
-  results: SpeechRecognitionResultList;
-};
-
+type BrowserSpeechRecognitionEvent = { results: SpeechRecognitionResultList };
 type BrowserSpeechRecognition = {
   continuous: boolean;
   interimResults: boolean;
@@ -36,396 +35,199 @@ type BrowserSpeechRecognition = {
   start: () => void;
   stop: () => void;
 };
-
-type BrowserSpeechRecognitionConstructor =
-  new () => BrowserSpeechRecognition;
-
 type SpeechRecognitionWindow = Window & {
-  SpeechRecognition?: BrowserSpeechRecognitionConstructor;
-  webkitSpeechRecognition?: BrowserSpeechRecognitionConstructor;
+  SpeechRecognition?: new () => BrowserSpeechRecognition;
+  webkitSpeechRecognition?: new () => BrowserSpeechRecognition;
 };
 
-type Translation = {
-  open: string;
-  title: string;
-  subtitle: string;
-  close: string;
-  placeholder: string;
-  send: string;
-  upload: string;
-  listening: string;
-  voice: string;
-  stopVoice: string;
-  greeting: string;
-  reply: string;
-  accessibility: string;
-  language: string;
+const copy = {
+  en: { thinking: "Thinking…", offline: "I can’t reach the assistant right now. Please email or WhatsApp our team.", source: "Sources", helpful: "Helpful", notHelpful: "Not helpful", feedback: "Thanks for the feedback.", read: "Read answer aloud", imageError: "Choose a PNG, JPEG, or WebP image smaller than 4 MB." },
+  ne: { thinking: "सोच्दैछु…", offline: "अहिले सहायक उपलब्ध छैन। कृपया इमेल वा WhatsApp गर्नुहोस्।", source: "स्रोतहरू", helpful: "उपयोगी", notHelpful: "उपयोगी भएन", feedback: "प्रतिक्रियाका लागि धन्यवाद।", read: "जवाफ ठूलो स्वरमा पढ्नुहोस्", imageError: "४ MB भन्दा सानो PNG, JPEG वा WebP छवि छान्नुहोस्।" },
+  zh: { thinking: "正在思考…", offline: "助手暂时无法连接。请通过电子邮件或 WhatsApp 联系我们。", source: "资料来源", helpful: "有帮助", notHelpful: "没有帮助", feedback: "感谢您的反馈。", read: "朗读回答", imageError: "请选择小于 4 MB 的 PNG、JPEG 或 WebP 图片。" },
+  ja: { thinking: "回答を作成中…", offline: "現在アシスタントに接続できません。メールまたは WhatsApp でご連絡ください。", source: "参照資料", helpful: "役に立った", notHelpful: "役に立たなかった", feedback: "フィードバックありがとうございます。", read: "回答を読み上げる", imageError: "4 MB 未満の PNG、JPEG、または WebP 画像を選択してください。" },
+  de: { thinking: "Denke nach…", offline: "Der Assistent ist gerade nicht erreichbar. Bitte schreiben Sie uns oder nutzen Sie WhatsApp.", source: "Quellen", helpful: "Hilfreich", notHelpful: "Nicht hilfreich", feedback: "Danke für Ihr Feedback.", read: "Antwort vorlesen", imageError: "Wählen Sie ein PNG-, JPEG- oder WebP-Bild unter 4 MB." },
+  fr: { thinking: "Réflexion…", offline: "L’assistant est momentanément indisponible. Écrivez-nous ou contactez-nous sur WhatsApp.", source: "Sources", helpful: "Utile", notHelpful: "Pas utile", feedback: "Merci pour votre retour.", read: "Lire la réponse à voix haute", imageError: "Choisissez une image PNG, JPEG ou WebP de moins de 4 Mo." },
+  es: { thinking: "Pensando…", offline: "El asistente no está disponible ahora. Escríbanos o contáctenos por WhatsApp.", source: "Fuentes", helpful: "Útil", notHelpful: "No es útil", feedback: "Gracias por sus comentarios.", read: "Leer respuesta en voz alta", imageError: "Elija una imagen PNG, JPEG o WebP de menos de 4 MB." },
+  it: { thinking: "Sto pensando…", offline: "L’assistente non è raggiungibile ora. Scrivici o contattaci su WhatsApp.", source: "Fonti", helpful: "Utile", notHelpful: "Non utile", feedback: "Grazie per il feedback.", read: "Leggi la risposta ad alta voce", imageError: "Scegli un'immagine PNG, JPEG o WebP inferiore a 4 MB." },
+  pt: { thinking: "Pensando…", offline: "O assistente está indisponível agora. Envie um e-mail ou fale conosco pelo WhatsApp.", source: "Fontes", helpful: "Útil", notHelpful: "Não é útil", feedback: "Obrigado pelo feedback.", read: "Ler resposta em voz alta", imageError: "Escolha uma imagem PNG, JPEG ou WebP com menos de 4 MB." },
+} satisfies Partial<Record<PublicLanguage, { thinking: string; offline: string; source: string; helpful: string; notHelpful: string; feedback: string; read: string; imageError: string }>>;
+
+const speechLocales: Record<PublicLanguage, string> = {
+  en: "en-US", ne: "ne-NP", zh: "zh-CN", ja: "ja-JP", ko: "ko-KR",
+  ru: "ru-RU", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT",
+  pt: "pt-PT", ar: "ar-SA", hi: "hi-IN",
 };
 
-const translations: Partial<Record<PublicLanguage, Translation>> = {
-  en: {
-    open: "Ask MITRA",
-    title: "Ask MITRA",
-    subtitle: "Engineering & technology assistant",
-    close: "Close assistant",
-    placeholder: "Describe your requirement...",
-    send: "Send message",
-    upload: "Attach file",
-    listening: "Listening...",
-    voice: "Voice input",
-    stopVoice: "Stop listening",
-    greeting:
-      "Namaste! I’m MITRA. Tell me what you want to build, automate, monitor or improve. You can write in English or Nepali.",
-    reply:
-      "Thank you. I’ve recorded your requirement. MITRA can connect this conversation with our engineering and customer-management workflow.",
-    accessibility: "Accessibility",
-    language: "Language",
-  },
-
-  ne: {
-    open: "MITRA लाई सोध्नुहोस्",
-    title: "MITRA सहायक",
-    subtitle: "इन्जिनियरिङ तथा प्रविधि सहायक",
-    close: "सहायक बन्द गर्नुहोस्",
-    placeholder: "आफ्नो आवश्यकता लेख्नुहोस्...",
-    send: "सन्देश पठाउनुहोस्",
-    upload: "फाइल संलग्न गर्नुहोस्",
-    listening: "सुन्दैछ...",
-    voice: "आवाजबाट लेख्नुहोस्",
-    stopVoice: "सुन्न बन्द गर्नुहोस्",
-    greeting:
-      "नमस्ते! म MITRA हुँ। तपाईं के बनाउन, स्वचालित गर्न, अनुगमन गर्न वा सुधार गर्न चाहनुहुन्छ? नेपाली वा English मा लेख्न सक्नुहुन्छ।",
-    reply:
-      "धन्यवाद। तपाईंको आवश्यकता सुरक्षित गरिएको छ। MITRA ले यस संवादलाई हाम्रो इन्जिनियरिङ तथा ग्राहक व्यवस्थापन प्रक्रियासँग जोड्न सक्छ।",
-    accessibility: "पहुँचयोग्यता",
-    language: "भाषा",
-  },
-
-  de: {
-    open: "MITRA fragen",
-    title: "MITRA Assistent",
-    subtitle: "Engineering- und Technologieassistent",
-    close: "Assistent schließen",
-    placeholder: "Beschreiben Sie Ihre Anforderung...",
-    send: "Nachricht senden",
-    upload: "Datei anhängen",
-    listening: "Zuhören...",
-    voice: "Spracheingabe",
-    stopVoice: "Zuhören beenden",
-    greeting:
-      "Hallo! Ich bin MITRA. Beschreiben Sie, was Sie bauen oder verbessern möchten.",
-    reply: "Danke. Ihre Anforderung wurde aufgenommen.",
-    accessibility: "Barrierefreiheit",
-    language: "Sprache",
-  },
-
-  ja: {
-    open: "MITRAに相談",
-    title: "MITRA アシスタント",
-    subtitle: "エンジニアリング・テクノロジーアシスタント",
-    close: "閉じる",
-    placeholder: "要件を入力してください...",
-    send: "送信",
-    upload: "ファイルを添付",
-    listening: "聞いています...",
-    voice: "音声入力",
-    stopVoice: "停止",
-    greeting:
-      "こんにちは。MITRAです。作りたいものや改善したいことを教えてください。",
-    reply: "ありがとうございます。ご要件を記録しました。",
-    accessibility: "アクセシビリティ",
-    language: "言語",
-  },
-
-  zh: {
-    open: "咨询 MITRA",
-    title: "MITRA 助手",
-    subtitle: "工程与技术助手",
-    close: "关闭助手",
-    placeholder: "描述您的需求...",
-    send: "发送",
-    upload: "附加文件",
-    listening: "正在聆听...",
-    voice: "语音输入",
-    stopVoice: "停止聆听",
-    greeting:
-      "您好！我是 MITRA。请告诉我您想构建、自动化、监控或改进什么。",
-    reply: "谢谢。您的需求已经记录。",
-    accessibility: "无障碍",
-    language: "语言",
-  },
-
-  fr: {
-    open: "Demander à MITRA",
-    title: "Assistant MITRA",
-    subtitle: "Assistant ingénierie et technologie",
-    close: "Fermer",
-    placeholder: "Décrivez votre besoin...",
-    send: "Envoyer",
-    upload: "Joindre un fichier",
-    listening: "Écoute...",
-    voice: "Entrée vocale",
-    stopVoice: "Arrêter",
-    greeting:
-      "Bonjour ! Je suis MITRA. Dites-moi ce que vous souhaitez construire ou améliorer.",
-    reply: "Merci. Votre demande a été enregistrée.",
-    accessibility: "Accessibilité",
-    language: "Langue",
-  },
-
-  es: {
-    open: "Preguntar a MITRA",
-    title: "Asistente MITRA",
-    subtitle: "Asistente de ingeniería y tecnología",
-    close: "Cerrar",
-    placeholder: "Describa su necesidad...",
-    send: "Enviar",
-    upload: "Adjuntar archivo",
-    listening: "Escuchando...",
-    voice: "Entrada de voz",
-    stopVoice: "Detener",
-    greeting:
-      "¡Hola! Soy MITRA. Dígame qué desea construir, automatizar o mejorar.",
-    reply: "Gracias. Hemos registrado su solicitud.",
-    accessibility: "Accesibilidad",
-    language: "Idioma",
-  },
-
-  hi: {
-    open: "MITRA से पूछें",
-    title: "MITRA सहायक",
-    subtitle: "इंजीनियरिंग और टेक्नोलॉजी सहायक",
-    close: "सहायक बंद करें",
-    placeholder: "अपनी आवश्यकता लिखें...",
-    send: "भेजें",
-    upload: "फ़ाइल जोड़ें",
-    listening: "सुन रहा है...",
-    voice: "आवाज़ इनपुट",
-    stopVoice: "सुनना बंद करें",
-    greeting:
-      "नमस्ते! मैं MITRA हूँ। बताइए आप क्या बनाना, स्वचालित करना या सुधारना चाहते हैं।",
-    reply: "धन्यवाद। आपकी आवश्यकता दर्ज कर ली गई है।",
-    accessibility: "सुलभता",
-    language: "भाषा",
-  },
-
-  ko: {
-    open: "MITRA에게 질문",
-    title: "MITRA 도우미",
-    subtitle: "엔지니어링 및 기술 도우미",
-    close: "닫기",
-    placeholder: "요구사항을 입력하세요...",
-    send: "보내기",
-    upload: "파일 첨부",
-    listening: "듣는 중...",
-    voice: "음성 입력",
-    stopVoice: "중지",
-    greeting:
-      "안녕하세요. MITRA입니다. 만들거나 개선하고 싶은 것을 알려주세요.",
-    reply: "감사합니다. 요구사항을 기록했습니다.",
-    accessibility: "접근성",
-    language: "언어",
-  },
-
-  it: {
-    open: "Chiedi a MITRA",
-    title: "Assistente MITRA",
-    subtitle: "Assistente di ingegneria e tecnologia",
-    close: "Chiudi",
-    placeholder: "Descrivi la tua esigenza...",
-    send: "Invia",
-    upload: "Allega file",
-    listening: "Ascolto...",
-    voice: "Input vocale",
-    stopVoice: "Ferma",
-    greeting: "Ciao! Sono MITRA. Dimmi cosa vuoi costruire o migliorare.",
-    reply: "Grazie. La tua richiesta è stata registrata.",
-    accessibility: "Accessibilità",
-    language: "Lingua",
-  },
-
-  pt: {
-    open: "Perguntar ao MITRA",
-    title: "Assistente MITRA",
-    subtitle: "Assistente de engenharia e tecnologia",
-    close: "Fechar",
-    placeholder: "Descreva sua necessidade...",
-    send: "Enviar",
-    upload: "Anexar arquivo",
-    listening: "Ouvindo...",
-    voice: "Entrada de voz",
-    stopVoice: "Parar",
-    greeting: "Olá! Sou o MITRA. Diga o que deseja construir ou melhorar.",
-    reply: "Obrigado. Sua solicitação foi registrada.",
-    accessibility: "Acessibilidade",
-    language: "Idioma",
-  },
-
-  ar: {
-    open: "اسأل MITRA",
-    title: "مساعد MITRA",
-    subtitle: "مساعد الهندسة والتكنولوجيا",
-    close: "إغلاق",
-    placeholder: "صف متطلباتك...",
-    send: "إرسال",
-    upload: "إرفاق ملف",
-    listening: "يستمع...",
-    voice: "إدخال صوتي",
-    stopVoice: "إيقاف",
-    greeting: "مرحباً! أنا MITRA. أخبرني بما تريد بناءه أو تحسينه.",
-    reply: "شكراً. تم تسجيل متطلباتك.",
-    accessibility: "إمكانية الوصول",
-    language: "اللغة",
-  },
-};
+function newId() {
+  return typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
 
 export default function MitraChat() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
-  const { language, setLanguage, messages: publicMessages } = usePublicLanguage();
-  const t = useMemo(
-    () => ({
-      ...(translations[language] ?? {}),
-      ...publicMessages.chat,
-    }),
-    [language, publicMessages.chat],
-  );
-  const [messages, setMessages] = useState<Message[]>(() => [
-    { id: 1, role: "assistant", text: publicMessages.chat.greeting },
-  ]);
+  const [messages, setMessages] = useState<Message[]>([]);
   const [fontScale, setFontScale] = useState(1);
   const [isListening, setIsListening] = useState(false);
-
+  const [isSending, setIsSending] = useState(false);
+  const [attachment, setAttachment] = useState<{ file: File; preview: string } | null>(null);
+  const [notice, setNotice] = useState("");
+  const [conversationId, setConversationId] = useState("");
+  const { language, setLanguage, messages: publicMessages } = usePublicLanguage();
+  const t = publicMessages.chat;
+  const ui = { ...copy.en, ...copy[language as keyof typeof copy] };
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recognitionRef = useRef<BrowserSpeechRecognition | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const objectUrls = useRef(new Set<string>());
 
   useEffect(() => {
     setMessages((current) => {
-      if (current.length !== 1) return current;
-
-      return [{ ...current[0], text: publicMessages.chat.greeting }];
+      if (!current.length || (current.length === 1 && current[0].id === "greeting")) {
+        return [{ id: "greeting", role: "assistant", text: t.greeting }];
+      }
+      return current;
     });
-  }, [publicMessages.chat.greeting]);
+  }, [t.greeting]);
+
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+  }, [messages, isSending]);
+
+  useEffect(() => () => {
+    objectUrls.current.forEach((url) => URL.revokeObjectURL(url));
+  }, []);
 
   useEffect(() => {
     if (!open) return;
-
-    const SpeechRecognitionApi =
-      (window as SpeechRecognitionWindow).SpeechRecognition ??
-      (window as SpeechRecognitionWindow).webkitSpeechRecognition;
-
+    const WindowWithSpeech = window as SpeechRecognitionWindow;
+    const SpeechRecognitionApi = WindowWithSpeech.SpeechRecognition ?? WindowWithSpeech.webkitSpeechRecognition;
     if (!SpeechRecognitionApi) return;
-
     const recognition = new SpeechRecognitionApi();
-
     recognition.continuous = false;
     recognition.interimResults = false;
-
-    recognition.onresult = (event: BrowserSpeechRecognitionEvent) => {
+    recognition.lang = speechLocales[language];
+    recognition.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript ?? "";
-
       setInput((current) => `${current} ${transcript}`.trim());
-
       setIsListening(false);
     };
-
-    recognition.onerror = () => {
-      setIsListening(false);
-    };
-
-    recognition.onend = () => {
-      setIsListening(false);
-    };
-
+    recognition.onerror = () => setIsListening(false);
+    recognition.onend = () => setIsListening(false);
     recognitionRef.current = recognition;
-
     return () => {
       recognition.stop();
       recognitionRef.current = null;
     };
-  }, [open]);
+  }, [open, language]);
 
-  function submitMessage(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    const value = input.trim();
-
-    if (!value) return;
-
-    const userMessage: Message = {
-      id: Date.now(),
-      role: "user",
-      text: value,
-    };
-
-    const assistantMessage: Message = {
-      id: Date.now() + 1,
-      role: "assistant",
-      text: t.reply,
-    };
-
-    setMessages((current) => [...current, userMessage, assistantMessage]);
-
-    setInput("");
-  }
-
-  function handleFile(event: ChangeEvent<HTMLInputElement>) {
+  const handleFile = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    setMessages((current) => [
-      ...current,
-      {
-        id: Date.now(),
-        role: "user",
-        text: `${publicMessages.chat.attachment}: ${file.name}`,
-        attachment: file.name,
-      },
-    ]);
-
     event.target.value = "";
+    if (!file) return;
+    if (!/^image\/(png|jpeg|webp)$/.test(file.type) || file.size > 4 * 1024 * 1024) {
+      setNotice(ui.imageError);
+      return;
+    }
+    setNotice("");
+    const preview = URL.createObjectURL(file);
+    objectUrls.current.add(preview);
+    setAttachment({ file, preview });
+  };
+
+  async function submitMessage(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const value = input.trim();
+    if (isSending || (!value && !attachment)) return;
+    const userMessage: Message = {
+      id: newId(), role: "user", text: value || t.attachment,
+      ...(attachment ? { attachment: { name: attachment.file.name, preview: attachment.preview } } : {}),
+    };
+    setMessages((current) => [...current, userMessage]);
+    setInput("");
+    setAttachment(null);
+    setIsSending(true);
+    setNotice("");
+
+    const form = new FormData();
+    form.append("message", value || "Please describe the attached image.");
+    form.append("language", language);
+    if (conversationId) form.append("conversationId", conversationId);
+    if (attachment) form.append("image", attachment.file);
+    try {
+      const response = await fetch("/api/v1/public-chat", {
+        method: "POST",
+        body: form,
+        signal: AbortSignal.timeout(150_000),
+      });
+      const result = await response.json() as {
+        answerId?: string;
+        conversationId?: string;
+        answer?: string;
+        sources?: Source[];
+        message?: string | string[];
+      };
+      if (!response.ok || !result.answer) throw new Error(ui.offline);
+      if (result.conversationId) setConversationId(result.conversationId);
+      setMessages((current) => [...current, {
+        id: result.answerId ?? newId(),
+        role: "assistant",
+        text: result.answer!,
+        answerId: result.answerId,
+        sources: result.sources ?? [],
+      }]);
+    } catch {
+      setMessages((current) => [...current, { id: newId(), role: "assistant", text: ui.offline }]);
+    } finally {
+      setIsSending(false);
+    }
   }
 
   function toggleVoice() {
     const recognition = recognitionRef.current;
-
     if (!recognition) {
-      window.alert(
-        publicMessages.chat.unsupportedVoice,
-      );
+      setNotice(t.unsupportedVoice);
       return;
     }
-
     if (isListening) {
       recognition.stop();
       setIsListening(false);
-      return;
+    } else {
+      recognition.lang = speechLocales[language];
+      recognition.start();
+      setIsListening(true);
     }
-
-    recognition.lang = {
-      en: "en-US",
-      ne: "ne-NP",
-      zh: "zh-CN",
-      ja: "ja-JP",
-      ko: "ko-KR",
-      ru: "ru-RU",
-      de: "de-DE",
-      fr: "fr-FR",
-      es: "es-ES",
-      it: "it-IT",
-      pt: "pt-PT",
-      ar: "ar-SA",
-      hi: "hi-IN",
-    }[language];
-
-    recognition.start();
-    setIsListening(true);
   }
 
-  function changeLanguage(nextLanguage: PublicLanguage) {
-    setLanguage(nextLanguage);
+  async function sendFeedback(message: Message, helpful: boolean) {
+    if (!message.answerId || !message.sources?.length) return;
+    const feedback: Feedback = helpful ? "helpful" : "not-helpful";
+    setMessages((current) => current.map((item) => item.id === message.id ? { ...item, feedback } : item));
+    try {
+      const response = await fetch("/api/v1/public-chat/feedback", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sourceIds: message.sources.map((source) => source.id), helpful }),
+      });
+      if (!response.ok) throw new Error("Feedback was not saved");
+      setNotice(ui.feedback);
+    } catch {
+      setNotice(ui.offline);
+    }
   }
+
+  function speak(text: string) {
+    if (!window.speechSynthesis) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = speechLocales[language];
+    window.speechSynthesis.speak(utterance);
+  }
+
+  const changeLanguage = (value: string) => {
+    if (value in speechLocales) setLanguage(value as PublicLanguage);
+  };
 
   return (
     <>
@@ -435,191 +237,77 @@ export default function MitraChat() {
         className="fixed bottom-5 right-5 z-50 flex min-h-12 items-center gap-3 rounded-full bg-[#e55a2f] px-5 py-3 font-bold text-white shadow-2xl transition hover:-translate-y-1 hover:bg-[#f2764f]"
         aria-label={t.open}
       >
-        <span aria-hidden="true">✦</span>
-        <span>{t.open}</span>
+        <span aria-hidden="true">✦</span><span>{t.open}</span>
       </button>
 
       {open && (
-        <div
-          className="fixed inset-0 z-[60] flex items-end justify-end bg-black/30 p-3 sm:p-6"
-          role="dialog"
-          aria-modal="true"
-          aria-label={t.title}
-        >
-          <section
-            className="flex h-[min(720px,94vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
-            style={{ fontSize: `${fontScale}em` }}
-          >
+        <div className="fixed inset-0 z-[60] flex items-end justify-end bg-black/35 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={t.title}>
+          <section className="flex h-[min(760px,94vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl" style={{ fontSize: `${fontScale}em` }}>
             <header className="flex items-center justify-between bg-[#102b45] px-5 py-4 text-white">
-              <div>
-                <div className="font-black">{t.title}</div>
-                <div className="text-xs text-slate-300">{t.subtitle}</div>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="grid min-h-11 min-w-11 place-items-center rounded-full bg-white/10 text-xl"
-                aria-label={t.close}
-              >
-                ×
-              </button>
+              <div><div className="font-black">{t.title}</div><div className="text-xs text-slate-300">{t.subtitle}</div></div>
+              <button type="button" onClick={() => setOpen(false)} className="grid min-h-11 min-w-11 place-items-center rounded-full bg-white/10 text-xl" aria-label={t.close}>×</button>
             </header>
-
-            <p className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-xs leading-5 text-amber-950">
-              {t.preview}
-            </p>
 
             <div className="border-b border-slate-200 bg-white px-4 py-3">
               <div className="flex flex-wrap items-center gap-2">
-                <label
-                  htmlFor="mitra-language"
-                  className="text-xs font-bold text-slate-600"
-                >
-                  {t.language}
-                </label>
-
-                <select
-                  id="mitra-language"
-                  value={language}
-                  onChange={(event) => {
-                    const selected = event.target.value;
-                    if (isPublicLanguage(selected)) changeLanguage(selected);
-                  }}
-                  className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm"
-                >
-                  {PUBLIC_LANGUAGES.map((code) => (
-                    <option key={code} value={code}>
-                      {LANGUAGE_NAMES[code]}
-                    </option>
-                  ))}
+                <label htmlFor="mitra-language" className="text-xs font-bold text-slate-600">{t.language}</label>
+                <select id="mitra-language" value={language} onChange={(event) => changeLanguage(event.target.value)} className="min-h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm">
+                  {Object.entries({ en: "English", ne: "नेपाली", zh: "中文", ja: "日本語", ko: "한국어", ru: "Русский", de: "Deutsch", fr: "Français", es: "Español", it: "Italiano", pt: "Português", ar: "العربية", hi: "हिन्दी" }).map(([code, name]) => <option key={code} value={code}>{name}</option>)}
                 </select>
-
-                <span className="ml-auto text-xs font-bold text-slate-500">
-                  {t.accessibility}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFontScale((current) =>
-                      Math.min(1.25, current + 0.05)
-                    )
-                  }
-                  className="min-h-10 min-w-10 rounded-xl border border-slate-300 px-2 font-bold"
-                  aria-label={t.increaseText}
-                >
-                  A+
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    setFontScale((current) =>
-                      Math.max(0.9, current - 0.05)
-                    )
-                  }
-                  className="min-h-10 min-w-10 rounded-xl border border-slate-300 px-2 font-bold"
-                  aria-label={t.decreaseText}
-                >
-                  A−
-                </button>
+                <span className="ml-auto text-xs font-bold text-slate-500">{t.accessibility}</span>
+                <button type="button" onClick={() => setFontScale((size) => Math.min(1.25, size + 0.05))} className="min-h-10 min-w-10 rounded-xl border border-slate-300 px-2 font-bold" aria-label={t.increaseText}>A+</button>
+                <button type="button" onClick={() => setFontScale((size) => Math.max(0.9, size - 0.05))} className="min-h-10 min-w-10 rounded-xl border border-slate-300 px-2 font-bold" aria-label={t.decreaseText}>A−</button>
               </div>
             </div>
 
-            <div className="flex-1 space-y-4 overflow-y-auto bg-[#f7f8fa] p-4">
+            <div ref={listRef} className="flex-1 space-y-4 overflow-y-auto bg-[#f7f8fa] p-4" aria-live="polite">
               {messages.map((message) => (
-                <div
-                  key={message.id}
-                  className={`flex ${
-                    message.role === "user"
-                      ? "justify-end"
-                      : "justify-start"
-                  }`}
-                >
-                  <div
-                    className={`max-w-[88%] rounded-2xl px-4 py-3 text-sm leading-6 ${
-                      message.role === "user"
-                        ? "bg-[#102b45] text-white"
-                        : "bg-white text-[#13283d] shadow-sm"
-                    }`}
-                  >
-                    <div>{message.text}</div>
-
-                    {message.attachment && (
-                      <div className="mt-2 rounded-lg bg-black/10 px-2 py-1 text-xs">
-                        📎 {message.attachment}
+                <div key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+                  <div className={`max-w-[90%] rounded-2xl px-4 py-3 text-sm leading-6 ${message.role === "user" ? "bg-[#102b45] text-white" : "bg-white text-[#13283d] shadow-sm"}`}>
+                    {message.attachment && <Image src={message.attachment.preview} alt={message.attachment.name} width={360} height={240} unoptimized className="mb-2 max-h-48 max-w-full rounded-xl object-contain" />}
+                    <div className="whitespace-pre-wrap">{message.text}</div>
+                    {message.role === "assistant" && message.text === ui.offline && (
+                      <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
+                        <a className="rounded-full bg-[#102b45] px-3 py-2 text-white" href="mailto:bikashengineering100@gmail.com">bikashengineering100@gmail.com</a>
+                        <a className="rounded-full bg-emerald-700 px-3 py-2 text-white" href="https://wa.me/9779768004157" target="_blank" rel="noreferrer">WhatsApp</a>
+                      </div>
+                    )}
+                    {message.sources?.length ? (
+                      <div className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500">
+                        <strong>{ui.source}:</strong> {message.sources.map((source) => source.title).join(" · ")}
+                      </div>
+                    ) : null}
+                    {message.role === "assistant" && message.answerId && (
+                      <div className="mt-2 flex items-center gap-1">
+                        <button type="button" onClick={() => speak(message.text)} className="grid min-h-9 min-w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label={ui.read} title={ui.read}><Volume2 size={16} /></button>
+                        {message.sources?.length ? (
+                          <>
+                            <button type="button" onClick={() => void sendFeedback(message, true)} disabled={Boolean(message.feedback)} className="inline-flex min-h-9 items-center gap-1 rounded-lg px-2 text-xs text-slate-500 hover:bg-slate-100 disabled:opacity-70" aria-label={ui.helpful} title={ui.helpful}><ThumbsUp size={15} />{message.feedback === "helpful" ? ui.feedback : ""}</button>
+                            <button type="button" onClick={() => void sendFeedback(message, false)} disabled={Boolean(message.feedback)} className="grid min-h-9 min-w-9 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 disabled:opacity-50" aria-label={ui.notHelpful} title={ui.notHelpful}><ThumbsDown size={15} /></button>
+                          </>
+                        ) : null}
                       </div>
                     )}
                   </div>
                 </div>
               ))}
+              {isSending && <div className="w-fit rounded-2xl bg-white px-4 py-3 text-sm text-slate-500 shadow-sm" aria-label={ui.thinking}>{ui.thinking}</div>}
             </div>
 
-            <form
-              onSubmit={submitMessage}
-              className="border-t border-slate-200 bg-white p-3"
-            >
+            <form onSubmit={submitMessage} className="border-t border-slate-200 bg-white p-3">
               <div className="mb-2 flex gap-2">
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  className="hidden"
-                  onChange={handleFile}
-                  accept="image/*,.pdf,.doc,.docx,.txt,.xlsx,.xls"
-                />
-
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm font-semibold"
-                  aria-label={t.upload}
-                  title={t.upload}
-                >
-                  📎
-                </button>
-
-                <button
-                  type="button"
-                  onClick={toggleVoice}
-                  className={`min-h-10 rounded-xl border px-3 text-sm font-semibold ${
-                    isListening
-                      ? "border-[#e55a2f] bg-[#e55a2f] text-white"
-                      : "border-slate-300"
-                  }`}
-                  aria-label={isListening ? t.stopVoice : t.voice}
-                  title={isListening ? t.stopVoice : t.voice}
-                >
-                  {isListening ? "●" : "🎙"}
-                </button>
+                <input ref={fileInputRef} type="file" className="hidden" onChange={handleFile} accept="image/png,image/jpeg,image/webp" />
+                <button type="button" onClick={() => fileInputRef.current?.click()} className="min-h-10 rounded-xl border border-slate-300 px-3 text-sm font-semibold" aria-label={t.upload} title={t.upload}>📎</button>
+                <button type="button" onClick={toggleVoice} className={`min-h-10 rounded-xl border px-3 text-sm font-semibold ${isListening ? "border-[#e55a2f] bg-[#e55a2f] text-white" : "border-slate-300"}`} aria-label={isListening ? t.stopVoice : t.voice} title={isListening ? t.stopVoice : t.voice}>{isListening ? "●" : "🎙"}</button>
+                {attachment && <span className="flex min-w-0 items-center gap-2 rounded-xl bg-slate-100 px-3 text-xs text-slate-700"><span className="max-w-36 truncate">{attachment.file.name}</span><button type="button" onClick={() => setAttachment(null)} aria-label="Remove attachment"><X size={14} /></button></span>}
               </div>
-
               <div className="flex gap-2">
-                <label htmlFor="mitra-message" className="sr-only">
-                  {t.placeholder}
-                </label>
-
-                <textarea
-                  id="mitra-message"
-                  value={input}
-                  onChange={(event) => setInput(event.target.value)}
-                  placeholder={t.placeholder}
-                  rows={2}
-                  className="min-h-14 min-w-0 flex-1 resize-none rounded-2xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-[#e55a2f]"
-                />
-
-                <button
-                  type="submit"
-                  className="min-h-14 min-w-14 rounded-2xl bg-[#e55a2f] px-4 font-black text-white hover:bg-[#f2764f]"
-                  aria-label={t.send}
-                >
-                  →
-                </button>
+                <label htmlFor="mitra-message" className="sr-only">{t.placeholder}</label>
+                <textarea id="mitra-message" value={input} onChange={(event) => setInput(event.target.value)} placeholder={t.placeholder} rows={2} maxLength={4000} className="min-h-14 min-w-0 flex-1 resize-none rounded-2xl border border-slate-300 bg-white px-4 py-3 outline-none focus:border-[#e55a2f]" />
+                <button type="submit" disabled={isSending || (!input.trim() && !attachment)} className="min-h-14 min-w-14 rounded-2xl bg-[#e55a2f] px-4 font-black text-white hover:bg-[#f2764f] disabled:cursor-not-allowed disabled:opacity-50" aria-label={t.send}>{isSending ? "…" : "→"}</button>
               </div>
-
-              <div className="mt-2 text-center text-[11px] text-slate-500">
-                {t.footer}
-              </div>
+              {notice && <p role="status" className="mt-2 text-center text-xs text-slate-600">{notice}</p>}
+              <div className="mt-2 text-center text-[11px] text-slate-500">{t.footer}</div>
             </form>
           </section>
         </div>

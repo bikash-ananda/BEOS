@@ -177,6 +177,12 @@
 .website-studio-team-card .website-studio-card-copy { min-width: 0; padding: 0; }
 .website-studio-team-card .website-studio-card-copy h3 { font-size: 0.98rem; }
 .website-studio-team-card .website-studio-card-actions { flex-wrap: wrap; }
+.website-image-focus { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem 1rem; margin: 0; border: 1px solid #dce4e8; border-radius: 1rem; padding: 1rem; }
+.website-image-focus legend { padding: 0 .35rem; font-size: .82rem; font-weight: 800; color: #18364e; }
+.website-image-focus p { grid-column: 1 / -1; margin: -.4rem 0 .2rem; color: #637786; font-size: .78rem; }
+.website-image-focus label { display: grid; gap: .35rem; color: #385165; font-size: .75rem; font-weight: 700; }
+.website-image-focus label span { font-variant-numeric: tabular-nums; color: #e55a2f; }
+.website-image-focus input { width: 100%; accent-color: #e55a2f; }
 .website-editor-backdrop { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; background: rgb(5 21 33 / 66%); padding: 1rem; backdrop-filter: blur(8px); }
 .website-editor { width: min(100%, 58rem); max-height: calc(100vh - 2rem); overflow: auto; border: 1px solid rgb(255 255 255 / 24%); border-radius: 1.1rem; background: #f7f9fa; box-shadow: 0 28px 90px rgb(0 0 0 / 30%); }
 .website-editor-header { position: sticky; top: 0; z-index: 2; justify-content: space-between; gap: 1rem; border-bottom: 1px solid #e0e7ec; background: rgb(255 255 255 / 95%); padding: 1rem 1.25rem; backdrop-filter: blur(10px); }

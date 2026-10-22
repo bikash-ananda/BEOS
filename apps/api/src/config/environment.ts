@@ -48,6 +48,9 @@ const environmentSchema = z.object({
   AUTH_RESET_TTL_HOURS: z.coerce.number().int().min(1).default(2),
   AUTH_COOKIE_SECURE: booleanFromEnvironment.default(false),
   AUTH_COOKIE_DOMAIN: z.string().min(1).optional(),
+  OLLAMA_BASE_URL: z.string().url().default('http://127.0.0.1:11434'),
+  OLLAMA_CHAT_MODEL: z.string().min(1).max(120).default('gemma3:4b'),
+  OLLAMA_EMBED_MODEL: z.string().min(1).max(120).default('embeddinggemma'),
 }).superRefine((environment, context) => {
   if (environment.SMTP_HOST && !environment.SMTP_FROM) {
     context.addIssue({

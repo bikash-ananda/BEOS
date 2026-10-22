@@ -47,6 +47,7 @@ export default function ProjectCard({ project, contactHref = "#contact" }: Proje
             unoptimized
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
             className="object-cover transition duration-700 group-hover:scale-105"
+            style={{ objectPosition: project.imagePosition ?? "50% 50%" }}
           />
         ) : (
           <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#102b45] via-[#173f67] to-[#e55a2f]">

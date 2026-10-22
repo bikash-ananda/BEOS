@@ -78,7 +78,7 @@ export default function ContactForm({
         <label htmlFor="c-website">Website</label>
         <input id="c-website" name="website" tabIndex={-1} autoComplete="off" />
       </div>
-      <p className="s-planner-note">{copy.privacy}</p>
+      <p className="s-muted-note">{copy.privacy}</p>
       <div>
         <button className="s-btn s-btn-primary" type="submit" disabled={state === "sending"}>
           {state === "sending" ? copy.sending : copy.submit}

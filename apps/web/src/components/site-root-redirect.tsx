@@ -2,33 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { DEFAULT_LANG, SITE_LANGS, isSiteLang } from "@/site/languages";
+import { isSiteLang } from "@/site/languages";
 
 export default function SiteRootRedirect() {
   const router = useRouter();
   useEffect(() => {
-    let target: string = DEFAULT_LANG;
     try {
       const stored = window.localStorage.getItem("site-lang");
-      if (stored && isSiteLang(stored)) target = stored;
-      else {
-        const preferred = (navigator.languages ?? [navigator.language])
-          .map((value) => value.toLowerCase().split("-")[0])
-          .find((value) => isSiteLang(value));
-        if (preferred) target = preferred;
-      }
+      if (stored && isSiteLang(stored)) router.replace(`/${stored}`);
     } catch {
-      // keep default language
+      // Keep the language chooser usable when storage is unavailable.
     }
-    router.replace(`/${target}`);
   }, [router]);
-  return (
-    <noscript>
-      {SITE_LANGS.map((code) => (
-        <a key={code} href={`/${code}/`}>
-          {code}{" "}
-        </a>
-      ))}
-    </noscript>
-  );
+  return null;
 }

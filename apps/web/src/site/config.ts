@@ -1,11 +1,7 @@
 export const COMPANY = {
   brandName: "Mitra",
-  email: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "",
-  phone: process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "",
+  emails: ["bikashengineering100@gmail.com", "mitra.org.np@gmail.com"],
+  email: "bikashengineering100@gmail.com",
+  phone: "+9779768004157",
+  whatsapp: "+9779768004157",
 };
-
-// Nepal Standard Time is UTC+5:45. Working hours below are an assumption:
-// the company must confirm them before launch (used by the "When can we talk?" tool).
-export const NEPAL_UTC_OFFSET_MINUTES = 345;
-export const WORK_START_HOUR = 9;
-export const WORK_END_HOUR = 18;

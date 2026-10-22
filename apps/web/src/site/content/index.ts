@@ -15,6 +15,13 @@ const TRANSLATIONS: Record<SiteLang, DeepPartial<SiteContent>> = {
   ar,
   zh,
   de,
+  ja: {},
+  ko: {},
+  ru: {},
+  fr: {},
+  es: {},
+  it: {},
+  pt: {},
 };
 
 function merge<T>(base: T, over: unknown): T {
@@ -72,13 +79,13 @@ function publicCopyFor(lang: SiteLang): DeepPartial<SiteContent> {
       global: messages.nav.support,
       industries: messages.nav.industries,
       projects: messages.nav.projects,
+      team: messages.nav.team,
       contact: messages.nav.contact,
     },
     common: {
       menu: messages.nav.menu,
       closeMenu: messages.chat.close,
       language: messages.language,
-      requestQuote: messages.enquiry.submit,
       talkToEngineer: messages.enquiry.emailLink,
       learnMore: messages.common.learnMore,
       viewAllServices: messages.common.viewAll,

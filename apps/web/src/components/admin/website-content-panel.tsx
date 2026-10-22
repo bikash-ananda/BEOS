@@ -199,7 +199,7 @@ export function WebsiteContentPanel() {
               {filteredProjects.map(({ item, index }) => (
                 <article className="website-studio-card" key={item.id}>
                   <div className="website-studio-card-image">
-                    {item.images?.[0] || item.image ? <Image src={item.images?.[0] ?? item.image!} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 40vw" /> : <div className="website-studio-image-placeholder"><ImagePlus /></div>}
+                    {item.images?.[0] || item.image ? <Image src={item.images?.[0] ?? item.image!} alt="" fill unoptimized sizes="(max-width: 700px) 100vw, 40vw" style={{ objectPosition: item.imagePosition ?? "50% 50%" }} /> : <div className="website-studio-image-placeholder"><ImagePlus /></div>}
                     <span className={`website-status-pill status-${item.status.toLowerCase()}`}>{item.status === "Completed" ? "Finished" : item.status === "Running" ? "In progress" : "Upcoming"}</span>
                   </div>
                   <div className="website-studio-card-copy">
@@ -225,7 +225,7 @@ export function WebsiteContentPanel() {
               {filteredMembers.map(({ item, index }) => (
                 <article className="website-studio-card website-studio-team-card" key={item.id}>
                   <div className="website-studio-team-avatar">
-                    {item.image ? <Image src={item.image} alt="" fill unoptimized sizes="96px" /> : <span>{item.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "M"}</span>}
+                    {item.image ? <Image src={item.image} alt="" fill unoptimized sizes="96px" style={{ objectPosition: item.imagePosition ?? "50% 50%" }} /> : <span>{item.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase() || "M"}</span>}
                   </div>
                   <div className="website-studio-card-copy">
                     <p>{item.department}</p>
@@ -359,6 +359,7 @@ function WebsiteContentEditor({
                 <label className="website-editor-wide"><span>Technologies <small>Separate with commas</small></span><input value={project.technologies.join(", ")} onChange={(event) => setProject({ ...project, technologies: event.target.value.split(",").map((item) => item.trim()).filter(Boolean) })} placeholder="IoT, Automation, Renewable energy" /></label>
               </div>
               <ImagePicker images={project.images?.length ? project.images : project.image ? [project.image] : []} multiple onUpload={uploadImages} uploading={uploading} error={uploadError} onRemove={(url) => setProject((value) => { const images = (value.images ?? []).filter((item) => item !== url); return { ...value, image: images[0], images }; })} />
+              <ImageFocusControl value={project.imagePosition ?? "50% 50%"} onChange={(imagePosition) => setProject((value) => ({ ...value, imagePosition }))} />
             </>
           ) : (
             <>
@@ -370,6 +371,7 @@ function WebsiteContentEditor({
                 <label className="website-editor-wide"><span>Profile description</span><textarea required rows={4} maxLength={1200} value={member.description} onChange={(event) => setMember({ ...member, description: event.target.value })} placeholder="A concise introduction to this person’s experience and contribution." /></label>
               </div>
               <ImagePicker images={member.image ? [member.image] : []} onUpload={uploadImages} uploading={uploading} error={uploadError} onRemove={() => setMember((value) => ({ ...value, image: undefined }))} />
+              <ImageFocusControl value={member.imagePosition ?? "50% 50%"} onChange={(imagePosition) => setMember((value) => ({ ...value, imagePosition }))} />
             </>
           )}
           <label className="website-editor-publish"><input type="checkbox" checked={Boolean(editor.kind === "project" ? project.published : member.published)} onChange={(event) => editor.kind === "project" ? setProject({ ...project, published: event.target.checked }) : setMember({ ...member, published: event.target.checked })} /><span><strong>Publish on the public website</strong><small>Drafts stay in this studio until published.</small></span></label>
@@ -380,6 +382,18 @@ function WebsiteContentEditor({
         </form>
       </section>
     </div>
+  );
+}
+
+function ImageFocusControl({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+  const [x = "50", y = "50"] = value.match(/\d+/g) ?? [];
+  return (
+    <fieldset className="website-image-focus">
+      <legend>Image crop focus</legend>
+      <p>Adjust which part stays visible in responsive cards. Your original high-resolution image is preserved.</p>
+      <label>Horizontal <span>{x}%</span><input type="range" min="0" max="100" value={x} onChange={(event) => onChange(`${event.target.value}% ${y}%`)} /></label>
+      <label>Vertical <span>{y}%</span><input type="range" min="0" max="100" value={y} onChange={(event) => onChange(`${x}% ${event.target.value}%`)} /></label>
+    </fieldset>
   );
 }
 
@@ -400,7 +414,7 @@ function ImagePicker({
 }) {
   return (
     <div className="website-image-picker">
-      <div className="website-image-picker-heading"><div><strong>{multiple ? "Project gallery" : "Profile photo"}</strong><small>{multiple ? "Add up to 8 landscape images. The first image is used on project cards." : "A clear, well-lit photo works best."}</small></div><span>{images.length}{multiple ? " / 8" : ""}</span></div>
+      <div className="website-image-picker-heading"><div><strong>{multiple ? "Project gallery" : "Profile photo"}</strong><small>{multiple ? "Add up to 8 landscape images. Use originals around 1600 × 1000 px or larger." : "Use a clear portrait around 1200 × 1500 px or larger."}</small></div><span>{images.length}{multiple ? " / 8" : ""}</span></div>
       <label className="website-image-upload">
         <input type="file" accept="image/png,image/jpeg,image/webp" multiple={multiple} onChange={onUpload} disabled={uploading || images.length >= (multiple ? 8 : 1)} />
         <span className="website-image-upload-icon">{uploading ? <Upload className="is-spinning" /> : <ImagePlus />}</span>

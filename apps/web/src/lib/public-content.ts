@@ -8,6 +8,7 @@ export interface WebsiteTeamMember {
   specialization: string;
   description: string;
   image?: string;
+  imagePosition?: string;
   published?: boolean;
 }
 
@@ -21,6 +22,7 @@ export interface WebsiteProject {
   status: PortfolioStatus;
   image?: string;
   images?: string[];
+  imagePosition?: string;
   linkUrl?: string;
   published?: boolean;
 }

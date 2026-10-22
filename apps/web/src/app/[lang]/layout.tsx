@@ -10,6 +10,9 @@ import type { ReactNode } from "react";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import SiteFooter from "@/site/components/SiteFooter";
 import SiteHeader from "@/site/components/SiteHeader";
+import SiteTimeTheme from "@/site/components/SiteTimeTheme";
+import MitraChat from "@/components/mitra/MitraChat";
+import { PublicLanguageProvider } from "@/components/mitra/PublicLanguageProvider";
 import { getContent } from "@/site/content";
 import { LANG_META, SITE_LANGS, isSiteLang } from "@/site/languages";
 import "./site.css";
@@ -80,6 +83,7 @@ export default async function LangLayout({ children, params }: LayoutProps) {
     { href: `${base}/global-services`, label: c.nav.global },
     { href: `${base}/industries`, label: c.nav.industries },
     { href: `${base}/projects`, label: c.nav.projects },
+    { href: `${base}/team`, label: c.nav.team },
     { href: `${base}/about`, label: c.nav.about },
     { href: `${base}/contact`, label: c.nav.contact },
   ];
@@ -96,15 +100,19 @@ export default async function LangLayout({ children, params }: LayoutProps) {
       <SiteHeader
         lang={lang}
         nav={nav}
-        cta={{ href: `${base}/contact`, label: c.common.requestQuote }}
+        cta={{ href: `${base}/contact`, label: c.nav.contact }}
         labels={{
           menu: c.common.menu,
           closeMenu: c.common.closeMenu,
           language: c.common.language,
         }}
       />
+      <SiteTimeTheme />
       <main id="content">{children}</main>
       <SiteFooter lang={lang} c={c} />
+      <PublicLanguageProvider initialLanguage={lang}>
+        <MitraChat />
+      </PublicLanguageProvider>
     </div>
   );
 }

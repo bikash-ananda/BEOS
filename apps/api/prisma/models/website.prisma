@@ -18,3 +18,14 @@ model WebsiteMedia {
 
   @@index([uploadedById, createdAt])
 }
+
+model PublicChatFeedback {
+  id         String   @id @default(cuid())
+  sourceId   String   @db.VarChar(200)
+  visitorKey String   @db.VarChar(64)
+  helpful    Boolean
+  createdAt  DateTime @default(now())
+
+  @@unique([sourceId, visitorKey])
+  @@index([sourceId, createdAt])
+}

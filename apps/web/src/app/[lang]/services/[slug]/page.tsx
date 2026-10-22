@@ -95,7 +95,7 @@ export default async function ServicePage({ params }: Props) {
         title={c.home.ctaTitle}
         text={c.home.ctaText}
         href={`${base}/contact`}
-        label={c.common.requestQuote}
+        label={c.common.talkToEngineer}
       />
     </>
   );

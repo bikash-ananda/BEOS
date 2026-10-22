@@ -11,7 +11,7 @@ export function pageMetadata(
   for (const code of SITE_LANGS) {
     languages[LANG_META[code].hreflang] = `/${code}${path}`;
   }
-  languages["x-default"] = `/${DEFAULT_LANG}${path}`;
+  languages["x-default"] = path ? `/${DEFAULT_LANG}${path}` : "/";
   return {
     title,
     description,

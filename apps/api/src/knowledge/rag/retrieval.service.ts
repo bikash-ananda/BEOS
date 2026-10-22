@@ -60,6 +60,12 @@ export class RetrievalService {
             OR kd."isPublic" = true
           )
           AND (
+            ${request.canReadAll ?? false} = true
+            OR kd."scope"::text = 'COMPANY'
+            OR (kd."scope"::text = 'BRANCH' AND kd."branchId" = ${request.branchId ?? null})
+            OR (kd."scope"::text = 'DEPARTMENT' AND kd."departmentId" = ${request.departmentId ?? null})
+          )
+          AND (
             ${language ?? null}::"KnowledgeLanguage" IS NULL
             OR kd."language" = ${language ?? 'EN'}::"KnowledgeLanguage"
           )

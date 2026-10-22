@@ -373,61 +373,6 @@
         ]
       }
     },
-    "/api/v1/auth/otp/signup": {
-      "post": {
-        "operationId": "AuthController_signupWithOtp",
-        "parameters": [],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/VerifyOtpSignupDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
-    "/api/v1/auth/location/verify": {
-      "get": {
-        "operationId": "AuthController_verifyLocation",
-        "parameters": [
-          {
-            "name": "lat",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "lng",
-            "required": false,
-            "in": "query",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": ""
-          }
-        },
-        "tags": [
-          "Authentication"
-        ]
-      }
-    },
     "/api/v1/auth/refresh": {
       "post": {
         "operationId": "AuthController_refresh",
@@ -4265,15 +4210,8 @@
           "purpose": {
             "type": "string",
             "enum": [
-              "LOGIN",
-              "SIGNUP"
+              "LOGIN"
             ]
-          },
-          "latitude": {
-            "type": "number"
-          },
-          "longitude": {
-            "type": "number"
           }
         },
         "required": [
@@ -4294,51 +4232,10 @@
             "minLength": 6,
             "maxLength": 6,
             "pattern": "^\\d{6}$"
-          },
-          "latitude": {
-            "type": "number"
-          },
-          "longitude": {
-            "type": "number"
           }
         },
         "required": [
           "destination",
-          "otp"
-        ]
-      },
-      "VerifyOtpSignupDto": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "format": "email"
-          },
-          "fullName": {
-            "type": "string",
-            "minLength": 2
-          },
-          "password": {
-            "type": "string",
-            "minLength": 8
-          },
-          "otp": {
-            "type": "string",
-            "minLength": 6,
-            "maxLength": 6,
-            "pattern": "^\\d{6}$"
-          },
-          "latitude": {
-            "type": "number"
-          },
-          "longitude": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "email",
-          "fullName",
-          "password",
           "otp"
         ]
       },
@@ -5437,6 +5334,22 @@
           },
           "isPublic": {
             "type": "boolean"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "branch",
+              "department",
+              "company"
+            ]
+          },
+          "branchId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "departmentId": {
+            "type": "string",
+            "maxLength": 64
           }
         },
         "required": [
@@ -5495,6 +5408,22 @@
           },
           "isPublic": {
             "type": "boolean"
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "branch",
+              "department",
+              "company"
+            ]
+          },
+          "branchId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "departmentId": {
+            "type": "string",
+            "maxLength": 64
           }
         },
         "required": [
@@ -5658,10 +5587,17 @@
             "enum": [
               "en",
               "ne",
-              "hi",
-              "ar",
               "zh",
-              "de"
+              "ja",
+              "ko",
+              "ru",
+              "de",
+              "fr",
+              "es",
+              "it",
+              "pt",
+              "ar",
+              "hi"
             ]
           },
           "website": {

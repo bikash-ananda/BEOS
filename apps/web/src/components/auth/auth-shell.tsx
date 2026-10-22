@@ -14,10 +14,10 @@ export function AuthShell({
     <main className="auth-shell">
       <section className="auth-story">
         <div className="brand-lockup">
-          <span className="brand-mark">M</span>
+          <span className="brand-mark">B</span>
           <span>
-            <strong>Mitra</strong>
-            <small>Business Operating Companion</small>
+            <strong>BEOS</strong>
+            <small>Bikash Engineering Operating System</small>
           </span>
         </div>
         <div className="auth-story-copy">
@@ -42,7 +42,7 @@ export function AuthShell({
           <p className="form-intro">{intro}</p>
           {children}
         </div>
-        <p className="auth-footnote">Mitra · Engineering &amp; Technology</p>
+        <p className="auth-footnote">BEOS · Bikash Engineering</p>
       </section>
     </main>
   );

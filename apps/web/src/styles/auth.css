@@ -167,6 +167,12 @@
   margin-bottom: 1.25rem;
   gap: 0.25rem;
 }
+.auth-account-note {
+  margin: -0.75rem 0 1.1rem;
+  color: var(--ink-soft);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
 .tab-btn {
   display: inline-flex;
   align-items: center;

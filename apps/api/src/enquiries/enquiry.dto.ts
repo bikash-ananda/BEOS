@@ -13,7 +13,9 @@ import {
   MinLength,
 } from 'class-validator';
 
-export const ENQUIRY_LANGS = ['en', 'ne', 'hi', 'ar', 'zh', 'de'] as const;
+export const ENQUIRY_LANGS = [
+  'en', 'ne', 'zh', 'ja', 'ko', 'ru', 'de', 'fr', 'es', 'it', 'pt', 'ar', 'hi',
+] as const;
 
 export class CreateEnquiryDto {
   @IsString() @MinLength(2) @MaxLength(120) name!: string;

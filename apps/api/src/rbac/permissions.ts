@@ -28,6 +28,8 @@ export const PERMISSION_KEYS = {
   projectsApprove: 'projects.approve',
   enquiriesManage: 'enquiries.manage',
   websiteContentManage: 'website-content.manage',
+  knowledgeRead: 'knowledge.read',
+  knowledgeManage: 'knowledge.manage',
 } as const;
 
 export type PermissionKey =
@@ -111,6 +113,14 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     key: PERMISSION_KEYS.websiteContentManage,
     description: 'Manage public website team profiles, projects, and media',
   },
+  {
+    key: PERMISSION_KEYS.knowledgeRead,
+    description: 'Read scoped company knowledge',
+  },
+  {
+    key: PERMISSION_KEYS.knowledgeManage,
+    description: 'Manage company knowledge documents',
+  },
 ];
 
 const allPermissions = SYSTEM_PERMISSIONS.map(({ key }) => key);
@@ -155,6 +165,9 @@ export const SYSTEM_ROLES: ReadonlyArray<{
       PERMISSION_KEYS.projectsWrite,
       PERMISSION_KEYS.projectsFinance,
       PERMISSION_KEYS.projectsApprove,
+      PERMISSION_KEYS.knowledgeRead,
+      PERMISSION_KEYS.knowledgeManage,
+      PERMISSION_KEYS.enquiriesManage,
     ],
   },
   ...['Accountant', 'Engineer', 'Storekeeper', 'Technician', 'HR', 'Sales'].map(
@@ -171,6 +184,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
         PERMISSION_KEYS.meetingsWrite,
         PERMISSION_KEYS.tasksRead,
         PERMISSION_KEYS.tasksWrite,
+        PERMISSION_KEYS.knowledgeRead,
         ...(name === 'Accountant'
           ? [
               PERMISSION_KEYS.projectsRead,

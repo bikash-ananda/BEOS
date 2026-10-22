@@ -271,6 +271,18 @@ export class FilesService {
     };
   }
 
+  async assertReadable(user: AuthenticatedUser, id: string): Promise<void> {
+    const file = await this.prisma.fileRecord.findFirst({
+      where: {
+        id,
+        workspaceAttachments: { some: this.visibilityWhere(user) },
+      },
+      select: { id: true },
+    });
+
+    if (!file) throw new NotFoundException('File not found');
+  }
+
   private visibilityWhere(
     user: AuthenticatedUser,
   ): Prisma.WorkspaceAttachmentWhereInput {

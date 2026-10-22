@@ -2,7 +2,6 @@ import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Environment } from '../config/environment';
-import { OtpPurpose } from './dto/otp-auth.dto';
 
 @Injectable()
 export class OtpEmailService {
@@ -31,7 +30,6 @@ export class OtpEmailService {
   async sendVerificationCode(
     email: string,
     code: string,
-    purpose: OtpPurpose,
   ): Promise<boolean> {
     if (!this.transporter || !this.sender) {
       if (this.isDevelopment) return false;
@@ -40,20 +38,19 @@ export class OtpEmailService {
       );
     }
 
-    const action =
-      purpose === OtpPurpose.SIGNUP ? 'finish creating your Mitra account' : 'sign in to Mitra';
+    const action = 'sign in to BEOS';
     try {
       await this.transporter.sendMail({
         from: this.sender,
         to: email,
-        subject: 'Your Mitra verification code',
+        subject: 'Your BEOS sign-in code',
         text: `Use ${code} to ${action}. This code expires in 5 minutes. If you did not request it, you can ignore this email.`,
         html: `<p>Use <strong>${code}</strong> to ${action}.</p><p>This code expires in 5 minutes. If you did not request it, you can ignore this email.</p>`,
       });
       return true;
     } catch (error) {
       this.logger.error(
-        'Could not deliver a Mitra verification email',
+        'Could not deliver a BEOS verification email',
         error instanceof Error ? error.message : undefined,
       );
       throw new ServiceUnavailableException(

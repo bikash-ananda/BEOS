@@ -203,6 +203,14 @@ export type PublicMessages = {
     submit: string;
     emailLink: string;
     privacy: string;
+    country: string;
+    need: string;
+    message: string;
+    sending: string;
+    sent: string;
+    submitError: string;
+    submissionDescription: string;
+    submissionNote: string;
   };
   team: {
     eyebrow: string;
@@ -498,10 +506,20 @@ const EN_MESSAGES: PublicMessages = {
     email: "Your email",
     company: "Organization (optional)",
     project: "What do you need help with?",
-    submit: "Prepare enquiry",
+    submit: "Send enquiry",
     emailLink: "Or email us directly",
     privacy:
       "This form opens your email app. Nothing is submitted to or stored by this website.",
+    country: "Country",
+    need: "Type of help needed",
+    message: "Tell us more about your project",
+    sending: "Sending enquiry…",
+    sent: "Thanks. Your enquiry has been sent to our team.",
+    submitError: "We could not send your enquiry. Please try again.",
+    submissionDescription:
+      "Share a few details and our team will follow up about your engineering or technology needs.",
+    submissionNote:
+      "Your enquiry is sent to our team and stored for follow-up. Share only information needed to assess your request.",
   },
   team: {
     eyebrow: "People behind the work",
@@ -796,10 +814,20 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       email: "तपाईंको इमेल",
       company: "संस्था (ऐच्छिक)",
       project: "तपाईंलाई के सहयोग चाहिन्छ?",
-      submit: "सोधपुछ तयार गर्नुहोस्",
+      submit: "सोधपुछ पठाउनुहोस्",
       emailLink: "वा सिधै इमेल गर्नुहोस्",
       privacy:
         "यो फारमले तपाईंको इमेल एप खोल्छ। यस वेबसाइटले जानकारी पठाउँदैन वा सुरक्षित गर्दैन।",
+      country: "देश",
+      need: "कस्तो सहयोग चाहिन्छ",
+      message: "परियोजनाबारे थप जानकारी दिनुहोस्",
+      sending: "सोधपुछ पठाउँदै…",
+      sent: "धन्यवाद। तपाईंको सोधपुछ हाम्रो टोलीलाई पठाइएको छ।",
+      submitError: "सोधपुछ पठाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+      submissionDescription:
+        "आफ्नो इन्जिनियरिङ वा प्रविधिसम्बन्धी आवश्यकताबारे केही विवरण दिनुहोस्; हाम्रो टोलीले सम्पर्क गर्नेछ।",
+      submissionNote:
+        "तपाईंको सोधपुछ टोलीलाई पठाइनेछ र पछि सम्पर्क गर्न सुरक्षित राखिनेछ। अनुरोध बुझ्न आवश्यक जानकारी मात्र साझा गर्नुहोस्।",
     },
     team: {
       eyebrow: "कामका पछाडि रहेका मानिस",

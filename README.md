@@ -1,8 +1,7 @@
-# Mitra — Business Operating Platform
+# BEOS — Bikash Engineering Operating System
 
-Mitra is the operating platform for **Bikash Engineering Pvt. Ltd.** in
-Pokhara, Nepal. BEOS remains the name of the underlying repository and service
-architecture.
+BEOS is the employee operating platform for **Bikash Engineering Pvt. Ltd.** in
+Pokhara, Nepal. Mitra remains the public engineering and technology brand.
 
 BEOS is a pnpm modular-monolith workspace:
 
@@ -113,28 +112,31 @@ Progress and verification evidence live in
 [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
 
 VS Code users can run the repository build, API and web tests, OpenAPI type
-generation, and Prisma validation from the Mitra tasks in `.vscode/tasks.json`.
+generation, and Prisma validation from the tasks in `.vscode/tasks.json`.
 
 VS Code also has project-scoped MCP servers in `.vscode/mcp.json`. They provide
 workspace file tools, read-only GitHub tools, read-only PostgreSQL access, and
-Mitra project lookups. On first use, VS Code prompts for a Mitra account email
-and a PostgreSQL DSN; the account must have `projects.read`. The Mitra project
-tools use the same project visibility and finance-permission rules as the API.
+BEOS project/task lookups. The BEOS MCP server exposes read-only tools allowed
+by the selected employee's permissions. On first use, VS Code prompts for a
+BEOS account email and a PostgreSQL DSN; the account must have
+`projects.read` or `tasks.read`. Project and task tools use the same visibility
+rules as the API, including project finance restrictions. The MCP server works
+without an AI provider key and can be used by compatible clients.
 The PostgreSQL DSN must belong to a read-only database role; create one for the
 local database before connecting:
 
 ```sql
-CREATE ROLE mitra_mcp_reader LOGIN PASSWORD 'replace-with-a-unique-password'
+CREATE ROLE beos_mcp_reader LOGIN PASSWORD 'replace-with-a-unique-password'
   NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-GRANT CONNECT ON DATABASE beos TO mitra_mcp_reader;
-GRANT USAGE ON SCHEMA public TO mitra_mcp_reader;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO mitra_mcp_reader;
+GRANT CONNECT ON DATABASE beos TO beos_mcp_reader;
+GRANT USAGE ON SCHEMA public TO beos_mcp_reader;
+GRANT SELECT ON ALL TABLES IN SCHEMA public TO beos_mcp_reader;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT SELECT ON TABLES TO mitra_mcp_reader;
+  GRANT SELECT ON TABLES TO beos_mcp_reader;
 ```
 
 Enter a DSN such as
-`postgresql://mitra_mcp_reader:<url-encoded-password>@127.0.0.1:5433/beos`.
+`postgresql://beos_mcp_reader:<url-encoded-password>@127.0.0.1:5433/beos`.
 Do not grant this role write privileges or use the application's database
 credentials. Sign in to GitHub when VS Code prompts. MCP servers can be
 managed from the Command Palette with **MCP: List Servers**.

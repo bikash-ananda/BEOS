@@ -757,11 +757,157 @@ a {
   justify-self: start;
 }
 
+.mitra-enquiry-honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.mitra-enquiry-feedback {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.mitra-enquiry-feedback.is-success {
+  color: #b8f3cd;
+}
+
+.mitra-enquiry-feedback.is-error {
+  color: #ffc1b4;
+}
+
+.mitra-enquiry-form .mitra-button:disabled {
+  cursor: wait;
+  opacity: .7;
+}
+
 .mitra-enquiry-privacy {
   margin: -4px 0 0;
   color: rgba(255, 255, 255, .7);
   font-size: 11px;
   line-height: 1.6;
+}
+
+.enquiry-page > .page-heading {
+  align-items: end;
+}
+
+.enquiry-filter {
+  display: grid;
+  gap: 6px;
+  min-width: 11rem;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.enquiry-filter select,
+.enquiry-card-footer select {
+  min-height: 2.5rem;
+  border: 1px solid var(--line-dark);
+  border-radius: 8px;
+  background: var(--paper-light);
+  color: var(--ink);
+  padding: 0.45rem 0.65rem;
+}
+
+.enquiry-list {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+
+.enquiry-count {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+
+.enquiry-card {
+  display: grid;
+  gap: 0.7rem;
+  border: 1px solid var(--line-dark);
+  background: var(--paper-light);
+  padding: 1rem;
+}
+
+.enquiry-card-heading,
+.enquiry-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.enquiry-card h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.enquiry-card-heading p,
+.enquiry-card-heading time {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.78rem;
+}
+
+.enquiry-card > a {
+  width: fit-content;
+  color: var(--signal-dark);
+  font-size: 0.85rem;
+}
+
+.enquiry-message {
+  margin: 0;
+  white-space: pre-wrap;
+  line-height: 1.55;
+}
+
+.enquiry-card-footer {
+  justify-content: start;
+}
+
+.enquiry-status {
+  display: inline-flex;
+  min-height: 2rem;
+  align-items: center;
+  border: 1px solid var(--line-dark);
+  border-radius: 999px;
+  padding: 0 0.7rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.status-new,
+.status-qualified {
+  background: #e8f3ed;
+  color: #20573c;
+}
+
+.status-contacted {
+  background: #eaf0f8;
+  color: #2a4c74;
+}
+
+.status-closed,
+.status-spam {
+  background: #f1edeb;
+  color: #5d4d47;
+}
+
+@media (max-width: 720px) {
+  .enquiry-page > .page-heading {
+    align-items: stretch;
+  }
+
+  .enquiry-card-heading {
+    align-items: start;
+    flex-direction: column;
+  }
 }
 
 .mitra-project > p {

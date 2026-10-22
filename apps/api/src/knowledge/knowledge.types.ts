@@ -30,6 +30,10 @@ export const KNOWLEDGE_LANGUAGES = [
 
 export type KnowledgeLanguage = (typeof KNOWLEDGE_LANGUAGES)[number];
 
+export const KNOWLEDGE_SCOPES = ['company', 'branch', 'department'] as const;
+
+export type KnowledgeScope = (typeof KNOWLEDGE_SCOPES)[number];
+
 export interface KnowledgeDocument {
   id: string;
   title: string;
@@ -41,6 +45,9 @@ export interface KnowledgeDocument {
   metadata?: Record<string, unknown> | null;
   isPublic: boolean;
   isActive: boolean;
+  scope: KnowledgeScope;
+  branchId?: string | null;
+  departmentId?: string | null;
   createdById?: string | null;
   createdAt: Date;
   updatedAt: Date;
@@ -71,6 +78,9 @@ export interface RagSearchRequest {
   language?: KnowledgeLanguage;
   limit?: number;
   publicOnly?: boolean;
+  canReadAll?: boolean;
+  branchId?: string;
+  departmentId?: string;
 }
 
 export interface RagAnswerContext {

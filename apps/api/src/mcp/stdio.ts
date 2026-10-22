@@ -5,13 +5,14 @@ import { authUserInclude, toAuthenticatedUser } from '../auth/auth-user';
 import { PERMISSION_KEYS } from '../rbac/permissions';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProjectsService } from '../projects/projects.service';
-import { createMitraMcpServer } from './mitra-mcp';
+import { TasksService } from '../work/tasks.service';
+import { createBeosMcpServer } from './mitra-mcp';
 
 async function bootstrap(): Promise<void> {
   const email = process.env.MCP_USER_EMAIL?.trim();
   if (!email) {
     throw new Error(
-      'MCP_USER_EMAIL is required. Set it to an active Mitra account with projects.read permission.',
+      'MCP_USER_EMAIL is required. Set it to an active BEOS account with project or task read permission.',
     );
   }
 
@@ -26,17 +27,24 @@ async function bootstrap(): Promise<void> {
       include: authUserInclude,
     });
     if (!userRecord) {
-      throw new Error(`No active Mitra account found for ${email}.`);
+      throw new Error(`No active BEOS account found for ${email}.`);
     }
 
     const user = toAuthenticatedUser(userRecord, 'mcp-local');
-    if (!user.permissions.includes(PERMISSION_KEYS.projectsRead)) {
+    if (
+      !user.permissions.includes(PERMISSION_KEYS.projectsRead) &&
+      !user.permissions.includes(PERMISSION_KEYS.tasksRead)
+    ) {
       throw new Error(
-        `Mitra account ${email} does not have ${PERMISSION_KEYS.projectsRead} permission.`,
+        `BEOS account ${email} needs ${PERMISSION_KEYS.projectsRead} or ${PERMISSION_KEYS.tasksRead} permission.`,
       );
     }
 
-    const server = createMitraMcpServer(app.get(ProjectsService), user);
+    const server = createBeosMcpServer(
+      app.get(ProjectsService),
+      app.get(TasksService),
+      user,
+    );
     const transport = new StdioServerTransport();
 
     process.once('SIGINT', () => {
@@ -55,6 +63,6 @@ async function bootstrap(): Promise<void> {
 
 void bootstrap().catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
-  process.stderr.write(`Mitra MCP server failed to start: ${message}\n`);
+  process.stderr.write(`BEOS MCP server failed to start: ${message}\n`);
   process.exitCode = 1;
 });

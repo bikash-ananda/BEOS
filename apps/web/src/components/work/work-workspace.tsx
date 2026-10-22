@@ -51,16 +51,21 @@ export function WorkWorkspace({
   initialFocus?: Focus;
 }) {
   const user = useSession();
-  const canRead =
-    user.permissions.includes("meetings.read") &&
-    user.permissions.includes("tasks.read");
-  const canWrite =
-    user.permissions.includes("meetings.write") &&
-    user.permissions.includes("tasks.write");
+  const canReadMeetings = user.permissions.includes("meetings.read");
+  const canReadTasks = user.permissions.includes("tasks.read");
+  const canRead = canReadMeetings || canReadTasks;
+  const canWriteMeetings = canReadMeetings && user.permissions.includes("meetings.write");
+  const canWriteTasks = canReadTasks && user.permissions.includes("tasks.write");
   const client = useQueryClient();
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
-  const [focus, setFocus] = useState<Focus>(initialFocus);
+  const [focus, setFocus] = useState<Focus>(() =>
+    initialFocus?.type === "meeting" && !canReadMeetings
+      ? null
+      : initialFocus?.type === "task" && !canReadTasks
+        ? null
+        : initialFocus,
+  );
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [taskView, setTaskView] = useState<"register" | "board">("register");
   const [taskPage, setTaskPage] = useState(1);
@@ -69,7 +74,7 @@ export function WorkWorkspace({
   const [overdueOnly, setOverdueOnly] = useState(false);
   const [composer, setComposer] = useState<"meeting" | "task" | null>(null);
   const [mobileView, setMobileView] = useState<"meetings" | "tasks">(
-    "meetings",
+    canReadMeetings ? "meetings" : "tasks",
   );
   const live = useWorkspaceLive(canRead);
   const dateQuery = selectedDate ? dayQuery(selectedDate) : "";
@@ -79,7 +84,7 @@ export function WorkWorkspace({
       apiFetch<Page<MeetingSummary>>(
         `/work/meetings?limit=50${dateQuery}${deferredSearch ? `&search=${encodeURIComponent(deferredSearch)}` : ""}`,
       ),
-    enabled: canRead,
+    enabled: canReadMeetings,
   });
   const tasks = useQuery({
     queryKey: [
@@ -96,20 +101,24 @@ export function WorkWorkspace({
       apiFetch<Page<WorkTaskSummary>>(
         `/work/tasks?page=${taskPage}&limit=100${dateQuery}${deferredSearch ? `&search=${encodeURIComponent(deferredSearch)}` : ""}${priority ? `&priority=${priority}` : ""}${mineOnly ? "&mine=true" : ""}${overdueOnly ? "&overdue=true" : ""}`,
       ),
-    enabled: canRead,
+    enabled: canReadTasks,
   });
   const meeting = useQuery({
     queryKey: ["work", "meeting", focus?.type === "meeting" ? focus.id : null],
     queryFn: () => apiFetch<MeetingDetail>(`/work/meetings/${focus!.id}`),
-    enabled: focus?.type === "meeting",
+    enabled: canReadMeetings && focus?.type === "meeting",
   });
   const task = useQuery({
     queryKey: ["work", "task", focus?.type === "task" ? focus.id : null],
     queryFn: () => apiFetch<WorkTaskDetail>(`/work/tasks/${focus!.id}`),
-    enabled: focus?.type === "task",
+    enabled: canReadTasks && focus?.type === "task",
   });
   useEffect(() => {
-    if (focus || meetings.isPending || tasks.isPending) return;
+    if (
+      focus ||
+      (canReadMeetings && meetings.isPending) ||
+      (canReadTasks && tasks.isPending)
+    ) return;
     if (taskView === "board") {
       const firstTask = tasks.data?.items[0];
       if (firstTask) setFocus({ type: "task", id: firstTask.id });
@@ -117,10 +126,12 @@ export function WorkWorkspace({
     }
     const firstMeeting = meetings.data?.items[0];
     const firstTask = tasks.data?.items[0];
-    if (firstMeeting) setFocus({ type: "meeting", id: firstMeeting.id });
+    if (canReadMeetings && firstMeeting) setFocus({ type: "meeting", id: firstMeeting.id });
     else if (firstTask) setFocus({ type: "task", id: firstTask.id });
   }, [
     focus,
+    canReadMeetings,
+    canReadTasks,
     meetings.data,
     meetings.isPending,
     taskView,
@@ -149,10 +160,13 @@ export function WorkWorkspace({
     <main className="workspace-page work-page">
       <header className="page-heading work-heading">
         <div>
-          <h1>Meetings &amp; Tasks</h1>
+          <h1>{canReadMeetings && canReadTasks ? "Meetings & Tasks" : canReadMeetings ? "Meetings" : "Tasks"}</h1>
           <p>
-            Plan meetings, record decisions, and carry assigned work through
-            completion.
+            {canReadMeetings && canReadTasks
+              ? "Plan meetings, record decisions, and carry assigned work through completion."
+              : canReadMeetings
+                ? "Plan meetings, record decisions, and follow up with participants."
+                : "Review assigned work, track progress, and keep tasks moving."}
           </p>
         </div>
         <div className="work-heading-actions">
@@ -163,14 +177,18 @@ export function WorkWorkspace({
                 ? "Connecting"
                 : "Updates paused — retrying"}
           </span>
-          {canWrite && (
+          {(canWriteMeetings || canWriteTasks) && (
             <>
-              <Button onClick={() => setComposer("meeting")}>
-                <CalendarPlus /> Schedule meeting
-              </Button>
-              <Button variant="secondary" onClick={() => setComposer("task")}>
-                <CheckSquare /> New task
-              </Button>
+              {canWriteMeetings && (
+                <Button onClick={() => setComposer("meeting")}>
+                  <CalendarPlus /> Schedule meeting
+                </Button>
+              )}
+              {canWriteTasks && (
+                <Button variant="secondary" onClick={() => setComposer("task")}>
+                  <CheckSquare /> New task
+                </Button>
+              )}
             </>
           )}
         </div>
@@ -225,18 +243,20 @@ export function WorkWorkspace({
       )}
       <label className="work-search">
         <Search />
-        <span className="sr-only">Search meetings and tasks</span>
+        <span className="sr-only">
+          {canReadMeetings && canReadTasks ? "Search meetings and tasks" : canReadMeetings ? "Search meetings" : "Search tasks"}
+        </span>
         <input
           value={search}
           maxLength={120}
-          placeholder="Search work records"
+          placeholder={canReadMeetings && canReadTasks ? "Search meetings and tasks" : canReadMeetings ? "Search meetings" : "Search tasks"}
           onChange={(event) => {
             setTaskPage(1);
             setSearch(event.target.value);
           }}
         />
       </label>
-      <div className="work-task-tools">
+      {canReadTasks && <div className="work-task-tools">
         <div className="work-task-filters" aria-label="Filter tasks">
           <label>
             <span>Priority</span>
@@ -306,8 +326,8 @@ export function WorkWorkspace({
             Board
           </button>
         </div>
-      </div>
-      <nav className="work-mobile-index" aria-label="Work registers">
+      </div>}
+      {canReadMeetings && canReadTasks && <nav className="work-mobile-index" aria-label="Work registers">
         <button
           className={mobileView === "meetings" ? "active" : ""}
           onClick={() => setMobileView("meetings")}
@@ -322,20 +342,27 @@ export function WorkWorkspace({
           <ListChecks />
           Tasks
         </button>
-      </nav>
-      <QueryGate queries={[meetings, tasks]} label="Work records">
-        {taskView === "board" ? (
+      </nav>}
+      <QueryGate
+        queries={[
+          ...(canReadMeetings ? [meetings] : []),
+          ...(canReadTasks ? [tasks] : []),
+        ]}
+        label="Work records"
+      >
+        {canReadTasks && taskView === "board" ? (
           <TaskBoard
             tasks={tasks.data?.items ?? []}
             focusId={focus?.type === "task" ? focus.id : null}
             onSelect={(id) => setFocus({ type: "task", id })}
           />
         ) : (
-          <section className="twin-registers">
+          <section className={`twin-registers ${canReadMeetings !== canReadTasks ? "single-register" : ""}`}>
+            {canReadMeetings && (
             <WorkRegister
               title="Meetings"
               count={meetings.data?.total ?? 0}
-              className={mobileView === "meetings" ? "mobile-active" : ""}
+              className={canReadTasks && mobileView !== "meetings" ? "" : "mobile-active"}
             >
               {meetings.data?.items.length ? (
                 meetings.data.items.map((item) => (
@@ -373,10 +400,12 @@ export function WorkWorkspace({
                 </EmptyState>
               )}
             </WorkRegister>
+            )}
+            {canReadTasks && (
             <WorkRegister
               title="Tasks"
               count={tasks.data?.total ?? 0}
-              className={mobileView === "tasks" ? "mobile-active" : ""}
+              className={canReadMeetings && mobileView !== "tasks" ? "" : "mobile-active"}
             >
               {tasks.data?.items.length ? (
                 tasks.data.items.map((item) => (
@@ -411,15 +440,16 @@ export function WorkWorkspace({
                 </EmptyState>
               )}
             </WorkRegister>
+            )}
           </section>
         )}
       </QueryGate>
-      <TaskPagination
+      {canReadTasks && <TaskPagination
         page={tasks.data?.page ?? taskPage}
         limit={tasks.data?.limit ?? 100}
         total={tasks.data?.total ?? 0}
         onPageChange={setTaskPage}
-      />
+      />}
       <QueryGate
         queries={
           focus?.type === "meeting"

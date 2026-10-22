@@ -1,13 +1,4 @@
-import {
-  IsEmail,
-  IsEnum,
-  IsNumber,
-  IsOptional,
-  IsString,
-  Length,
-  Matches,
-  MinLength,
-} from 'class-validator';
+import { IsEmail, IsEnum, IsString, Length, Matches } from 'class-validator';
 
 export enum OtpDestinationType {
   EMAIL = 'EMAIL',
@@ -16,7 +7,6 @@ export enum OtpDestinationType {
 
 export enum OtpPurpose {
   LOGIN = 'LOGIN',
-  SIGNUP = 'SIGNUP',
 }
 
 export class RequestOtpDto {
@@ -28,14 +18,6 @@ export class RequestOtpDto {
 
   @IsEnum(OtpPurpose)
   purpose: OtpPurpose;
-
-  @IsOptional()
-  @IsNumber()
-  latitude?: number;
-
-  @IsOptional()
-  @IsNumber()
-  longitude?: number;
 }
 
 export class VerifyOtpLoginDto {
@@ -46,38 +28,4 @@ export class VerifyOtpLoginDto {
   @Length(6, 6)
   @Matches(/^\d{6}$/, { message: 'OTP must be exactly 6 digits' })
   otp: string;
-
-  @IsOptional()
-  @IsNumber()
-  latitude?: number;
-
-  @IsOptional()
-  @IsNumber()
-  longitude?: number;
-}
-
-export class VerifyOtpSignupDto {
-  @IsEmail()
-  email: string;
-
-  @IsString()
-  @MinLength(2)
-  fullName: string;
-
-  @IsString()
-  @MinLength(8, { message: 'Password must be at least 8 characters long' })
-  password: string;
-
-  @IsString()
-  @Length(6, 6)
-  @Matches(/^\d{6}$/, { message: 'OTP must be exactly 6 digits' })
-  otp: string;
-
-  @IsOptional()
-  @IsNumber()
-  latitude?: number;
-
-  @IsOptional()
-  @IsNumber()
-  longitude?: number;
 }

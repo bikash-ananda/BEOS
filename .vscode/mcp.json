@@ -2,8 +2,8 @@
   "inputs": [
     {
       "type": "promptString",
-      "id": "mitraUserEmail",
-      "description": "Active Mitra account email with projects.read permission",
+      "id": "beosUserEmail",
+      "description": "Active BEOS account email with project or task read permission",
       "password": false
     },
     {
@@ -14,12 +14,12 @@
     }
   ],
   "servers": {
-    "mitra-projects": {
+    "beos-workspace": {
       "type": "stdio",
       "command": "corepack",
       "args": ["pnpm", "--filter", "api", "--silent", "mcp:stdio"],
       "env": {
-        "MCP_USER_EMAIL": "${input:mitraUserEmail}"
+        "MCP_USER_EMAIL": "${input:beosUserEmail}"
       }
     },
     "workspace-files": {

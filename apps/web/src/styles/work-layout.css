@@ -153,6 +153,12 @@
   border: 1px solid var(--line-dark);
   background: var(--paper-light);
 }
+.twin-registers.single-register {
+  grid-template-columns: 1fr;
+}
+.twin-registers.single-register .work-register {
+  border-right: 0;
+}
 .work-register:first-child {
   border-right: 1px solid var(--line-dark);
 }

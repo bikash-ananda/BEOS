@@ -98,6 +98,23 @@ code and verification pass.
 - [x] Document deployment, migration, backup, restore, rollback, and bootstrap.
 - [x] Remove remaining dead code, demo assets, and unused dependencies.
 
+## Iteration 8 — Scoped knowledge, intake, and MCP
+
+- [x] Enforce the invite-only account path in the UI and API; remove spoofable
+      client location verification from OTP sign-in.
+- [x] Add permission-gated, branch/department-scoped knowledge storage,
+      retrieval, audit events, and file-scope checks.
+- [x] Let employees use the meeting or task register allowed by their role.
+- [x] Save public enquiries to the backend and provide a permission-gated inbox
+      for status tracking.
+- [x] Extend the read-only MCP server with permission-scoped task lookups.
+- [x] Build the API and web app and regenerate the OpenAPI client contract.
+- [ ] Apply the additive knowledge migration and run access/intake integration
+      checks in the target deployment environment.
+
+The user deferred model-provider integration. BEOS MCP read tools work without
+an AI provider key; permission-aware AI assistance remains in the backlog.
+
 ## Later product backlog
 
 - [ ] Leads and opportunities, quotations, service requests, and extended CRM

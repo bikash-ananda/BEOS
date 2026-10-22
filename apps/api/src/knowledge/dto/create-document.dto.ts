@@ -9,7 +9,9 @@
 import {
   KNOWLEDGE_LANGUAGES,
   KNOWLEDGE_SOURCE_TYPES,
+  KNOWLEDGE_SCOPES,
   type KnowledgeLanguage,
+  type KnowledgeScope,
   type KnowledgeSourceType,
 } from '../knowledge.types';
 
@@ -43,4 +45,18 @@ export class CreateKnowledgeDocumentDto {
   @IsOptional()
   @IsBoolean()
   isPublic?: boolean;
+
+  @IsOptional()
+  @IsEnum(KNOWLEDGE_SCOPES)
+  scope?: KnowledgeScope;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  branchId?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(64)
+  departmentId?: string;
 }

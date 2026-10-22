@@ -57,7 +57,6 @@ export async function apiFetch<T>(
     "/auth/refresh",
     "/auth/otp/request",
     "/auth/otp/login",
-    "/auth/otp/signup",
     "/auth/accept-invite",
     "/auth/complete-password-reset",
   ].includes(path);

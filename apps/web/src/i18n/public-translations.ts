@@ -17,12 +17,12 @@ type WebsiteTranslation = Pick<
   | "support"
   | "resources"
   | "trust"
-  | "enquiry"
   | "team"
   | "innovation"
   | "footer"
   | "chat"
 > & {
+  enquiry?: Partial<PublicMessages["enquiry"]>;
   projects: Pick<
     PublicMessages["projects"],
     "eyebrow" | "title" | "notice" | "direction" | "focusAreas"
@@ -164,7 +164,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "项目咨询", title: "您希望解决什么问题？",
       description: "填写一些信息，您的邮件应用会为 MITRA 准备一封咨询邮件。",
       name: "姓名", email: "电子邮箱", company: "机构（选填）",
-      project: "您需要什么帮助？", submit: "准备咨询邮件",
+      project: "您需要什么帮助？", submit: "发送咨询",
       emailLink: "或直接发送邮件",
       privacy: "此表单会打开您的邮件应用。本网站不会发送或保存您填写的信息。",
     },
@@ -326,7 +326,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "プロジェクト相談", title: "どのような課題を解決したいですか？",
       description: "詳細を入力すると、MITRA宛てのメールがメールアプリで作成されます。",
       name: "お名前", email: "メールアドレス", company: "組織名（任意）",
-      project: "どのような支援が必要ですか？", submit: "問い合わせメールを作成",
+      project: "どのような支援が必要ですか？", submit: "お問い合わせを送信",
       emailLink: "または直接メールする",
       privacy: "このフォームはメールアプリを開きます。ウェブサイトが情報を送信・保存することはありません。",
     },
@@ -487,7 +487,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "프로젝트 문의", title: "어떤 문제를 해결하고 싶으신가요?",
       description: "세부정보를 입력하면 이메일 앱에서 MITRA에 보낼 문의 메일을 작성합니다.",
       name: "이름", email: "이메일", company: "기관 (선택)",
-      project: "어떤 도움이 필요하신가요?", submit: "문의 메일 작성",
+      project: "어떤 도움이 필요하신가요?", submit: "문의 보내기",
       emailLink: "또는 이메일 직접 보내기",
       privacy: "이 양식은 이메일 앱을 엽니다. 웹사이트는 정보를 전송하거나 저장하지 않습니다.",
     },
@@ -649,7 +649,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "Запрос по проекту", title: "Какую задачу вы хотите решить?",
       description: "Укажите детали, и почтовое приложение подготовит письмо для MITRA.",
       name: "Ваше имя", email: "Электронная почта", company: "Организация (необязательно)",
-      project: "Какая помощь вам нужна?", submit: "Подготовить запрос",
+      project: "Какая помощь вам нужна?", submit: "Отправить запрос",
       emailLink: "Или напишите напрямую",
       privacy: "Форма открывает почтовое приложение. Сайт не отправляет и не сохраняет введённые данные.",
     },
@@ -811,7 +811,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "Projektanfrage", title: "Welche Herausforderung möchten Sie lösen?",
       description: "Geben Sie einige Details ein. Ihre E-Mail-Anwendung erstellt eine Nachricht an MITRA.",
       name: "Ihr Name", email: "E-Mail-Adresse", company: "Organisation (optional)",
-      project: "Wobei benötigen Sie Unterstützung?", submit: "Anfrage vorbereiten",
+      project: "Wobei benötigen Sie Unterstützung?", submit: "Anfrage senden",
       emailLink: "Oder direkt eine E-Mail senden",
       privacy: "Dieses Formular öffnet Ihre E-Mail-Anwendung. Die Website sendet oder speichert keine Angaben.",
     },
@@ -973,7 +973,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "Demande de projet", title: "Quel problème souhaitez-vous résoudre ?",
       description: "Ajoutez quelques détails; votre application de messagerie préparera un courriel pour MITRA.",
       name: "Votre nom", email: "Adresse e-mail", company: "Organisation (facultatif)",
-      project: "De quelle aide avez-vous besoin ?", submit: "Préparer la demande",
+      project: "De quelle aide avez-vous besoin ?", submit: "Envoyer la demande",
       emailLink: "Ou envoyer un e-mail directement",
       privacy: "Ce formulaire ouvre votre application de messagerie. Le site n'envoie ni n'enregistre vos informations.",
     },
@@ -1135,7 +1135,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "Consulta de proyecto", title: "¿Qué problema desea resolver?",
       description: "Añada algunos detalles y su aplicación de correo preparará un mensaje para MITRA.",
       name: "Su nombre", email: "Correo electrónico", company: "Organización (opcional)",
-      project: "¿En qué necesita ayuda?", submit: "Preparar consulta",
+      project: "¿En qué necesita ayuda?", submit: "Enviar consulta",
       emailLink: "O escribir directamente",
       privacy: "Este formulario abre su aplicación de correo. El sitio no envía ni guarda la información.",
     },
@@ -1297,7 +1297,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "Richiesta di progetto", title: "Quale problema vuoi risolvere?",
       description: "Inserisci alcuni dettagli; la tua app di posta preparerà un messaggio per MITRA.",
       name: "Il tuo nome", email: "Indirizzo e-mail", company: "Organizzazione (facoltativo)",
-      project: "Di quale aiuto hai bisogno?", submit: "Prepara la richiesta",
+      project: "Di quale aiuto hai bisogno?", submit: "Invia la richiesta",
       emailLink: "Oppure invia un'e-mail direttamente",
       privacy: "Questo modulo apre la tua app di posta. Il sito non invia né salva i dati inseriti.",
     },
@@ -1459,7 +1459,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "Solicitação de projeto", title: "Que problema você quer resolver?",
       description: "Informe alguns detalhes e seu aplicativo de e-mail preparará uma mensagem para a MITRA.",
       name: "Seu nome", email: "E-mail", company: "Organização (opcional)",
-      project: "Como podemos ajudar?", submit: "Preparar solicitação",
+      project: "Como podemos ajudar?", submit: "Enviar solicitação",
       emailLink: "Ou envie um e-mail diretamente",
       privacy: "Este formulário abre seu aplicativo de e-mail. O site não envia nem armazena as informações.",
     },
@@ -1621,7 +1621,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "استفسار عن مشروع", title: "ما المشكلة التي ترغبون في حلها؟",
       description: "أدخلوا بعض التفاصيل وسينشئ تطبيق البريد لديكم رسالة إلى MITRA.",
       name: "الاسم", email: "البريد الإلكتروني", company: "المؤسسة (اختياري)",
-      project: "ما المساعدة المطلوبة؟", submit: "إعداد الاستفسار",
+      project: "ما المساعدة المطلوبة؟", submit: "إرسال الاستفسار",
       emailLink: "أو أرسل بريداً إلكترونياً مباشرة",
       privacy: "يفتح هذا النموذج تطبيق البريد لديكم. لا يرسل الموقع المعلومات ولا يحفظها.",
     },
@@ -1783,7 +1783,7 @@ export const PUBLIC_TRANSLATIONS: Record<
       eyebrow: "परियोजना पूछताछ", title: "आप कौन-सी समस्या हल करना चाहते हैं?",
       description: "कुछ विवरण दें; आपका ईमेल ऐप MITRA के लिए संदेश तैयार करेगा।",
       name: "आपका नाम", email: "ईमेल", company: "संस्था (वैकल्पिक)",
-      project: "आपको किस मदद की ज़रूरत है?", submit: "पूछताछ तैयार करें",
+      project: "आपको किस मदद की ज़रूरत है?", submit: "पूछताछ भेजें",
       emailLink: "या सीधे ईमेल करें",
       privacy: "यह फ़ॉर्म आपका ईमेल ऐप खोलता है। वेबसाइट जानकारी भेजती या सहेजती नहीं है।",
     },

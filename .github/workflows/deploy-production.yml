@@ -228,19 +228,19 @@ jobs:
     steps:
       - name: Configure SSH and deploy the exact release
         env:
-          VPS_HOST: ${{ secrets.BEOS_VPS_HOST }}
-          VPS_USER: ${{ secrets.BEOS_VPS_USER }}
+          VPS_HOST: ${{ secrets.VPS_HOST }}
+          VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PORT: ${{ vars.BEOS_VPS_SSH_PORT || '22' }}
-          VPS_SSH_PRIVATE_KEY: ${{ secrets.BEOS_VPS_SSH_PRIVATE_KEY }}
+          VPS_SSH_PRIVATE_KEY_B64: ${{ secrets.VPS_SSH_KEY_B64 }}
           VPS_KNOWN_HOSTS: ${{ secrets.BEOS_VPS_KNOWN_HOSTS }}
           REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RELEASE_SHA: ${{ github.sha }}
           ALLOW_MIGRATION_DEPLOY: ${{ inputs.migrations_backed_up || 'false' }}
         run: |
           set -euo pipefail
-          : "${VPS_HOST:?Set the BEOS_VPS_HOST repository secret}"
-          : "${VPS_USER:?Set the BEOS_VPS_USER repository secret}"
-          : "${VPS_SSH_PRIVATE_KEY:?Set the BEOS_VPS_SSH_PRIVATE_KEY repository secret}"
+          : "${VPS_HOST:?Set the VPS_HOST repository secret}"
+          : "${VPS_USER:?Set the VPS_USER repository secret}"
+          : "${VPS_SSH_PRIVATE_KEY_B64:?Set the VPS_SSH_KEY_B64 repository secret}"
           : "${VPS_KNOWN_HOSTS:?Set the BEOS_VPS_KNOWN_HOSTS repository secret}"
           : "${REGISTRY_TOKEN:?GitHub did not provide the package token}"
           [[ "$VPS_HOST" =~ ^[A-Za-z0-9.-]+$ ]]
@@ -252,7 +252,8 @@ jobs:
 
           key_path="$RUNNER_TEMP/beos-vps-key"
           known_hosts_path="$RUNNER_TEMP/beos-known-hosts"
-          printf '%s\n' "$VPS_SSH_PRIVATE_KEY" > "$key_path"
+          printf '%s' "$VPS_SSH_PRIVATE_KEY_B64" | base64 --decode > "$key_path"
+          ssh-keygen -y -f "$key_path" >/dev/null
           printf '%s\n' "$VPS_KNOWN_HOSTS" > "$known_hosts_path"
           chmod 600 "$key_path" "$known_hosts_path"
           known_host_found=0

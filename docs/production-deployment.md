@@ -48,9 +48,9 @@ update those digests deliberately when applying upstream security updates.
 
 Configure these GitHub repository secrets:
 
-- `BEOS_VPS_HOST`: `169.58.25.131` or its verified SSH hostname.
-- `BEOS_VPS_USER`: dedicated deployment account.
-- `BEOS_VPS_SSH_PRIVATE_KEY`: private key for that account.
+- `VPS_HOST`: `169.58.25.131` or its verified SSH hostname.
+- `VPS_USER`: dedicated deployment account.
+- `VPS_SSH_KEY_B64`: base64-encoded private key for that account.
 - `BEOS_VPS_KNOWN_HOSTS`: independently verified SSH host key line for the
   server and port. For port 22, use the normal hostname/IP entry; for a
   non-default port, use the `[host]:port` form. Do not trust unverified

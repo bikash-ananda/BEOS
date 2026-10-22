@@ -15,7 +15,9 @@ export class OllamaService {
   private readonly embedModel: string;
 
   constructor(config: ConfigService<Environment, true>) {
-    this.baseUrl = config.get('OLLAMA_BASE_URL', { infer: true }).replace(/\/$/, '');
+    this.baseUrl = config
+      .get('OLLAMA_BASE_URL', { infer: true })
+      .replace(/\/$/, '');
     this.chatModel = config.get('OLLAMA_CHAT_MODEL', { infer: true });
     this.embedModel = config.get('OLLAMA_EMBED_MODEL', { infer: true });
   }
@@ -35,7 +37,9 @@ export class OllamaService {
         if (
           !Array.isArray(vector) ||
           vector.length === 0 ||
-          vector.some((value) => typeof value !== 'number' || !Number.isFinite(value))
+          vector.some(
+            (value) => typeof value !== 'number' || !Number.isFinite(value),
+          )
         ) {
           this.unavailable();
         }
@@ -46,10 +50,7 @@ export class OllamaService {
     return vectors;
   }
 
-  async chat(
-    system: string,
-    turns: OllamaTurn[],
-  ): Promise<string> {
+  async chat(system: string, turns: OllamaTurn[]): Promise<string> {
     const response = await this.post<{
       message?: { content?: unknown };
     }>(
@@ -67,7 +68,11 @@ export class OllamaService {
     return answer.trim();
   }
 
-  private async post<T>(path: string, body: unknown, timeoutMs: number): Promise<T> {
+  private async post<T>(
+    path: string,
+    body: unknown,
+    timeoutMs: number,
+  ): Promise<T> {
     try {
       const response = await fetch(`${this.baseUrl}${path}`, {
         method: 'POST',

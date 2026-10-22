@@ -214,7 +214,11 @@ export class UsersService {
     });
   }
 
-  async deleteAccount(id: string, actor: AuthenticatedUser, ipAddress?: string) {
+  async deleteAccount(
+    id: string,
+    actor: AuthenticatedUser,
+    ipAddress?: string,
+  ) {
     if (!actor.roles.includes('Super Admin')) {
       throw new ForbiddenException('Only a Super Admin can remove an account');
     }

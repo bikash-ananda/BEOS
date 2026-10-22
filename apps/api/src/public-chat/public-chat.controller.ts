@@ -13,11 +13,11 @@ import { ApiConsumes } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { Request } from 'express';
 import { Public } from '../auth/decorators/public.decorator';
+import { PublicChatFeedbackDto, PublicChatRequestDto } from './public-chat.dto';
 import {
-  PublicChatFeedbackDto,
-  PublicChatRequestDto,
-} from './public-chat.dto';
-import { PublicChatService, type UploadedChatImage } from './public-chat.service';
+  PublicChatService,
+  type UploadedChatImage,
+} from './public-chat.service';
 
 const imageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
 

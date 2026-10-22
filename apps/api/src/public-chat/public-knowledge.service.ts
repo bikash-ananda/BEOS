@@ -117,10 +117,10 @@ export class PublicKnowledgeService {
         id: `website:project:${this.safeId(project.id)}`,
         title: this.safeText(project.title, 160) || 'Mitra project',
         content: [
-          project.title,
-          project.category,
-          project.status,
-          project.description,
+          this.safeText(project.title, 1_200),
+          this.safeText(project.category, 1_200),
+          this.safeText(project.status, 1_200),
+          this.safeText(project.description, 2_000),
           this.stringList(project.technologies),
         ]
           .filter(Boolean)
@@ -152,7 +152,9 @@ export class PublicKnowledgeService {
         content: this.safeText(row.content, 3_500),
       })),
     ];
-    return documents.filter((document) => document.content.length > 0).slice(0, 220);
+    return documents
+      .filter((document) => document.content.length > 0)
+      .slice(0, 220);
   }
 
   private async feedbackWeights(sourceIds: string[]) {
@@ -192,8 +194,8 @@ export class PublicKnowledgeService {
       );
       for (const [index, { key }] of missing.entries()) {
         if (this.embeddingCache.size >= 3_000) {
-          const oldest = this.embeddingCache.keys().next().value;
-          if (oldest) this.embeddingCache.delete(oldest);
+          const oldest = this.embeddingCache.keys().next();
+          if (!oldest.done) this.embeddingCache.delete(oldest.value);
         }
         this.embeddingCache.set(key, generated[index]);
       }
@@ -225,18 +227,33 @@ export class PublicKnowledgeService {
   }
 
   private safeId(value: unknown) {
-    return this.safeText(value, 80).replace(/[^A-Za-z0-9._:-]/g, '_') || 'unknown';
+    return (
+      this.safeText(value, 80).replace(/[^A-Za-z0-9._:-]/g, '_') || 'unknown'
+    );
   }
 
   private safeText(value: unknown, maxLength: number) {
-    return typeof value === 'string'
-      ? value.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').trim().slice(0, maxLength)
-      : '';
+    if (typeof value !== 'string') return '';
+    const sanitized = Array.from(value)
+      .filter((character) => {
+        const code = character.charCodeAt(0);
+        return !(
+          code <= 8 ||
+          code === 11 ||
+          code === 12 ||
+          (code >= 14 && code <= 31)
+        );
+      })
+      .join('');
+    return sanitized.trim().slice(0, maxLength);
   }
 
   private stringList(value: unknown) {
     return Array.isArray(value)
-      ? value.map((item) => this.safeText(item, 60)).filter(Boolean).join(', ')
+      ? value
+          .map((item) => this.safeText(item, 60))
+          .filter(Boolean)
+          .join(', ')
       : '';
   }
 }

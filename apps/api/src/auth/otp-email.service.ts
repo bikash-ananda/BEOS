@@ -1,4 +1,8 @@
-import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Environment } from '../config/environment';
@@ -11,7 +15,8 @@ export class OtpEmailService {
   private readonly sender?: string;
 
   constructor(config: ConfigService<Environment, true>) {
-    this.isDevelopment = config.get('NODE_ENV', { infer: true }) === 'development';
+    this.isDevelopment =
+      config.get('NODE_ENV', { infer: true }) === 'development';
     const host = config.get('SMTP_HOST', { infer: true });
     this.sender = config.get('SMTP_FROM', { infer: true });
 
@@ -27,10 +32,7 @@ export class OtpEmailService {
     }
   }
 
-  async sendVerificationCode(
-    email: string,
-    code: string,
-  ): Promise<boolean> {
+  async sendVerificationCode(email: string, code: string): Promise<boolean> {
     if (!this.transporter || !this.sender) {
       if (this.isDevelopment) return false;
       throw new ServiceUnavailableException(

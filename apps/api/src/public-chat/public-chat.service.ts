@@ -1,8 +1,4 @@
-import {
-  BadRequestException,
-  Injectable,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { PublicChatMcpBridge } from './public-chat-mcp-bridge';
 import { OllamaService, type OllamaTurn } from './ollama.service';
@@ -36,8 +32,7 @@ export class PublicChatService {
   async answer(input: PublicChatRequestDto, image?: UploadedChatImage) {
     const conversationId = input.conversationId ?? randomUUID();
     const prior = this.conversations.get(conversationId);
-    const history =
-      prior && prior.expiresAt > Date.now() ? prior.turns : [];
+    const history = prior && prior.expiresAt > Date.now() ? prior.turns : [];
     if (image) this.assertImage(image);
 
     const sources = await this.mcp.searchPublicKnowledge(
@@ -72,10 +67,10 @@ export class PublicChatService {
 
     this.pruneConversations();
     const storedTurns: OllamaTurn[] = [
-        ...history,
-        { role: 'user' as const, content: input.message },
-        { role: 'assistant' as const, content: answer },
-      ].slice(-10);
+      ...history,
+      { role: 'user' as const, content: input.message },
+      { role: 'assistant' as const, content: answer },
+    ].slice(-10);
     this.conversations.set(conversationId, {
       turns: storedTurns,
       expiresAt: Date.now() + SESSION_TTL_MS,
@@ -135,8 +130,8 @@ export class PublicChatService {
       if (conversation.expiresAt <= now) this.conversations.delete(id);
     }
     if (this.conversations.size >= MAX_SESSIONS) {
-      const oldest = this.conversations.keys().next().value;
-      if (oldest) this.conversations.delete(oldest);
+      const oldest = this.conversations.keys().next();
+      if (!oldest.done) this.conversations.delete(oldest.value);
     }
   }
 }

@@ -23,7 +23,10 @@ class WebsiteTeamMemberDto {
   @IsString() @MaxLength(240) specialization!: string;
   @IsString() @MaxLength(1200) description!: string;
   @IsOptional() @IsString() @Matches(internalImagePath) image?: string;
-  @IsOptional() @IsString() @Matches(/^(100|[0-9]{1,2})%\s(100|[0-9]{1,2})%$/) imagePosition?: string;
+  @IsOptional()
+  @IsString()
+  @Matches(/^(100|[0-9]{1,2})%\s(100|[0-9]{1,2})%$/)
+  imagePosition?: string;
   @IsBoolean() published!: boolean;
 }
 
@@ -45,7 +48,10 @@ class WebsiteProjectDto {
   @IsString({ each: true })
   @Matches(internalImagePath, { each: true })
   images?: string[];
-  @IsOptional() @IsString() @Matches(/^(100|[0-9]{1,2})%\s(100|[0-9]{1,2})%$/) imagePosition?: string;
+  @IsOptional()
+  @IsString()
+  @Matches(/^(100|[0-9]{1,2})%\s(100|[0-9]{1,2})%$/)
+  imagePosition?: string;
   @IsOptional()
   @IsString()
   @MaxLength(500)

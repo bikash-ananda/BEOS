@@ -33,14 +33,14 @@ export default function Sidebar({
       {/* Brand */}
       <div className="flex h-16 items-center border-b border-slate-200 px-4">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#153d70] text-lg font-bold text-white">
-          B
+          M
         </div>
 
         {!collapsed && (
           <div className="ml-3 min-w-0">
             <div className="font-bold text-[#153d70]">Mitra</div>
             <div className="truncate text-[10px] text-slate-500">
-              Bikash Engineering
+              Mitra
             </div>
           </div>
         )}
@@ -83,13 +83,13 @@ export default function Sidebar({
           }`}
         >
           <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1b579b] text-sm font-bold text-white">
-            BE
+            MT
           </div>
 
           {!collapsed && (
             <div className="ml-2 min-w-0">
               <div className="truncate text-sm font-semibold">
-                Bikash Engineering
+                Mitra
               </div>
               <div className="text-xs text-slate-500">Administrator</div>
             </div>

@@ -15,6 +15,7 @@ export interface WebsiteProject {
   id: string;
   title: string;
   category: string;
+  client?: string;
   description: string;
   technologies: string[];
   status: PortfolioStatus;

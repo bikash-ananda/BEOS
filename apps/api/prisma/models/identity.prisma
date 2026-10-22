@@ -216,4 +216,17 @@ model PasswordReset {
   @@index([createdById])
 }
 
+model AuthOtp {
+  id          String   @id @default(cuid())
+  destination String
+  purpose     String
+  codeHash    String
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  requestedAt DateTime @default(now())
+
+  @@unique([purpose, destination])
+  @@index([expiresAt])
+}
+
 // ===== PHASE 2: ACCOUNTING =====

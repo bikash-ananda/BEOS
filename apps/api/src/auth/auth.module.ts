@@ -13,6 +13,8 @@ import { AccessTokenGuard } from './guards/access-token.guard';
 import { PermissionsGuard } from './guards/permissions.guard';
 import { IdentityController } from './identity.controller';
 import { InvitationService } from './invitation.service';
+import { OtpEmailService } from './otp-email.service';
+import { OtpAuthService } from './otp-auth.service';
 import { PasswordResetService } from './password-reset.service';
 import { PasswordService } from './password.service';
 
@@ -42,6 +44,8 @@ import { PasswordService } from './password.service';
   controllers: [AuthController, IdentityController],
   providers: [
     AuthService,
+    OtpEmailService,
+    OtpAuthService,
     AuthTokenService,
     AuthCookieService,
     DevAuthService,
@@ -52,6 +56,6 @@ import { PasswordService } from './password.service';
     { provide: APP_GUARD, useClass: AccessTokenGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
-  exports: [AuthTokenService, DevAuthService],
+  exports: [AuthTokenService, OtpAuthService, DevAuthService],
 })
 export class AuthModule {}

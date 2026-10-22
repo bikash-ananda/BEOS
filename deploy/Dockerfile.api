@@ -15,4 +15,4 @@ RUN mkdir -p /data/uploads && chown -R node:node /data
 USER node
 WORKDIR /app/apps/api
 EXPOSE 3001
-CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/main"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma migrate deploy && node dist/src/main.js"]

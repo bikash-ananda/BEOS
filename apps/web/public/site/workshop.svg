@@ -1,1 +1,51 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 1250' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#11494f'/><stop offset='1' stop-color='#07262a'/></linearGradient></defs><rect width='2000' height='1250' fill='url(#g)'/><path d='M0 1000 L420 640 L720 860 L1100 460 L1480 820 L1760 620 L2000 780 V1250 H0Z' fill='#ffffff' fill-opacity='0.07'/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1250" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#02070c" />
+      <stop offset="50%" stop-color="#061825" />
+      <stop offset="100%" stop-color="#020609" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="2000" height="1250" fill="url(#bg)" />
+
+  <!-- 3D Precision Engineering CNC Workstation & Laser Cutter -->
+  <g transform="translate(1000, 620)">
+    <!-- Base Granite Bed Platform -->
+    <polygon points="-520,180 0,360 520,180 0,0" fill="#061a27" stroke="#00f0ff" stroke-width="2" stroke-opacity="0.4" />
+    <polygon points="-520,180 0,360 0,420 -520,240" fill="#030d14" stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.25" />
+    <polygon points="0,360 520,180 520,240 0,420" fill="#04121d" stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.25" />
+
+    <!-- Gantry Rails (Y-Axis) -->
+    <line x1="-360" y1="60" x2="-100" y2="-160" stroke="#00f0ff" stroke-width="5" filter="url(#glow)" />
+    <line x1="360" y1="60" x2="100" y2="-160" stroke="#00f0ff" stroke-width="5" filter="url(#glow)" />
+
+    <!-- Crossbeam (X-Axis Bridge) -->
+    <polygon points="-220,-80 220,-80 200,-40 -200,-40" fill="#0c324a" stroke="#f59e0b" stroke-width="2.5" filter="url(#glow)" />
+
+    <!-- Spindle / Laser Cutter Head (Z-Axis) -->
+    <g transform="translate(0, -60)">
+      <rect x="-35" y="0" width="70" height="120" rx="6" fill="#072233" stroke="#00f0ff" stroke-width="2" />
+      <polygon points="-12,120 12,120 0,160" fill="#f59e0b" stroke="#f59e0b" stroke-width="2" filter="url(#glow)" />
+      <!-- High Intensity Laser Beam -->
+      <line x1="0" y1="160" x2="0" y2="240" stroke="#ff0055" stroke-width="3" filter="url(#glow)" />
+      <!-- Spark Ring on workpiece -->
+      <ellipse cx="0" cy="240" rx="30" ry="10" fill="#f59e0b" filter="url(#glow)" />
+      <circle cx="0" cy="240" r="5" fill="#ffffff" />
+    </g>
+
+    <!-- Workpiece Stock on Table -->
+    <polygon points="-160,200 0,260 160,200 0,140" fill="#092538" stroke="#00f0ff" stroke-width="2" />
+  </g>
+
+  <!-- Technical Overlay -->
+  <g transform="translate(140, 180)" font-family="monospace" fill="#00f0ff" font-size="14" letter-spacing="2">
+    <text x="0" y="0" fill="#f59e0b" font-weight="bold">FACILITY: ADVANCED ENGINEERING WORKSHOP</text>
+    <text x="0" y="26" fill-opacity="0.7">5-AXIS CNC MILLING • PRECISION FIBER LASER CUTTING</text>
+    <text x="0" y="52" fill-opacity="0.5">SMT ASSEMBLY • RAPID HARDWARE PROTOTYPING</text>
+  </g>
+</svg>

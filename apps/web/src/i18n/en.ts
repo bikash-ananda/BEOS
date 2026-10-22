@@ -18,6 +18,6 @@ export const en = {
   contact: "Let’s build something that works.",
   assistant: "How can MITRA help?",
   assistantOptions: ["Explore our work", "What does MITRA do?", "Talk to MITRA", "Careers", "Languages"],
-  official: "Official workspace → BEOS",
+  official: "Official workspace → Mitra",
   capabilities: ["Electrical Engineering", "Automation", "Software", "IoT", "Energy", "Digital Systems"],
 } as const;

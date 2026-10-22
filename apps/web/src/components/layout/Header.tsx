@@ -36,7 +36,7 @@ export default function Header({
           </div>
 
           <div className="hidden text-xs text-slate-500 sm:block">
-            Mitra · Powered by BEOS
+            Mitra workspace
           </div>
         </div>
       </div>

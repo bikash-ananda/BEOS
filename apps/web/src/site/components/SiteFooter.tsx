@@ -52,7 +52,7 @@ export default function SiteFooter({
       </div>
       <div className="s-container s-footer-bottom">
         <span>
-          © {year} {COMPANY.legalName}. {c.common.allRightsReserved}
+          © {year} {COMPANY.brandName}. {c.common.allRightsReserved}
         </span>
         <span className="s-footer-links">
           <Link href={`/${lang}/privacy`}>{c.footer.privacy}</Link>

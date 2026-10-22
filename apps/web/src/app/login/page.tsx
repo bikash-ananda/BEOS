@@ -13,8 +13,8 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="Welcome back."
-      intro="Sign in with your company account to continue."
+      title="Welcome to Mitra."
+      intro="Sign in or create your account to continue to your workspace."
     >
       <Suspense fallback={<p>Preparing sign in…</p>}>
         <LoginForm />

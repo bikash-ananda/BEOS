@@ -95,6 +95,13 @@ export default function ProjectCard({ project, contactHref = "#contact" }: Proje
           {project.title}
         </h3>
 
+        {project.client && (
+          <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#e55a2f]" />
+            Client: {project.client}
+          </p>
+        )}
+
         <p className="mt-3 text-sm leading-6 text-slate-600">
           {project.description}
         </p>
@@ -114,7 +121,7 @@ export default function ProjectCard({ project, contactHref = "#contact" }: Proje
         {/* Footer */}
         <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
           <span className="text-xs font-semibold text-slate-400">
-            MITRA Engineering
+            {project.client ? `Client: ${project.client}` : "MITRA Engineering"}
           </span>
 
           <a

@@ -1,8 +1,8 @@
-// All statements below are draft marketing copy. Bikash Engineering must confirm every claim
+// All statements below are draft marketing copy. Mitra must confirm every claim
 // (capabilities, working hours, payment terms, confidentiality terms) before publishing.
 export const en = {
   meta: {
-    siteName: "Bikash Engineering",
+    siteName: "Mitra",
     tagline: "Engineering and innovation from Nepal for the world",
     description:
       "Multi-discipline engineering partner in Pokhara, Nepal: electrical, electronic, IoT, mechanical, civil, architecture and R&D, delivered remotely and on site.",
@@ -99,8 +99,8 @@ export const en = {
     note: "Based on working days of {start}:00 to {end}:00 in both places, using today's time zone rules.",
   },
   about: {
-    title: "About Bikash Engineering",
-    lead: "Bikash Engineering Pvt. Ltd. is an engineering and technology company based in Pokhara, Nepal. We combine traditional engineering disciplines with modern electronics, software and IoT.",
+    title: "About Mitra",
+    lead: "Mitra is an engineering and technology company based in Pokhara, Nepal. We combine traditional engineering disciplines with modern electronics, software and IoT.",
     storyTitle: "Our approach",
     story: [
       "Real projects rarely fit inside one discipline. A greenhouse needs structure, electrical supply, sensors, control software and a way to monitor it. We built our team around that reality.",
@@ -347,7 +347,7 @@ export const en = {
     termsTitle: "Terms of use",
     termsSections: [
       { title: "Information on this site", text: "The site gives general information about our services. A formal proposal or contract defines any actual commitment." },
-      { title: "Intellectual property", text: "Site content belongs to Bikash Engineering Pvt. Ltd. unless stated otherwise." },
+      { title: "Intellectual property", text: "Site content belongs to Mitra unless stated otherwise." },
       { title: "Liability", text: "We take care to keep the site accurate but do not guarantee it is free of errors or interruptions." },
     ],
   },

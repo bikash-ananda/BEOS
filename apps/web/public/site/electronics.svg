@@ -1,1 +1,73 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 1250' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#1c8a8f'/><stop offset='1' stop-color='#07262a'/></linearGradient></defs><rect width='2000' height='1250' fill='url(#g)'/><path d='M0 1000 L420 640 L720 860 L1100 460 L1480 820 L1760 620 L2000 780 V1250 H0Z' fill='#ffffff' fill-opacity='0.07'/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1250" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#03080d" />
+      <stop offset="50%" stop-color="#081824" />
+      <stop offset="100%" stop-color="#020609" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="2000" height="1250" fill="url(#bg)" />
+
+  <!-- Oscilloscope Wave in background -->
+  <path d="M 0 350 Q 250 200 500 350 T 1000 350 T 1500 350 T 2000 350" fill="none" stroke="#00f0ff" stroke-width="1.5" stroke-opacity="0.15" />
+  <path d="M 0 350 Q 250 150 500 350 T 1000 350 T 1500 350 T 2000 350" fill="none" stroke="#f59e0b" stroke-width="1.5" stroke-opacity="0.15" />
+
+  <!-- 3D Isometric Microprocessor PCB -->
+  <g transform="translate(1000, 580) scale(1.1, 0.6) rotate(45)">
+    <!-- Base board -->
+    <rect x="-400" y="-400" width="800" height="800" rx="30" fill="#082233" stroke="#00f0ff" stroke-width="3" stroke-opacity="0.5" />
+    <rect x="-360" y="-360" width="720" height="720" rx="20" fill="#051622" stroke="#0284c7" stroke-width="1.5" />
+
+    <!-- SMD Capacitors & Resistors Array -->
+    <g fill="#0c354e" stroke="#00f0ff" stroke-width="1.5">
+      <rect x="-320" y="-300" width="45" height="25" rx="3" />
+      <rect x="-320" y="-250" width="45" height="25" rx="3" />
+      <rect x="-320" y="-200" width="45" height="25" rx="3" fill="#f59e0b" stroke="#f59e0b" />
+      <rect x="275" y="200" width="45" height="25" rx="3" fill="#f59e0b" stroke="#f59e0b" />
+      <rect x="275" y="250" width="45" height="25" rx="3" />
+    </g>
+
+    <!-- Traces -->
+    <path d="M -300 -180 L -220 -180 L -120 -80" fill="none" stroke="#00f0ff" stroke-width="3" filter="url(#glow)" />
+    <path d="M 280 180 L 200 180 L 100 80" fill="none" stroke="#f59e0b" stroke-width="3" filter="url(#glow)" />
+    <path d="M -250 300 L -150 300 L -80 120" fill="none" stroke="#00f0ff" stroke-width="2.5" />
+    <path d="M 250 -300 L 150 -300 L 80 -120" fill="none" stroke="#00f0ff" stroke-width="2.5" />
+
+    <!-- QFP Main Chip Package -->
+    <rect x="-120" y="-120" width="240" height="240" rx="14" fill="#030c14" stroke="#00f0ff" stroke-width="4" filter="url(#glow)" />
+
+    <!-- IC Pins on all 4 sides -->
+    <g stroke="#f59e0b" stroke-width="3">
+      <!-- Top -->
+      <line x1="-90" y1="-120" x2="-90" y2="-150" /><line x1="-50" y1="-120" x2="-50" y2="-150" />
+      <line x1="-10" y1="-120" x2="-10" y2="-150" /><line x1="30" y1="-120" x2="30" y2="-150" />
+      <line x1="70" y1="-120" x2="70" y2="-150" />
+      <!-- Bottom -->
+      <line x1="-90" y1="120" x2="-90" y2="150" /><line x1="-50" y1="120" x2="-50" y2="150" />
+      <line x1="-10" y1="120" x2="-10" y2="150" /><line x1="30" y1="120" x2="30" y2="150" />
+      <line x1="70" y1="120" x2="70" y2="150" />
+      <!-- Left -->
+      <line x1="-120" y1="-90" x2="-150" y2="-90" /><line x1="-120" y1="-50" x2="-150" y2="-50" />
+      <line x1="-120" y1="-10" x2="-150" y2="-10" /><line x1="-120" y1="30" x2="-150" y2="30" />
+      <line x1="-120" y1="70" x2="-150" y2="70" />
+      <!-- Right -->
+      <line x1="120" y1="-90" x2="150" y2="-90" /><line x1="120" y1="-50" x2="150" y2="-50" />
+      <line x1="120" y1="-10" x2="150" y2="-10" /><line x1="120" y1="30" x2="150" y2="30" />
+      <line x1="120" y1="70" x2="150" y2="70" />
+    </g>
+
+    <text x="0" y="10" font-family="monospace" font-size="28" font-weight="bold" fill="#00f0ff" text-anchor="middle" letter-spacing="4">SOC-ARM</text>
+  </g>
+
+  <!-- Technical Overlay -->
+  <g transform="translate(140, 180)" font-family="monospace" fill="#00f0ff" font-size="14" letter-spacing="2">
+    <text x="0" y="0" fill="#f59e0b" font-weight="bold">DISCIPLINE: ELECTRONICS &amp; EMBEDDED SYSTEMS</text>
+    <text x="0" y="26" fill-opacity="0.7">PCB DESIGN • MICROCONTROLLER FIRMWARE • RF CIRCUITS</text>
+    <text x="0" y="52" fill-opacity="0.5">HIGH-SPEED SIGNAL INTEGRITY • SENSOR INTERFACING</text>
+  </g>
+</svg>

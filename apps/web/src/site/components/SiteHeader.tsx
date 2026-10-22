@@ -8,7 +8,6 @@ import LanguageSwitcher from "./LanguageSwitcher";
 
 export interface SiteHeaderProps {
   lang: SiteLang;
-  brand: string;
   nav: { href: string; label: string }[];
   cta: { href: string; label: string };
   labels: { menu: string; closeMenu: string; language: string };
@@ -16,7 +15,6 @@ export interface SiteHeaderProps {
 
 export default function SiteHeader({
   lang,
-  brand,
   nav,
   cta,
   labels,
@@ -33,11 +31,16 @@ export default function SiteHeader({
   return (
     <header className="s-header">
       <div className="s-container s-header-inner">
-        <Link href={home} className="s-logo" onClick={() => setOpen(false)}>
+        <Link
+          href="/login"
+          className="s-logo"
+          aria-label="Mitra sign in"
+          onClick={() => setOpen(false)}
+        >
           <span className="s-logo-mark" aria-hidden="true">
-            B
+            M
           </span>
-          <span>{brand}</span>
+          <span>Mitra</span>
         </Link>
 
         <button

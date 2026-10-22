@@ -95,7 +95,6 @@ export default async function LangLayout({ children, params }: LayoutProps) {
       </a>
       <SiteHeader
         lang={lang}
-        brand={c.meta.siteName}
         nav={nav}
         cta={{ href: `${base}/contact`, label: c.common.requestQuote }}
         labels={{

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -97,6 +97,7 @@ describe("public language catalogs", () => {
 
       expect(localizedCopy).toHaveLength(englishCopy.length);
       expect(localizedCopy.every((text) => text.trim().length > 0)).toBe(true);
+      expect(localizedCopy.join(" ")).not.toMatch(/Bikash Engineering|BEOS/i);
 
       if (language === "en") continue;
 
@@ -214,5 +215,28 @@ describe("public language catalogs", () => {
     await waitFor(() =>
       expect(document.documentElement.dir).toBe("rtl"),
     );
+  });
+
+  it("keeps language switching available when browser storage is blocked", async () => {
+    const user = userEvent.setup();
+    const storageWrite = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new DOMException("Storage is unavailable", "SecurityError");
+      });
+
+    try {
+      render(<PublicPageProbe />);
+      await user.selectOptions(
+        screen.getByRole("combobox", { name: "Languages" }),
+        "de",
+      );
+
+      expect(
+        await screen.findByRole("heading", { name: MESSAGES.de.hero.title }),
+      ).toBeVisible();
+    } finally {
+      storageWrite.mockRestore();
+    }
   });
 });

@@ -300,14 +300,14 @@ const EN_MESSAGES: PublicMessages = {
     support: "Support",
     contact: "Contact",
     company: "Company",
-    login: "BEOS sign in",
+    login: "Mitra sign in",
     menu: "Open navigation",
   },
   hero: {
     eyebrow: "MITRA · Engineering · Technology · Innovation",
     title: "Engineering ideas into real-world solutions.",
     description:
-      "MITRA is the customer-facing technology and engineering brand of Bikash Engineering Pvt. Ltd.",
+      "Mitra brings engineering and technology together to solve practical challenges.",
     explore: "Explore MITRA",
     contact: "Start a conversation",
     primary: "Explore projects",
@@ -482,8 +482,8 @@ const EN_MESSAGES: PublicMessages = {
     eyebrow: "About the company",
     title: "Local engineering. Practical collaboration.",
     description:
-      "Mitra is the public engineering and technology brand of Bikash Engineering Pvt. Ltd.",
-    company: "Bikash Engineering Pvt. Ltd.",
+      "Mitra is an engineering and technology company based in Pokhara, Nepal.",
+    company: "Mitra",
     location: "Pokhara, Nepal",
     established: "Established 2023",
     proof:
@@ -533,7 +533,7 @@ const EN_MESSAGES: PublicMessages = {
     button: "Start a conversation",
   },
   footer: {
-    company: "Bikash Engineering Pvt. Ltd.",
+    company: "Mitra",
     rights: "All rights reserved.",
   },
   chat: {
@@ -603,14 +603,14 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       support: "सहयोग",
       contact: "सम्पर्क",
       company: "कम्पनी",
-      login: "BEOS मा प्रवेश",
+      login: "Mitra मा प्रवेश",
       menu: "नेभिगेसन खोल्नुहोस्",
     },
     hero: {
       eyebrow: "MITRA · इन्जिनियरिङ · प्रविधि · नवप्रवर्तन",
       title: "विचारलाई वास्तविक समाधानमा रूपान्तरण गर्दै।",
       description:
-        "MITRA भनेको मित्र वा साथी हो—Bikash Engineering Pvt. Ltd. को इन्जिनियरिङ तथा प्रविधि साथी, जसले विचारलाई उपयोगी समाधानमा बदल्न सँगै काम गर्छ।",
+        "MITRA भनेको मित्र वा साथी हो—इन्जिनियरिङ तथा प्रविधिका उपयोगी समाधानका लागि सँगै काम गर्ने टोली।",
       explore: "MITRA हेर्नुहोस्",
       contact: "सम्पर्क सुरु गर्नुहोस्",
       primary: "परियोजनाहरू हेर्नुहोस्",
@@ -780,8 +780,8 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
     trust: {
       eyebrow: "कम्पनी परिचय",
       title: "स्थानीय इन्जिनियरिङ। व्यावहारिक सहकार्य।",
-      description: "MITRA, Bikash Engineering Pvt. Ltd. को सार्वजनिक इन्जिनियरिङ तथा प्रविधि ब्रान्ड हो।",
-      company: "Bikash Engineering Pvt. Ltd.",
+      description: "MITRA पोखरामा आधारित इन्जिनियरिङ तथा प्रविधि ब्रान्ड हो।",
+      company: "Mitra",
       location: "पोखरा, नेपाल",
       established: "स्थापना: सन् २०२३",
       proof:
@@ -831,7 +831,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       button: "कुराकानी सुरु गर्नुहोस्",
     },
     footer: {
-      company: "Bikash Engineering Pvt. Ltd.",
+      company: "Mitra",
       rights: "सर्वाधिकार सुरक्षित।",
     },
     chat: {
@@ -891,7 +891,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · 工程 · 科技 · 创新",
       title: "将工程理念转化为现实解决方案。",
       description:
-        "MITRA 是 Bikash Engineering Pvt. Ltd. 面向客户的工程与科技品牌。",
+        "MITRA 是面向客户的工程与科技品牌。",
       explore: "探索 MITRA",
       contact: "开始交流",
     },
@@ -910,7 +910,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · エンジニアリング · テクノロジー · イノベーション",
       title: "アイデアを現実のソリューションへ。",
       description:
-        "MITRA は Bikash Engineering Pvt. Ltd. のお客様向けエンジニアリング・テクノロジーブランドです。",
+        "MITRA はお客様向けのエンジニアリング・テクノロジーブランドです。",
       explore: "MITRAを見る",
       contact: "お問い合わせ",
     },
@@ -929,7 +929,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · 엔지니어링 · 기술 · 혁신",
       title: "아이디어를 현실의 솔루션으로 만듭니다.",
       description:
-        "MITRA는 Bikash Engineering Pvt. Ltd.의 고객 중심 엔지니어링 및 기술 브랜드입니다.",
+        "MITRA는 고객 중심의 엔지니어링 및 기술 브랜드입니다.",
       explore: "MITRA 살펴보기",
       contact: "상담 시작",
     },
@@ -948,7 +948,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · Инженерия · Технологии · Инновации",
       title: "Превращаем инженерные идеи в реальные решения.",
       description:
-        "MITRA — клиентский инженерно-технологический бренд Bikash Engineering Pvt. Ltd.",
+        "MITRA — клиентский инженерно-технологический бренд.",
       explore: "Исследовать MITRA",
       contact: "Начать разговор",
     },
@@ -967,7 +967,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · Engineering · Technologie · Innovation",
       title: "Ingenieurideen in reale Lösungen verwandeln.",
       description:
-        "MITRA ist die kundenorientierte Technologie- und Engineering-Marke von Bikash Engineering Pvt. Ltd.",
+        "MITRA ist eine kundenorientierte Marke für Technologie und Engineering.",
       explore: "MITRA entdecken",
       contact: "Gespräch starten",
     },
@@ -986,7 +986,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · Ingénierie · Technologie · Innovation",
       title: "Transformer les idées d'ingénierie en solutions réelles.",
       description:
-        "MITRA est la marque technologique et d'ingénierie destinée aux clients de Bikash Engineering Pvt. Ltd.",
+        "MITRA est une marque de technologie et d'ingénierie destinée aux clients.",
       explore: "Découvrir MITRA",
       contact: "Commencer une conversation",
     },
@@ -1005,7 +1005,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · Ingeniería · Tecnología · Innovación",
       title: "Convertimos ideas de ingeniería en soluciones reales.",
       description:
-        "MITRA es la marca de ingeniería y tecnología orientada al cliente de Bikash Engineering Pvt. Ltd.",
+        "MITRA es una marca de ingeniería y tecnología orientada al cliente.",
       explore: "Explorar MITRA",
       contact: "Iniciar conversación",
     },
@@ -1024,7 +1024,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · Ingegneria · Tecnologia · Innovazione",
       title: "Trasformiamo le idee ingegneristiche in soluzioni reali.",
       description:
-        "MITRA è il marchio di ingegneria e tecnologia rivolto ai clienti di Bikash Engineering Pvt. Ltd.",
+        "MITRA è un marchio di ingegneria e tecnologia rivolto ai clienti.",
       explore: "Scopri MITRA",
       contact: "Inizia una conversazione",
     },
@@ -1043,7 +1043,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · Engenharia · Tecnologia · Inovação",
       title: "Transformando ideias de engenharia em soluções reais.",
       description:
-        "MITRA é a marca de engenharia e tecnologia voltada para clientes da Bikash Engineering Pvt. Ltd.",
+        "MITRA é uma marca de engenharia e tecnologia voltada para clientes.",
       explore: "Explorar MITRA",
       contact: "Iniciar conversa",
     },
@@ -1062,7 +1062,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · الهندسة · التكنولوجيا · الابتكار",
       title: "نحوّل الأفكار الهندسية إلى حلول واقعية.",
       description:
-        "MITRA هي العلامة الهندسية والتكنولوجية الموجهة للعملاء لشركة Bikash Engineering Pvt. Ltd.",
+        "MITRA علامة هندسية وتقنية موجهة للعملاء.",
       explore: "استكشف MITRA",
       contact: "ابدأ محادثة",
     },
@@ -1081,7 +1081,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       eyebrow: "MITRA · इंजीनियरिंग · टेक्नोलॉजी · इनोवेशन",
       title: "इंजीनियरिंग विचारों को वास्तविक समाधानों में बदलना।",
       description:
-        "MITRA, Bikash Engineering Pvt. Ltd. का ग्राहक-केंद्रित इंजीनियरिंग और तकनीकी ब्रांड है।",
+        "MITRA ग्राहकों के लिए इंजीनियरिंग और तकनीक का ब्रांड है।",
       explore: "MITRA देखें",
       contact: "बातचीत शुरू करें",
     },

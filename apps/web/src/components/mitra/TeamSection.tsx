@@ -14,28 +14,6 @@ import TeamCard, { TeamMember } from "./TeamCard";
 
 export const coreTeamMembers: TeamMember[] = [
   {
-    id: "MITRA-ME-001",
-    name: "Er. Laxmi Bhattarai",
-    position: "Mechanical Engineer",
-    department: "Mechanical Engineering",
-    specialization:
-      "Mechanical Engineering · Machine Design · Fabrication · Automation",
-    description:
-      "Mechanical engineering and machine-development support for practical engineering, fabrication and automation projects.",
-  },
-
-  {
-    id: "MITRA-SW-001",
-    name: "Er. Dhurba Subedi",
-    position: "Head of Software",
-    department: "Software & IT",
-    specialization:
-      "Software Engineering · Digital Systems · Business Platforms · IT",
-    description:
-      "Leads software development and digital-system initiatives across MITRA platforms and technology projects.",
-  },
-
-  {
     id: "MITRA-MG-001",
     name: "Er. Kamal Baral",
     position: "Manager",
@@ -45,7 +23,6 @@ export const coreTeamMembers: TeamMember[] = [
     description:
       "Coordinates company operations, projects, teams and engineering activities to support effective project delivery.",
   },
-
   {
     id: "MITRA-ELX-001",
     name: "Er. Amosh Poudel",
@@ -56,29 +33,6 @@ export const coreTeamMembers: TeamMember[] = [
     description:
       "Works on electronic systems, embedded technologies, sensors and practical electronics engineering projects.",
   },
-
-  {
-    id: "MITRA-CE-001",
-    name: "Er. Sandip Subedi",
-    position: "Computer Engineer",
-    department: "Computer Engineering",
-    specialization:
-      "Computer Engineering · Software · Networks · Digital Systems",
-    description:
-      "Supports computer engineering, software, digital infrastructure and technology-system development.",
-  },
-
-  {
-    id: "MITRA-CIV-001",
-    name: "Er. Research Thapa",
-    position: "Civil & Structural Engineer",
-    department: "Civil & Structural Engineering",
-    specialization:
-      "Civil Engineering · Structural Engineering · Infrastructure",
-    description:
-      "Works across civil and structural engineering requirements supporting infrastructure and multidisciplinary projects.",
-  },
-
   {
     id: "MITRA-ELE-001",
     name: "Er. Ganesh Neupane",
@@ -89,16 +43,55 @@ export const coreTeamMembers: TeamMember[] = [
     description:
       "Supports electrical engineering, power, control and practical electrical-system projects.",
   },
-
+  {
+    id: "MITRA-ME-001",
+    name: "Er. Laxmi Bhattari",
+    position: "Mechanical Engineer",
+    department: "Mechanical Engineering",
+    specialization:
+      "Mechanical Engineering · Machine Design · Fabrication · Automation",
+    description:
+      "Mechanical engineering and machine-development support for practical engineering, fabrication and automation projects.",
+  },
+  {
+    id: "MITRA-CIV-001",
+    name: "Er. Research Thapa",
+    position: "Civil Engineer",
+    department: "Civil Engineering",
+    specialization:
+      "Civil Engineering · Structural Engineering · Infrastructure",
+    description:
+      "Works across civil engineering requirements supporting infrastructure and multidisciplinary projects.",
+  },
   {
     id: "MITRA-IOT-001",
-    name: "Er. Bikash Ananda",
+    name: "Er. Bikash Bhattari",
     position: "IoT & Robotics Engineer",
     department: "IoT · Robotics & Automation",
     specialization:
       "IoT · Robotics · AI · Automation · Embedded Systems",
     description:
       "Leads development across IoT, robotics, AI-assisted systems, automation and connected engineering solutions.",
+  },
+  {
+    id: "MITRA-CE-001",
+    name: "Er. Sandip Subedi",
+    position: "Computer Engineer",
+    department: "Computer Engineering",
+    specialization:
+      "Computer Engineering · Software · Networks · Digital Systems",
+    description:
+      "Supports computer engineering, software, digital infrastructure and technology-system development.",
+  },
+  {
+    id: "MITRA-SW-001",
+    name: "Er. Dhurba Subedi",
+    position: "Software Head",
+    department: "Software & IT",
+    specialization:
+      "Software Engineering · Digital Systems · Business Platforms · IT",
+    description:
+      "Leads software development and digital-system initiatives across MITRA platforms and technology projects.",
   },
 ];
 

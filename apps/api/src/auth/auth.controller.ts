@@ -5,6 +5,7 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Query,
   Req,
   Res,
   UnauthorizedException,
@@ -24,8 +25,12 @@ import {
   ChangePasswordDto,
   CompletePasswordResetDto,
   LoginDto,
+  RequestOtpDto,
+  VerifyOtpLoginDto,
+  VerifyOtpSignupDto,
 } from './dto';
 import { InvitationService } from './invitation.service';
+import { OtpAuthService } from './otp-auth.service';
 import { PasswordResetService } from './password-reset.service';
 
 @ApiTags('Authentication')
@@ -33,6 +38,7 @@ import { PasswordResetService } from './password-reset.service';
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
+    private readonly otpAuth: OtpAuthService,
     private readonly invitations: InvitationService,
     private readonly passwordResets: PasswordResetService,
     private readonly cookies: AuthCookieService,
@@ -50,6 +56,64 @@ export class AuthController {
     const result = await this.auth.login(input, getClientContext(request));
     this.cookies.set(response, result.accessToken, result.refreshToken);
     return { user: result.user };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('otp/request')
+  @HttpCode(HttpStatus.OK)
+  async requestOtp(@Body() input: RequestOtpDto, @Req() request: Request) {
+    return this.otpAuth.requestOtp(input, getClientContext(request));
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('otp/login')
+  @HttpCode(HttpStatus.OK)
+  async loginWithOtp(
+    @Body() input: VerifyOtpLoginDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.otpAuth.verifyOtpAndLogin(
+      input,
+      getClientContext(request),
+    );
+    this.cookies.set(response, result.accessToken, result.refreshToken);
+    return { user: result.user };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  @Post('otp/signup')
+  @HttpCode(HttpStatus.CREATED)
+  async signupWithOtp(
+    @Body() input: VerifyOtpSignupDto,
+    @Req() request: Request,
+    @Res({ passthrough: true }) response: Response,
+  ) {
+    const result = await this.otpAuth.verifyOtpAndSignup(
+      input,
+      getClientContext(request),
+    );
+    this.cookies.set(response, result.accessToken, result.refreshToken);
+    return { user: result.user };
+  }
+
+  @Public()
+  @Get('location/verify')
+  verifyLocation(
+    @Req() request: Request,
+    @Query('lat') lat?: string,
+    @Query('lng') lng?: string,
+  ) {
+    const latitude = lat ? Number.parseFloat(lat) : undefined;
+    const longitude = lng ? Number.parseFloat(lng) : undefined;
+    return this.otpAuth.validateNepalRegion(
+      getClientContext(request),
+      latitude,
+      longitude,
+    );
   }
 
   @Public()

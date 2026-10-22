@@ -18,6 +18,12 @@ const environmentSchema = z.object({
     .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
     .default('info'),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65_535).default(587),
+  SMTP_SECURE: booleanFromEnvironment.default(false),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASSWORD: z.string().min(1).optional(),
+  SMTP_FROM: z.string().email().optional(),
   FILE_STORAGE_PATH: z.string().min(1).default('./uploads'),
   FILE_MAX_SIZE_BYTES: z.coerce
     .number()
@@ -42,6 +48,31 @@ const environmentSchema = z.object({
   AUTH_RESET_TTL_HOURS: z.coerce.number().int().min(1).default(2),
   AUTH_COOKIE_SECURE: booleanFromEnvironment.default(false),
   AUTH_COOKIE_DOMAIN: z.string().min(1).optional(),
+}).superRefine((environment, context) => {
+  if (environment.SMTP_HOST && !environment.SMTP_FROM) {
+    context.addIssue({
+      code: 'custom',
+      path: ['SMTP_FROM'],
+      message: 'SMTP_FROM is required when SMTP_HOST is configured',
+    });
+  }
+  if (Boolean(environment.SMTP_USER) !== Boolean(environment.SMTP_PASSWORD)) {
+    context.addIssue({
+      code: 'custom',
+      path: ['SMTP_PASSWORD'],
+      message: 'SMTP_USER and SMTP_PASSWORD must be configured together',
+    });
+  }
+  if (
+    !environment.SMTP_HOST &&
+    (environment.SMTP_USER || environment.SMTP_PASSWORD || environment.SMTP_FROM)
+  ) {
+    context.addIssue({
+      code: 'custom',
+      path: ['SMTP_HOST'],
+      message: 'SMTP_HOST is required when other SMTP settings are configured',
+    });
+  }
 });
 
 export type Environment = z.infer<typeof environmentSchema>;

@@ -21,5 +21,5 @@ export const ne = {
   contact: "काम गर्ने कुरा बनाऔँ।",
   assistant: "MITRA ले कसरी सहयोग गर्न सक्छ?",
   assistantOptions: ["हाम्रो काम हेर्नुहोस्", "MITRA ले के गर्छ?", "MITRA सँग कुरा गर्नुहोस्", "करियर", "भाषाहरू"],
-  official: "आधिकारिक workspace → BEOS",
+  official: "आधिकारिक Mitra workspace",
 } as const;

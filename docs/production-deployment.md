@@ -107,6 +107,12 @@ WEB_ORIGIN=https://mitrasolution.com.np
 AUTH_ACCESS_SECRET=<different unique 64-character hex secret>
 AUTH_COOKIE_SECURE=true
 TRUST_PROXY_HOPS=2
+SMTP_HOST=<your SMTP server>
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=<SMTP username>
+SMTP_PASSWORD=<SMTP password>
+SMTP_FROM=no-reply@your-domain.example
 ```
 
 Also set `API_RATE_LIMIT`, `API_RATE_TTL_MS`, `LOG_LEVEL`,
@@ -119,6 +125,12 @@ inside Compose using the password and the private `postgres` service address;
 there is no separately exposed database URL to set. `SITE_ADDRESS` is not
 used by this deployment. Do not put secrets in `NEXT_PUBLIC_*` values or
 commit `.env.production`.
+
+SMTP settings are required for production email-code sign-in and account
+verification. Use the SMTP credentials supplied by your mail provider; keep
+the password only in the VPS runtime environment file, and replace the
+example sender with an address authorized by that provider. The API stores only
+hashed, short-lived verification codes and never returns them in production.
 
 The two trusted hops are host Caddy and the internal web Caddy; therefore
 `TRUST_PROXY_HOPS=2` matches this topology and the API's supported maximum.

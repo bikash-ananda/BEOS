@@ -1,1 +1,52 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 1250' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#11494f'/><stop offset='1' stop-color='#07262a'/></linearGradient></defs><rect width='2000' height='1250' fill='url(#g)'/><path d='M0 1000 L420 640 L720 860 L1100 460 L1480 820 L1760 620 L2000 780 V1250 H0Z' fill='#ffffff' fill-opacity='0.07'/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1250" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#02080e" />
+      <stop offset="50%" stop-color="#071b29" />
+      <stop offset="100%" stop-color="#020609" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="7" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="2000" height="1250" fill="url(#bg)" />
+
+  <!-- 3D Holographic Molecular / Quantum Lattice -->
+  <g transform="translate(1000, 600)">
+    <!-- Connected 3D Nodes Grid -->
+    <g stroke="#00f0ff" stroke-width="2" stroke-opacity="0.5">
+      <line x1="-240" y1="-120" x2="0" y2="-240" />
+      <line x1="0" y1="-240" x2="240" y2="-120" />
+      <line x1="240" y1="-120" x2="0" y2="0" />
+      <line x1="0" y1="0" x2="-240" y2="-120" />
+
+      <line x1="-240" y1="120" x2="0" y2="0" />
+      <line x1="0" y1="0" x2="240" y2="120" />
+      <line x1="240" y1="120" x2="0" y2="240" />
+      <line x1="0" y1="240" x2="-240" y2="120" />
+
+      <line x1="-240" y1="-120" x2="-240" y2="120" stroke="#f59e0b" stroke-width="2.5" />
+      <line x1="0" y1="-240" x2="0" y2="240" stroke="#00f0ff" stroke-width="3" filter="url(#glow)" />
+      <line x1="240" y1="-120" x2="240" y2="120" stroke="#f59e0b" stroke-width="2.5" />
+    </g>
+
+    <!-- Node Spheres with Cyan & Amber Radiance -->
+    <circle cx="-240" cy="-120" r="22" fill="#0c354e" stroke="#00f0ff" stroke-width="3" filter="url(#glow)" />
+    <circle cx="0" cy="-240" r="28" fill="#0c354e" stroke="#f59e0b" stroke-width="3.5" filter="url(#glow)" />
+    <circle cx="240" cy="-120" r="22" fill="#0c354e" stroke="#00f0ff" stroke-width="3" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="34" fill="#072233" stroke="#00f0ff" stroke-width="4" filter="url(#glow)" />
+    <circle cx="0" cy="0" r="12" fill="#ffffff" />
+    <circle cx="-240" cy="120" r="22" fill="#0c354e" stroke="#f59e0b" stroke-width="3" filter="url(#glow)" />
+    <circle cx="0" cy="240" r="28" fill="#0c354e" stroke="#00f0ff" stroke-width="3.5" filter="url(#glow)" />
+    <circle cx="240" cy="120" r="22" fill="#0c354e" stroke="#f59e0b" stroke-width="3" filter="url(#glow)" />
+  </g>
+
+  <!-- Technical Overlay -->
+  <g transform="translate(140, 180)" font-family="monospace" fill="#00f0ff" font-size="14" letter-spacing="2">
+    <text x="0" y="0" fill="#f59e0b" font-weight="bold">DISCIPLINE: APPLIED R&amp;D &amp; ADVANCED PROTOTYPING</text>
+    <text x="0" y="26" fill-opacity="0.7">MATERIALS SCIENCE • EMBEDDED AI INFERENCE • SENSOR INNOVATION</text>
+    <text x="0" y="52" fill-opacity="0.5">POKHARA INNOVATION LAB • HARDWARE ACCELERATION</text>
+  </g>
+</svg>

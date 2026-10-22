@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { PUBLIC_SITE_URL } from "@/lib/site";
 import OverlapPlanner from "@/site/components/OverlapPlanner";
 import Photo from "@/site/components/Photo";
-import { COMPANY } from "@/site/config";
 import { getContent } from "@/site/content";
 import type { ImageKey } from "@/site/images";
 import { isSiteLang } from "@/site/languages";
@@ -44,7 +43,6 @@ export default async function HomePage({ params }: Props) {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: c.meta.siteName,
-    legalName: COMPANY.legalName,
     url: new URL(base, PUBLIC_SITE_URL).toString(),
     description: c.meta.description,
     address: {

@@ -98,3 +98,276 @@
   font-size: 0.7rem;
   text-transform: uppercase;
 }
+
+
+/* ==========================================================================
+   Pokhara Nepal High-Security & Realtime OTP Authentication
+   ========================================================================== */
+.auth-modern-wrapper {
+  margin-top: 1.25rem;
+}
+
+.pokhara-security-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.95rem;
+  background: color-mix(in srgb, #0284c7 10%, var(--paper-light));
+  border: 1px solid rgba(14, 165, 233, 0.3);
+  border-radius: 10px;
+  margin-bottom: 1.25rem;
+}
+.pill-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: pulse-ring 2s infinite ease-out;
+}
+@keyframes pulse-ring {
+  0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+  70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+}
+.pill-icon {
+  color: #0284c7;
+}
+.pill-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.pill-text strong {
+  font-size: 0.74rem;
+  letter-spacing: 0.05em;
+  color: var(--navy);
+}
+.pill-text span {
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-mono);
+}
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: #10b981;
+  color: #fff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.auth-mode-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line-dark);
+  margin-bottom: 1.25rem;
+  gap: 0.25rem;
+}
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.65rem 0.85rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tab-btn:hover {
+  color: var(--ink);
+}
+.tab-btn.active {
+  color: var(--signal-dark);
+  border-bottom-color: var(--signal-dark);
+}
+
+.auth-alert {
+  padding: 0.75rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  margin-bottom: 1.1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.auth-alert.is-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+}
+.auth-alert.is-success {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #15803d;
+}
+
+.auth-realtime-hint {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  background: #eff6ff;
+  border: 1px dashed #3b82f6;
+  border-radius: 8px;
+  margin-bottom: 1.1rem;
+  font-size: 0.76rem;
+  color: #1e40af;
+}
+.auth-realtime-hint strong {
+  font-family: var(--font-geist-mono);
+  font-size: 0.9rem;
+  letter-spacing: 0.1em;
+  background: #dbeafe;
+  padding: 0.1rem 0.4rem;
+  border-radius: 4px;
+}
+.auth-realtime-hint small {
+  color: #64748b;
+  margin-left: auto;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+.auth-field label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+.field-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.forgot-link {
+  font-size: 0.75rem;
+  color: var(--signal-dark);
+  text-decoration: none;
+}
+.forgot-link:hover {
+  text-decoration: underline;
+}
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.input-icon {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+.input-with-icon input {
+  width: 100%;
+  padding: 0.65rem 0.85rem 0.65rem 2.4rem;
+  border: 1px solid var(--line-dark);
+  border-radius: 8px;
+  background: var(--paper-light);
+  color: var(--ink);
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+}
+.input-with-icon input:focus {
+  outline: none;
+  border-color: var(--signal);
+  box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+}
+.otp-code-input {
+  font-family: var(--font-geist-mono);
+  font-size: 1.25rem !important;
+  letter-spacing: 0.35em !important;
+  font-weight: 700;
+  text-align: center;
+  padding-left: 0.85rem !important;
+}
+.field-hint {
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}
+
+.btn-auth-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 0;
+  background: var(--navy);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 0.5rem;
+}
+.btn-auth-primary:hover:not(:disabled) {
+  background: var(--signal-dark);
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.3);
+}
+.btn-auth-primary:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-resend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: var(--signal-dark);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-resend:disabled {
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}
+.btn-change-dest {
+  margin-top: 0.75rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 0.75rem;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+}
+.btn-change-dest:hover {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.auth-trust-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.7rem;
+  color: var(--ink-soft);
+}
+.trust-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.trust-icon {
+  color: #10b981;
+}

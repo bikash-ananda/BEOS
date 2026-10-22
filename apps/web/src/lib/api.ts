@@ -55,6 +55,9 @@ export async function apiFetch<T>(
   const cannotRefresh = [
     "/auth/login",
     "/auth/refresh",
+    "/auth/otp/request",
+    "/auth/otp/login",
+    "/auth/otp/signup",
     "/auth/accept-invite",
     "/auth/complete-password-reset",
   ].includes(path);

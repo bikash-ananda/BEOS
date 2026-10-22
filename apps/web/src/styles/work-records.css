@@ -243,3 +243,535 @@
   gap: 0.65rem;
   margin-top: 1rem;
 }
+
+
+/* ==========================================================================
+   Relaxing Task Media Manager (Images & PDF Upload & Previews)
+   ========================================================================== */
+.task-media-section {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.4rem;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-light) 97%, var(--navy));
+}
+.task-media-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.task-media-header h3 {
+  font-size: 0.95rem;
+  margin: 0;
+  color: var(--ink);
+}
+.task-media-header p {
+  margin: 0.2rem 0 0;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+.btn-media-upload {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--signal-dark);
+  background: var(--signal-dark);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn-media-upload:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.25);
+}
+.task-dropzone {
+  border: 2px dashed var(--line-dark);
+  border-radius: 12px;
+  padding: 1.4rem;
+  text-align: center;
+  background: color-mix(in srgb, var(--paper-light) 90%, var(--mist));
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+.task-dropzone:hover,
+.task-dropzone.is-dragging {
+  border-color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 8%, var(--paper-light));
+  transform: translateY(-1px);
+}
+.dropzone-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+.dropzone-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--signal) 15%, transparent);
+  color: var(--signal-dark);
+}
+.dropzone-content strong {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--ink);
+}
+.dropzone-content small {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  margin-top: 0.15rem;
+}
+.media-group {
+  margin-top: 1.25rem;
+}
+.media-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--ink-soft);
+  margin: 0 0 0.75rem;
+  text-transform: uppercase;
+  font-family: var(--font-geist-mono);
+  letter-spacing: 0.05em;
+}
+
+/* Image Grid */
+.media-image-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 0.85rem;
+}
+.media-image-card {
+  border: 1px solid var(--line-dark);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--paper-light);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.media-image-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+}
+.media-image-thumb {
+  position: relative;
+  aspect-ratio: 16 / 11;
+  background: #000;
+  overflow: hidden;
+  cursor: pointer;
+}
+.media-image-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+.media-image-thumb:hover img {
+  transform: scale(1.05);
+}
+.media-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.media-image-thumb:hover .media-overlay {
+  opacity: 1;
+}
+.media-card-meta {
+  padding: 0.45rem 0.55rem;
+  flex: 1;
+}
+.media-card-name {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.media-card-meta small {
+  font-size: 0.65rem;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-mono);
+}
+.media-card-actions {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+.btn-media-action {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 0.4rem;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+.btn-media-action:hover {
+  background: color-mix(in srgb, var(--navy) 6%, transparent);
+  color: var(--ink);
+}
+.btn-media-action.is-danger:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* PDF Document Cards */
+.media-pdf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.75rem;
+}
+.media-pdf-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--line-dark);
+  border-radius: 8px;
+  background: var(--paper-light);
+  transition: all 0.2s;
+}
+.media-pdf-card:hover {
+  border-color: var(--signal);
+  background: color-mix(in srgb, var(--signal) 4%, var(--paper-light));
+}
+.pdf-badge {
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+.pdf-info {
+  flex: 1;
+  min-width: 0;
+}
+.pdf-title {
+  display: block;
+  font-size: 0.78rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pdf-meta {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.68rem;
+  color: var(--ink-soft);
+  font-family: var(--font-geist-mono);
+}
+.pdf-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.btn-pdf-view,
+.btn-pdf-download,
+.btn-pdf-delete {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  border: 1px solid var(--line-dark);
+  background: var(--paper-light);
+  color: var(--ink);
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn-pdf-view:hover,
+.btn-pdf-download:hover {
+  background: var(--line);
+  color: var(--signal-dark);
+}
+.btn-pdf-delete:hover {
+  background: #fee2e2;
+  color: #dc2626;
+  border-color: #fca5a5;
+}
+
+/* Modals */
+.media-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.media-modal-content {
+  position: relative;
+  max-width: min(92vw, 1000px);
+  max-height: 90vh;
+  background: #0f172a;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+}
+.media-modal-close {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  z-index: 10;
+}
+.media-modal-img {
+  max-width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  display: block;
+  margin: auto;
+}
+.media-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: rgba(0,0,0,0.4);
+  border-top: 1px solid rgba(255,255,255,0.1);
+}
+.btn-modal-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #fff;
+  background: rgba(255,255,255,0.15);
+  text-decoration: none;
+  cursor: pointer;
+  border: 0;
+}
+.btn-modal-action.is-primary {
+  background: var(--signal-dark);
+}
+.media-modal-pdf-container {
+  width: min(94vw, 1100px);
+  height: 88vh;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+.media-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1.25rem;
+  background: #0f172a;
+  color: #fff;
+}
+.media-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+.media-modal-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.media-modal-close-btn {
+  background: transparent;
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  padding: 0.2rem;
+  display: grid;
+  place-items: center;
+}
+.media-modal-pdf-iframe {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ==========================================================================
+   Relaxing Task Checklist (Execution Steps & Subtasks)
+   ========================================================================== */
+.task-checklist-section {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.4rem;
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper-light) 95%, var(--mist));
+}
+.checklist-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.65rem;
+}
+.checklist-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ink);
+}
+.checklist-title h4 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+.checklist-counter {
+  font-size: 0.72rem;
+  font-family: var(--font-geist-mono);
+  color: var(--ink-soft);
+}
+.checklist-progress-track {
+  height: 6px;
+  background: var(--line-dark);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+.checklist-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #0ea5e9, #10b981);
+  border-radius: 999px;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.checklist-items {
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 0.85rem;
+}
+.checklist-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.55rem 0.75rem;
+  background: var(--paper-light);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.checklist-item:hover {
+  border-color: var(--line-dark);
+  background: color-mix(in srgb, var(--navy) 3%, var(--paper-light));
+}
+.checklist-item.is-completed {
+  opacity: 0.65;
+  background: color-mix(in srgb, var(--paper-light) 90%, var(--mist));
+}
+.checklist-item.is-completed .checklist-text {
+  text-decoration: line-through;
+  color: var(--ink-soft);
+}
+.checklist-checkbox {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+}
+.icon-checked {
+  color: #10b981;
+}
+.checklist-text {
+  flex: 1;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+.checklist-delete {
+  background: transparent;
+  border: 0;
+  color: var(--ink-soft);
+  opacity: 0;
+  cursor: pointer;
+  padding: 0.25rem;
+  border-radius: 4px;
+  transition: opacity 0.15s, color 0.15s;
+}
+.checklist-item:hover .checklist-delete {
+  opacity: 1;
+}
+.checklist-delete:hover {
+  color: #dc2626;
+  background: #fee2e2;
+}
+.checklist-empty {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+  margin: 0.45rem 0;
+}
+.checklist-add-form {
+  display: flex;
+  gap: 0.5rem;
+}
+.checklist-add-form input {
+  flex: 1;
+  font-size: 0.8rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line-dark);
+  border-radius: 8px;
+  background: var(--paper-light);
+  color: var(--ink);
+}
+.checklist-add-form button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--line-dark);
+  background: var(--paper-light);
+  color: var(--ink);
+  cursor: pointer;
+}
+.checklist-add-form button:hover:not(:disabled) {
+  border-color: var(--signal);
+  color: var(--signal-dark);
+}

@@ -45,7 +45,12 @@ export function PublicLanguageProvider({
   const [language, setLanguageState] = useState<PublicLanguage>("en");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
+    let stored: string | null = null;
+    try {
+      stored = window.localStorage.getItem(STORAGE_KEY);
+    } catch {
+      // The default browser language still works when storage is unavailable.
+    }
 
     if (stored && isPublicLanguage(stored)) {
       setLanguageState(stored);
@@ -63,7 +68,11 @@ export function PublicLanguageProvider({
 
   const setLanguage = (next: PublicLanguage) => {
     setLanguageState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    try {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // Language changes remain active even if they cannot be persisted.
+    }
   };
 
   const value = useMemo(

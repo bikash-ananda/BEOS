@@ -1,1 +1,85 @@
-<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 2000 1250' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#16656a'/><stop offset='1' stop-color='#07262a'/></linearGradient></defs><rect width='2000' height='1250' fill='url(#g)'/><path d='M0 1000 L420 640 L720 860 L1100 460 L1480 820 L1760 620 L2000 780 V1250 H0Z' fill='#ffffff' fill-opacity='0.07'/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 1250" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#03080e" />
+      <stop offset="50%" stop-color="#081c2b" />
+      <stop offset="100%" stop-color="#02060a" />
+    </linearGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <rect width="2000" height="1250" fill="url(#bg)" />
+
+  <!-- Blueprint Dimension Lines & Circular Grid -->
+  <g stroke="#00f0ff" stroke-width="0.75" stroke-opacity="0.1" fill="none">
+    <circle cx="1000" cy="620" r="500" stroke-dasharray="12 8" />
+    <circle cx="1000" cy="620" r="350" />
+    <line x1="200" y1="620" x2="1800" y2="620" stroke-dasharray="8 4" />
+    <line x1="1000" y1="100" x2="1000" y2="1150" stroke-dasharray="8 4" />
+  </g>
+
+  <!-- 3D Precision Interlocking Gears Assembly -->
+  <!-- Main Large Bevel Gear -->
+  <g transform="translate(860, 640)">
+    <!-- Gear outer teeth ring -->
+    <circle cx="0" cy="0" r="240" fill="#061a27" stroke="#00f0ff" stroke-width="3" filter="url(#glow)" />
+    <!-- Gear teeth around circumference -->
+    <g fill="#0c354e" stroke="#00f0ff" stroke-width="2">
+      <rect x="-18" y="-270" width="36" height="40" rx="4" />
+      <rect x="-18" y="230" width="36" height="40" rx="4" />
+      <rect x="-270" y="-18" width="40" height="36" rx="4" />
+      <rect x="230" y="-18" width="40" height="36" rx="4" />
+      <rect x="140" y="-190" width="36" height="40" rx="4" transform="rotate(45 158 -170)" />
+      <rect x="-190" y="140" width="36" height="40" rx="4" transform="rotate(45 -172 160)" />
+      <rect x="-190" y="-190" width="36" height="40" rx="4" transform="rotate(-45 -172 -170)" />
+      <rect x="140" y="140" width="36" height="40" rx="4" transform="rotate(-45 158 160)" />
+    </g>
+    <!-- Gear Inner Web & Cutouts -->
+    <circle cx="0" cy="0" r="170" fill="#04121d" stroke="#0284c7" stroke-width="2" />
+    <circle cx="0" cy="0" r="65" fill="#082233" stroke="#f59e0b" stroke-width="3" filter="url(#glow)" />
+    <!-- Center Shaft Keyway -->
+    <circle cx="0" cy="0" r="28" fill="#00f0ff" />
+    <rect x="-6" y="-36" width="12" height="20" fill="#00f0ff" />
+  </g>
+
+  <!-- Secondary Intermeshing Pinion Gear -->
+  <g transform="translate(1220, 430)">
+    <circle cx="0" cy="0" r="140" fill="#072030" stroke="#f59e0b" stroke-width="3" filter="url(#glow)" />
+    <!-- Pinion teeth -->
+    <g fill="#0e3a54" stroke="#f59e0b" stroke-width="2">
+      <rect x="-14" y="-165" width="28" height="30" rx="3" />
+      <rect x="-14" y="135" width="28" height="30" rx="3" />
+      <rect x="-165" y="-14" width="30" height="28" rx="3" />
+      <rect x="135" y="-14" width="30" height="28" rx="3" />
+      <rect x="85" y="-115" width="28" height="30" rx="3" transform="rotate(45 99 -100)" />
+      <rect x="-115" y="85" width="28" height="30" rx="3" transform="rotate(45 -101 100)" />
+      <rect x="-115" y="-115" width="28" height="30" rx="3" transform="rotate(-45 -101 -100)" />
+      <rect x="85" y="85" width="28" height="30" rx="3" transform="rotate(-45 99 100)" />
+    </g>
+    <circle cx="0" cy="0" r="95" fill="#030e16" stroke="#00f0ff" stroke-width="1.5" />
+    <circle cx="0" cy="0" r="35" fill="#00f0ff" filter="url(#glow)" />
+  </g>
+
+  <!-- Robotic Arm Kinematic Linkage Outline -->
+  <path d="M 1220 430 L 1550 250 L 1720 320" fill="none" stroke="#00f0ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)" />
+  <circle cx="1550" cy="250" r="16" fill="#f59e0b" stroke="#ffffff" stroke-width="3" filter="url(#glow)" />
+  <circle cx="1720" cy="320" r="12" fill="#00f0ff" stroke="#ffffff" stroke-width="2" />
+
+  <!-- Caliper Measurement Overlay -->
+  <g transform="translate(860, 930)" stroke="#00f0ff" stroke-width="1.5">
+    <line x1="-240" y1="0" x2="240" y2="0" />
+    <line x1="-240" y1="-15" x2="-240" y2="15" />
+    <line x1="240" y1="-15" x2="240" y2="15" />
+    <text x="0" y="-8" font-family="monospace" font-size="14" fill="#00f0ff" text-anchor="middle" letter-spacing="2">Ø 480.00 mm ± 0.02</text>
+  </g>
+
+  <!-- Technical Overlay -->
+  <g transform="translate(140, 180)" font-family="monospace" fill="#00f0ff" font-size="14" letter-spacing="2">
+    <text x="0" y="0" fill="#f59e0b" font-weight="bold">DISCIPLINE: MECHANICAL &amp; MECHATRONICS</text>
+    <text x="0" y="26" fill-opacity="0.7">ROBOTICS KINEMATICS • CAD/CAM PRECISION MACHINING</text>
+    <text x="0" y="52" fill-opacity="0.5">GEAR TRAINS • FINITE ELEMENT STRESS ANALYSIS (FEA)</text>
+  </g>
+</svg>

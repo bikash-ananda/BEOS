@@ -8,7 +8,9 @@ import { apiFetch, jsonBody } from "@/lib/api";
 import type { AuthUser, TaskStatus, WorkTaskDetail } from "@/lib/types";
 import { Button } from "../ui";
 import { AttachmentPicker } from "./attachment-picker";
-import { AttachmentList, workDateTime, workLabel } from "./record-shared";
+import { workDateTime, workLabel } from "./record-shared";
+import { TaskChecklist } from "./task-checklist";
+import { TaskMediaManager } from "./task-media-manager";
 
 export function TaskRecord({
   task,
@@ -113,9 +115,32 @@ export function TaskRecord({
           </div>
         )}
       </dl>
+
+      {/* Relaxing Interactive Subtask Checklist */}
+      <TaskChecklist taskId={task.id} />
+
+      {/* Direct Drag & Drop Images, PDF Documents, and Media Manager */}
+      <TaskMediaManager
+        taskId={task.id}
+        attachments={task.attachments}
+        canManage={canManage && user.permissions.includes("files.upload")}
+      />
+
+      {/* Optional Link Existing Workspace File */}
+      {user.permissions.includes("files.read") && (
+        <div style={{ marginTop: "1rem" }}>
+          <AttachmentPicker
+            endpoint={`/work/tasks/${task.id}/attachments`}
+            attachments={task.attachments}
+            onLinked={refresh}
+          />
+        </div>
+      )}
+
+      {/* Comments & Discussion */}
       <section className="task-comments">
         <h3>
-          <MessageSquare /> Comments
+          <MessageSquare /> Comments &amp; Activity
         </h3>
         {task.comments.map((item) => (
           <article key={item.id}>
@@ -138,22 +163,13 @@ export function TaskRecord({
             maxLength={5000}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
-            placeholder="Add a work note"
+            placeholder="Add a technical note, test measurement, or update…"
           />
           <Button disabled={!comment.trim() || addComment.isPending}>
             Add comment
           </Button>
         </form>
       </section>
-      <AttachmentList attachments={task.attachments}>
-        {user.permissions.includes("files.read") && (
-          <AttachmentPicker
-            endpoint={`/work/tasks/${task.id}/attachments`}
-            attachments={task.attachments}
-            onLinked={refresh}
-          />
-        )}
-      </AttachmentList>
     </article>
   );
 }

@@ -5,7 +5,6 @@ const organizationStructuredData = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Mitra",
-  legalName: "Bikash Engineering Pvt. Ltd.",
   url: PUBLIC_SITE_URL.toString(),
   description:
     "Engineering, technology and innovation services from Pokhara, Nepal.",

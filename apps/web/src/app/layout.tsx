@@ -21,10 +21,9 @@ export const metadata: Metadata = {
   },
   title: "Mitra | Engineering · Technology · Innovation",
   description:
-    "Mitra is the engineering and technology brand of Bikash Engineering Pvt. Ltd. Explore engineering services, connected systems, software, automation and project enquiries.",
+    "Mitra brings engineering, connected systems, software and automation together to solve practical challenges.",
   keywords: [
     "Mitra",
-    "Bikash Engineering",
     "engineering Nepal",
     "engineering Pokhara",
     "electronics",
@@ -44,7 +43,7 @@ export const metadata: Metadata = {
     siteName: "Mitra",
     title: "Mitra | Engineering · Technology · Innovation",
     description:
-      "Engineering, technology and innovation by Bikash Engineering Pvt. Ltd. in Pokhara, Nepal.",
+      "Engineering, technology and innovation from Pokhara, Nepal.",
     url: PUBLIC_SITE_URL,
     images: ["/opengraph-image"],
   },
@@ -52,7 +51,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Mitra | Engineering · Technology · Innovation",
     description:
-      "Engineering, technology and innovation by Bikash Engineering Pvt. Ltd.",
+      "Engineering, technology and innovation from Pokhara, Nepal.",
     images: ["/opengraph-image"],
   },
 };

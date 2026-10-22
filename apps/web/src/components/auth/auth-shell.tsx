@@ -42,7 +42,7 @@ export function AuthShell({
           <p className="form-intro">{intro}</p>
           {children}
         </div>
-        <p className="auth-footnote">Mitra · Powered by BEOS · Bikash Engineering</p>
+        <p className="auth-footnote">Mitra · Engineering &amp; Technology</p>
       </section>
     </main>
   );

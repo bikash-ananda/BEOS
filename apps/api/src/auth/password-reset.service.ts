@@ -10,6 +10,7 @@ import { Environment } from '../config/environment';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AuthTokenService } from './auth-token.service';
+import { OtpEmailService } from './otp-email.service';
 import { CompletePasswordResetDto } from './dto';
 import { PasswordService } from './password.service';
 import {
@@ -29,6 +30,7 @@ export class PasswordResetService {
     private readonly tokens: AuthTokenService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly otpEmail: OtpEmailService,
   ) {}
 
   async create(emailInput: string, createdById: string, ipAddress?: string) {
@@ -86,12 +88,54 @@ export class PasswordResetService {
     return { ...reset, token: serializeOpaqueToken(reset.id, secret) };
   }
 
+  async createFromVerifiedEmail(userId: string, ipAddress?: string) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, isActive: true },
+    });
+    if (!user?.isActive) throw new NotFoundException('User was not found');
+
+    const secret = createTokenSecret();
+    const configuredTtlMs =
+      this.config.get('AUTH_RESET_TTL_HOURS', { infer: true }) *
+      60 *
+      60 *
+      1_000;
+    const expiresAt = new Date(
+      Date.now() + Math.min(configuredTtlMs, 15 * 60_000),
+    );
+    await this.prisma.passwordReset.updateMany({
+      where: { userId: user.id, usedAt: null, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+    const reset = await this.prisma.passwordReset.create({
+      data: {
+        userId: user.id,
+        createdById: user.id,
+        tokenHash: hashTokenSecret(secret),
+        expiresAt,
+      },
+      select: { id: true, expiresAt: true },
+    });
+    await this.audit.record({
+      action: 'identity.password_reset_created',
+      entityType: 'PasswordReset',
+      entityId: reset.id,
+      userId: user.id,
+      ipAddress,
+      metadata: { targetUserId: user.id, source: 'verified_email' },
+    });
+
+    return { ...reset, token: serializeOpaqueToken(reset.id, secret) };
+  }
+
   async complete(input: CompletePasswordResetDto, ipAddress?: string) {
     const token = parseOpaqueToken(input.token);
     if (!token) throw this.invalidReset();
 
     const reset = await this.prisma.passwordReset.findUnique({
       where: { id: token.id },
+      include: { user: { select: { email: true } } },
     });
     if (
       !reset ||
@@ -146,6 +190,7 @@ export class PasswordResetService {
         transaction,
       );
     });
+    await this.otpEmail.sendPasswordChangedNotice(reset.user.email);
   }
 
   private invalidReset(): BadRequestException {

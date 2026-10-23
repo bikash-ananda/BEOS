@@ -126,11 +126,15 @@ there is no separately exposed database URL to set. `SITE_ADDRESS` is not
 used by this deployment. Do not put secrets in `NEXT_PUBLIC_*` values or
 commit `.env.production`.
 
-SMTP settings are required for production email-code sign-in and account
-verification. Use the SMTP credentials supplied by your mail provider; keep
-the password only in the VPS runtime environment file, and replace the
-example sender with an address authorized by that provider. The API stores only
-hashed, short-lived verification codes and never returns them in production.
+SMTP settings are required for production email-code sign-in, account
+verification, and self-service password recovery. Use the SMTP credentials
+supplied by your mail provider; keep the password only in the VPS runtime
+environment file, and replace the example sender with an address authorized by
+that provider. The API stores only hashed, short-lived verification codes and
+never returns them in production. Password-recovery requests use a generic
+response, code verification is limited to three attempts, and reset codes
+expire after five minutes. Successful password resets revoke existing sessions
+and send a password-change notice.
 
 The two trusted hops are host Caddy and the internal web Caddy; therefore
 `TRUST_PROXY_HOPS=2` matches this topology and the API's supported maximum.

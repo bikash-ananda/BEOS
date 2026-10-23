@@ -336,7 +336,7 @@ export function LoginForm() {
           <div className="auth-field">
             <div className="field-header">
               <label htmlFor="pwd-pass">Password</label>
-              <Link href="/reset-password" className="forgot-link">
+              <Link href="/forgot-password" className="forgot-link">
                 Forgot password?
               </Link>
             </div>

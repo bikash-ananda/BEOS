@@ -32,7 +32,25 @@ export class OtpEmailService {
     }
   }
 
-  async sendVerificationCode(email: string, code: string): Promise<boolean> {
+  sendVerificationCode(email: string, code: string): Promise<boolean> {
+    return this.sendCode(email, code, 'Your BEOS sign-in code', 'sign in to BEOS');
+  }
+
+  sendPasswordResetCode(email: string, code: string): Promise<boolean> {
+    return this.sendCode(
+      email,
+      code,
+      'Your BEOS password reset code',
+      'reset your BEOS password',
+    );
+  }
+
+  private async sendCode(
+    email: string,
+    code: string,
+    subject: string,
+    action: string,
+  ): Promise<boolean> {
     if (!this.transporter || !this.sender) {
       if (this.isDevelopment) return false;
       throw new ServiceUnavailableException(
@@ -40,14 +58,23 @@ export class OtpEmailService {
       );
     }
 
-    const action = 'sign in to BEOS';
     try {
       await this.transporter.sendMail({
         from: this.sender,
         to: email,
-        subject: 'Your BEOS sign-in code',
-        text: `Use ${code} to ${action}. This code expires in 5 minutes. If you did not request it, you can ignore this email.`,
-        html: `<p>Use <strong>${code}</strong> to ${action}.</p><p>This code expires in 5 minutes. If you did not request it, you can ignore this email.</p>`,
+        subject,
+        text:
+          'Use ' +
+          code +
+          ' to ' +
+          action +
+          '. This code expires in 5 minutes. If you did not request it, you can ignore this email.',
+        html:
+          '<p>Use <strong>' +
+          code +
+          '</strong> to ' +
+          action +
+          '.</p><p>This code expires in 5 minutes. If you did not request it, you can ignore this email.</p>',
       });
       return true;
     } catch (error) {
@@ -57,6 +84,32 @@ export class OtpEmailService {
       );
       throw new ServiceUnavailableException(
         'We could not send your verification email. Please try again later.',
+      );
+    }
+  }
+
+  async sendPasswordChangedNotice(email: string): Promise<void> {
+    if (!this.transporter || !this.sender) {
+      this.logger.warn(
+        'Password change notification email was not sent because SMTP is not configured',
+      );
+      return;
+    }
+
+    try {
+      await this.transporter.sendMail({
+        from: this.sender,
+        to: email,
+        subject: 'Your BEOS password was changed',
+        text:
+          'This confirms that the password for your BEOS account was changed. If you did not make this change, contact your BEOS administrator immediately.',
+        html:
+          '<p>This confirms that the password for your BEOS account was changed.</p><p>If you did not make this change, contact your BEOS administrator immediately.</p>',
+      });
+    } catch (error) {
+      this.logger.error(
+        'Could not deliver a BEOS password-change notification',
+        error instanceof Error ? error.message : undefined,
       );
     }
   }

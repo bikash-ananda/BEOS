@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -15,18 +16,23 @@ import {
   OtpDestinationType,
   OtpPurpose,
   RequestOtpDto,
+  VerifyOtpDto,
   VerifyOtpLoginDto,
 } from './dto/otp-auth.dto';
 import { OtpEmailService } from './otp-email.service';
+import { PasswordResetService } from './password-reset.service';
 
 @Injectable()
 export class OtpAuthService {
+  private readonly logger = new Logger(OtpAuthService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: AuthTokenService,
     private readonly audit: AuditService,
     private readonly email: OtpEmailService,
     private readonly config: ConfigService<Environment, true>,
+    private readonly passwordResets: PasswordResetService,
   ) {}
 
   normalizeDestination(dest: string): string {
@@ -102,6 +108,16 @@ export class OtpAuthService {
     }
     const destination = this.normalizeDestination(input.destination);
     const now = Date.now();
+    const isPasswordReset = input.purpose === OtpPurpose.PASSWORD_RESET;
+    const resetResponse = () => ({
+      success: true,
+      destination,
+      type: input.type,
+      purpose: input.purpose,
+      expiresInSeconds: 300,
+      message:
+        'If an active account matches this email, check its inbox for a password reset code. The code is valid for 5 minutes.',
+    });
 
     await this.prisma.authOtp.deleteMany({
       where: { expiresAt: { lte: new Date(now) } },
@@ -112,11 +128,13 @@ export class OtpAuthService {
       },
     });
     if (existing && now - existing.requestedAt.getTime() < 60_000) {
+      if (isPasswordReset) return resetResponse();
+
       const waitSec = Math.ceil(
         (60_000 - (now - existing.requestedAt.getTime())) / 1000,
       );
       throw new BadRequestException(
-        `Please wait ${waitSec}s before requesting a new verification code.`,
+        'Please wait ' + waitSec + 's before requesting a new verification code.',
       );
     }
 
@@ -131,9 +149,28 @@ export class OtpAuthService {
       }
     }
 
+    if (isPasswordReset) {
+      const user = await this.prisma.user.findUnique({
+        where: { email: destination },
+        select: { id: true, isActive: true },
+      });
+      if (!user?.isActive) return resetResponse();
+    }
+
     const code = randomInt(100000, 999999).toString();
     const expiresAt = new Date(now + 5 * 60_000);
-    const emailed = await this.email.sendVerificationCode(destination, code);
+    let emailed: boolean;
+    if (isPasswordReset) {
+      try {
+        emailed = await this.email.sendPasswordResetCode(destination, code);
+      } catch {
+        this.logger.warn('Password reset email delivery failed');
+        return resetResponse();
+      }
+    } else {
+      emailed = await this.email.sendVerificationCode(destination, code);
+    }
+
     await this.prisma.authOtp.upsert({
       where: {
         purpose_destination: { purpose: input.purpose, destination },
@@ -164,6 +201,13 @@ export class OtpAuthService {
       },
     });
 
+    if (isPasswordReset) {
+      return {
+        ...resetResponse(),
+        ...(!emailed ? { debugCode: code } : {}),
+      };
+    }
+
     return {
       success: true,
       destination,
@@ -171,10 +215,36 @@ export class OtpAuthService {
       purpose: input.purpose,
       expiresInSeconds: 300,
       message: emailed
-        ? `Verification code sent to ${destination}. Valid for 5 minutes.`
+        ? 'Verification code sent to ' +
+          destination +
+          '. Valid for 5 minutes.'
         : 'Development-only code generated. Valid for 5 minutes.',
       ...(emailed ? {} : { debugCode: code }),
     };
+  }
+
+  async verifyOtpForPasswordReset(input: VerifyOtpDto, context: ClientContext) {
+    const destination = this.normalizeDestination(input.destination);
+    await this.consumeOtp(
+      OtpPurpose.PASSWORD_RESET,
+      destination,
+      input.otp.trim(),
+    );
+
+    const user = await this.prisma.user.findUnique({
+      where: { email: destination },
+      select: { id: true, isActive: true },
+    });
+    if (!user?.isActive) {
+      throw new UnauthorizedException(
+        'Verification code is invalid or expired. Please request a new one.',
+      );
+    }
+
+    return this.passwordResets.createFromVerifiedEmail(
+      user.id,
+      context.ipAddress,
+    );
   }
 
   /**

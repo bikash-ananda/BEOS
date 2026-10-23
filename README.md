@@ -93,6 +93,14 @@ reset links from `/admin`. Account removal revokes sessions while preserving
 business records and audit history. Employees can change their own password at
 `/account`; new and reset passwords must be at least 12 characters.
 
+Users who forget their password can use Forgot password on /login to receive a
+one-time code at their registered email address, verify it, and set a new
+password. Production SMTP settings are required. The code expires after five
+minutes, and completing a reset revokes the account's active sessions and
+sends a password-change notice. Administrator-issued reset links remain
+available from /admin.
+
+
 Employees with the corresponding permissions can use `/communication` for
 company discussions, conversations, and announcements; `/work` for meetings,
 decisions, and assigned tasks; and `/files` for authorized company documents.

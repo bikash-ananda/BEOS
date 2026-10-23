@@ -7,6 +7,7 @@ export enum OtpDestinationType {
 
 export enum OtpPurpose {
   LOGIN = 'LOGIN',
+  PASSWORD_RESET = 'PASSWORD_RESET',
 }
 
 export class RequestOtpDto {
@@ -18,6 +19,16 @@ export class RequestOtpDto {
 
   @IsEnum(OtpPurpose)
   purpose: OtpPurpose;
+}
+
+export class VerifyOtpDto {
+  @IsEmail()
+  destination: string;
+
+  @IsString()
+  @Length(6, 6)
+  @Matches(/^\d{6}$/, { message: 'OTP must be exactly 6 digits' })
+  otp: string;
 }
 
 export class VerifyOtpLoginDto {

@@ -25,6 +25,7 @@ import {
   CompletePasswordResetDto,
   LoginDto,
   RequestOtpDto,
+  VerifyOtpDto,
   VerifyOtpLoginDto,
 } from './dto';
 import { InvitationService } from './invitation.service';
@@ -62,6 +63,20 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async requestOtp(@Body() input: RequestOtpDto, @Req() request: Request) {
     return this.otpAuth.requestOtp(input, getClientContext(request));
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('otp/password-reset/verify')
+  @HttpCode(HttpStatus.OK)
+  verifyOtpForPasswordReset(
+    @Body() input: VerifyOtpDto,
+    @Req() request: Request,
+  ) {
+    return this.otpAuth.verifyOtpForPasswordReset(
+      input,
+      getClientContext(request),
+    );
   }
 
   @Public()

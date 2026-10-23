@@ -226,6 +226,11 @@ jobs:
       contents: read
       packages: read
     steps:
+      - name: Check out complete source history for the private release bundle
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Configure SSH and deploy the exact release
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
@@ -250,6 +255,13 @@ jobs:
           [[ "$GITHUB_RUN_ID" =~ ^[0-9]+$ && "$GITHUB_RUN_ATTEMPT" =~ ^[0-9]+$ ]]
           [[ "$ALLOW_MIGRATION_DEPLOY" == true || "$ALLOW_MIGRATION_DEPLOY" == false ]]
 
+          bundle_path="$RUNNER_TEMP/beos-source-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}.bundle"
+          [ "$(git rev-parse HEAD)" = "$RELEASE_SHA" ] || { echo "Checked-out source does not match the requested release." >&2; exit 1; }
+          git update-ref refs/heads/main "$RELEASE_SHA"
+          git bundle create "$bundle_path" refs/heads/main
+          chmod 600 "$bundle_path"
+          git bundle verify "$bundle_path" >/dev/null
+
           key_path="$RUNNER_TEMP/beos-vps-key"
           known_hosts_path="$RUNNER_TEMP/beos-known-hosts"
           printf '%s' "$VPS_SSH_PRIVATE_KEY_B64" | base64 --decode > "$key_path"
@@ -265,16 +277,26 @@ jobs:
           fi
           [ "$known_host_found" -eq 1 ] || { echo "No verified SSH host key found for the configured host and port." >&2; exit 1; }
 
-          ssh_options=(-i "$key_path" -p "$VPS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts_path")
+          ssh_options=(-i "$key_path" -p "$VPS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=10 -o "UserKnownHostsFile=$known_hosts_path")
+          scp_options=(-i "$key_path" -P "$VPS_PORT" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o "UserKnownHostsFile=$known_hosts_path")
           remote_docker_config="/tmp/beos-ghcr-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "test ! -e '$remote_docker_config' && install -d -m 700 '$remote_docker_config'"
+          remote_source_dir="/tmp/beos-source-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          remote_bundle="$remote_source_dir/release.bundle"
+          cleanup_runner_files() {
+            ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "rm -f -- '$remote_bundle' '$remote_docker_config/config.json'; rmdir -- '$remote_source_dir' '$remote_docker_config' 2>/dev/null || true" >/dev/null 2>&1 || true
+            rm -f -- "$key_path" "$known_hosts_path" "$bundle_path"
+          }
+          trap cleanup_runner_files EXIT
+          ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "test ! -e '$remote_docker_config' && install -d -m 700 '$remote_docker_config' && test ! -e '$remote_source_dir' && install -d -m 700 '$remote_source_dir'"
+          scp "${scp_options[@]}" "$bundle_path" "$VPS_USER@$VPS_HOST:$remote_bundle"
           printf '%s' "$REGISTRY_TOKEN" | ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "DOCKER_CONFIG='$remote_docker_config' docker login ghcr.io --username '$GITHUB_ACTOR' --password-stdin"
-          ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "DOCKER_CONFIG='$remote_docker_config' RELEASE_SHA='$RELEASE_SHA' ALLOW_MIGRATION_DEPLOY='$ALLOW_MIGRATION_DEPLOY' bash -s" <<'REMOTE'
+          ssh "${ssh_options[@]}" "$VPS_USER@$VPS_HOST" "DOCKER_CONFIG='$remote_docker_config' REMOTE_BUNDLE='$remote_bundle' RELEASE_SHA='$RELEASE_SHA' ALLOW_MIGRATION_DEPLOY='$ALLOW_MIGRATION_DEPLOY' bash -s" <<'REMOTE'
           set -euo pipefail
           cleanup_registry_auth() {
             docker logout ghcr.io >/dev/null 2>&1 || true
-            rm -f -- "$DOCKER_CONFIG/config.json"
+            rm -f -- "$DOCKER_CONFIG/config.json" "$REMOTE_BUNDLE"
             rmdir -- "$DOCKER_CONFIG" 2>/dev/null || true
+            rmdir -- "${REMOTE_BUNDLE%/*}" 2>/dev/null || true
           }
           capture_diagnostics() {
             diagnostics="/opt/mitra-beos/deploy-failure-$RELEASE_SHA.log"
@@ -284,6 +306,9 @@ jobs:
             echo "Deployment diagnostics retained at $diagnostics" >&2
           }
           trap cleanup_registry_auth EXIT
+          : "${REMOTE_BUNDLE:?Missing uploaded private source bundle}"
+          test -f "$REMOTE_BUNDLE" && test -r "$REMOTE_BUNDLE" || { echo "Missing or unreadable uploaded source bundle." >&2; exit 1; }
+          git bundle verify "$REMOTE_BUNDLE" >/dev/null
 
           deploy_root=/opt/mitra-beos
           app_dir="$deploy_root/app"
@@ -320,19 +345,26 @@ jobs:
             done <<< "$published"
           fi
 
-          if [ -e "$app_dir" ] && [ ! -d "$app_dir/.git" ]; then
-            echo "Refusing to use existing non-repository path: $app_dir" >&2
+          if [ -L "$app_dir" ]; then
+            echo "Refusing to use a symlink as the application path: $app_dir" >&2
             exit 1
           fi
+          if [ -e "$app_dir" ] && [ ! -d "$app_dir/.git" ]; then
+            if [ ! -d "$app_dir" ] || [ -n "$(find "$app_dir" -mindepth 1 -maxdepth 1 -print -quit)" ]; then
+              echo "Refusing to use existing non-repository path: $app_dir" >&2
+              exit 1
+            fi
+          fi
           if [ ! -d "$app_dir/.git" ]; then
-            git clone --no-checkout https://github.com/bikash-ananda/BEOS.git "$app_dir"
+            git init --quiet "$app_dir"
+            git -C "$app_dir" remote add origin https://github.com/bikash-ananda/BEOS.git
           fi
           origin="$(git -C "$app_dir" remote get-url origin)"
           case "$origin" in
             https://github.com/bikash-ananda/BEOS.git|git@github.com:bikash-ananda/BEOS.git) ;;
             *) echo "Refusing to update unexpected origin: $origin" >&2; exit 1 ;;
           esac
-          git -C "$app_dir" fetch --quiet --no-tags origin main
+          git -C "$app_dir" fetch --quiet --no-tags "$REMOTE_BUNDLE" refs/heads/main:refs/remotes/origin/main
 
           previous_sha=""
           if [ -r "$deploy_root/deployed-sha" ]; then

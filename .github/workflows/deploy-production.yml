@@ -308,7 +308,6 @@ jobs:
           trap cleanup_registry_auth EXIT
           : "${REMOTE_BUNDLE:?Missing uploaded private source bundle}"
           test -f "$REMOTE_BUNDLE" && test -r "$REMOTE_BUNDLE" || { echo "Missing or unreadable uploaded source bundle." >&2; exit 1; }
-          git bundle verify "$REMOTE_BUNDLE" >/dev/null
 
           deploy_root=/opt/mitra-beos
           app_dir="$deploy_root/app"
@@ -364,6 +363,7 @@ jobs:
             https://github.com/bikash-ananda/BEOS.git|git@github.com:bikash-ananda/BEOS.git) ;;
             *) echo "Refusing to update unexpected origin: $origin" >&2; exit 1 ;;
           esac
+          git -C "$app_dir" bundle verify "$REMOTE_BUNDLE" >/dev/null
           git -C "$app_dir" fetch --quiet --no-tags "$REMOTE_BUNDLE" refs/heads/main:refs/remotes/origin/main
 
           previous_sha=""

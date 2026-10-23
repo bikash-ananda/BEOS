@@ -217,8 +217,7 @@ export class OtpAuthService {
       purpose: input.purpose,
       expiresInSeconds: 300,
       message: emailed
-        ? 'Verification code sent to ' + destination +
-          '. Valid for 5 minutes.'
+        ? 'Verification code sent to ' + destination + '. Valid for 5 minutes.'
         : 'Development-only code generated. Valid for 5 minutes.',
       ...(emailed ? {} : { debugCode: code }),
     };

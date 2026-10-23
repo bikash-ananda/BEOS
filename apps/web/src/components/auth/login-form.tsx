@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowLeft,
   CheckCircle2,
   Clock,
   KeyRound,
@@ -92,13 +93,12 @@ export function LoginForm() {
       setOtpSent(true);
       setCountdown(60);
       setSuccessMsg(res.message);
-      if (res.debugCode) {
-        setDevelopmentCode(res.debugCode);
-        setOtpCode(res.debugCode);
-      } else {
-        setDevelopmentCode(null);
-      }
-      toast.success(res.debugCode ? "Development code ready" : "Sign-in code sent");
+      setError(null);
+      setOtpCode(res.debugCode ?? "");
+      setDevelopmentCode(res.debugCode ?? null);
+      toast.success(
+        res.debugCode ? "Development code ready" : "Sign-in code sent",
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send OTP");
     } finally {
@@ -131,6 +131,17 @@ export function LoginForm() {
     }
   };
 
+  const handleLoginOtpSubmit = async (
+    event: React.FormEvent<HTMLFormElement>,
+  ) => {
+    if (!otpSent) {
+      event.preventDefault();
+      await handleRequestLoginOtp();
+      return;
+    }
+    await handleVerifyLoginOtp(event);
+  };
+
   // 3. Password Login
   const handlePasswordLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -160,6 +171,7 @@ export function LoginForm() {
         <button
           type="button"
           className={`tab-btn ${mode === "otp-login" ? "active" : ""}`}
+          aria-pressed={mode === "otp-login"}
           onClick={() => {
             setMode("otp-login");
             setError(null);
@@ -170,6 +182,7 @@ export function LoginForm() {
         <button
           type="button"
           className={`tab-btn ${mode === "password-login" ? "active" : ""}`}
+          aria-pressed={mode === "password-login"}
           onClick={() => {
             setMode("password-login");
             setError(null);
@@ -182,6 +195,33 @@ export function LoginForm() {
         Employee access is invitation only. Contact your BEOS administrator if
         you need an account.
       </p>
+
+      {mode === "otp-login" && (
+        <>
+          <ol className="auth-progress" aria-label="Sign-in steps">
+            <li
+              className={otpSent ? "is-complete" : "is-current"}
+              aria-current={!otpSent ? "step" : undefined}
+            >
+              <span>1</span>
+              <span>Email</span>
+            </li>
+            <li className="auth-progress-rule" aria-hidden="true" />
+            <li
+              className={otpSent ? "is-current" : ""}
+              aria-current={otpSent ? "step" : undefined}
+            >
+              <span>2</span>
+              <span>Verify</span>
+            </li>
+          </ol>
+          <p className="auth-step-copy">
+            {otpSent
+              ? "Step 2 of 2 · Enter the code sent to your work email."
+              : "Step 1 of 2 · Enter your work email to receive a sign-in code."}
+          </p>
+        </>
+      )}
 
       {/* Error or Success notification */}
       {error && (
@@ -205,7 +245,7 @@ export function LoginForm() {
 
       {/* Email-code login */}
       {mode === "otp-login" && (
-        <form className="auth-form" onSubmit={handleVerifyLoginOtp}>
+        <form className="auth-form" onSubmit={handleLoginOtpSubmit}>
           <div className="auth-field">
             <label htmlFor="otp-destination">Email address</label>
             <div className="input-with-icon">
@@ -216,7 +256,10 @@ export function LoginForm() {
                 placeholder="name@company.com"
                 value={destination}
                 disabled={otpSent}
-                onChange={(e) => setDestination(e.target.value)}
+                onChange={(e) => {
+                  setDestination(e.target.value);
+                  setError(null);
+                }}
                 autoComplete="email"
                 required
               />
@@ -228,10 +271,9 @@ export function LoginForm() {
 
           {!otpSent ? (
             <button
-              type="button"
+              type="submit"
               className="btn-auth-primary"
-              onClick={handleRequestLoginOtp}
-              disabled={loading || !destination.trim()}
+              disabled={loading}
             >
               {loading ? (
                 <>
@@ -239,7 +281,7 @@ export function LoginForm() {
                 </>
               ) : (
                 <>
-                  <Sparkles size={16} /> Send sign-in code
+                  <Sparkles size={16} /> Send code and continue
                 </>
               )}
             </button>
@@ -247,12 +289,12 @@ export function LoginForm() {
             <>
               <div className="auth-field">
                 <div className="field-header">
-                  <label htmlFor="otp-code">Enter 6-Digit Code</label>
+                  <label htmlFor="otp-code">Verification code</label>
                   <button
                     type="button"
                     className="btn-resend"
                     disabled={countdown > 0 || loading}
-                    onClick={handleRequestLoginOtp}
+                    onClick={() => void handleRequestLoginOtp()}
                   >
                     {countdown > 0 ? (
                       <>
@@ -271,20 +313,30 @@ export function LoginForm() {
                     id="otp-code"
                     type="text"
                     maxLength={6}
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
                     placeholder="123456"
                     value={otpCode}
-                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                    onChange={(e) => {
+                      setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
+                      setError(null);
+                    }}
                     autoFocus
                     required
+                    aria-describedby="otp-code-hint"
                     className="otp-code-input"
                   />
                 </div>
+                <small id="otp-code-hint" className="field-hint">
+                  Enter the six-digit code sent to {destination.trim()}.
+                </small>
               </div>
 
               <button
                 type="submit"
                 className="btn-auth-primary"
-                disabled={loading || otpCode.length !== 6}
+                disabled={loading}
               >
                 {loading ? (
                   <>
@@ -292,7 +344,7 @@ export function LoginForm() {
                   </>
                 ) : (
                   <>
-                    <ShieldCheck size={16} /> Verify &amp; Enter Workspace
+                    <ShieldCheck size={16} /> Verify code and sign in
                   </>
                 )}
               </button>
@@ -304,10 +356,12 @@ export function LoginForm() {
                   setOtpSent(false);
                   setDevelopmentCode(null);
                   setOtpCode("");
+                  setCountdown(0);
                   setSuccessMsg(null);
+                  setError(null);
                 }}
               >
-                Change email address
+                <ArrowLeft size={15} /> Back to email
               </button>
             </>
           )}
@@ -316,7 +370,11 @@ export function LoginForm() {
 
       {/* MODE 2: PASSWORD LOGIN */}
       {mode === "password-login" && (
-        <form className="auth-form" onSubmit={handlePasswordLogin}>
+        <form
+          className="auth-form"
+          onSubmit={handlePasswordLogin}
+          aria-label="Sign in with password"
+        >
           <div className="auth-field">
             <label htmlFor="pwd-email">Work Email</label>
             <div className="input-with-icon">
@@ -360,7 +418,7 @@ export function LoginForm() {
                 <Loader2 className="animate-spin" size={16} /> Authenticating…
               </>
             ) : (
-              "Sign In to BEOS"
+              "Sign in"
             )}
           </button>
         </form>

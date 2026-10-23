@@ -33,7 +33,12 @@ export class OtpEmailService {
   }
 
   sendVerificationCode(email: string, code: string): Promise<boolean> {
-    return this.sendCode(email, code, 'Your BEOS sign-in code', 'sign in to BEOS');
+    return this.sendCode(
+      email,
+      code,
+      'Your BEOS sign-in code',
+      'sign in to BEOS',
+    );
   }
 
   sendPasswordResetCode(email: string, code: string): Promise<boolean> {
@@ -101,10 +106,8 @@ export class OtpEmailService {
         from: this.sender,
         to: email,
         subject: 'Your BEOS password was changed',
-        text:
-          'This confirms that the password for your BEOS account was changed. If you did not make this change, contact your BEOS administrator immediately.',
-        html:
-          '<p>This confirms that the password for your BEOS account was changed.</p><p>If you did not make this change, contact your BEOS administrator immediately.</p>',
+        text: 'This confirms that the password for your BEOS account was changed. If you did not make this change, contact your BEOS administrator immediately.',
+        html: '<p>This confirms that the password for your BEOS account was changed.</p><p>If you did not make this change, contact your BEOS administrator immediately.</p>',
       });
     } catch (error) {
       this.logger.error(

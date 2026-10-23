@@ -134,7 +134,9 @@ export class OtpAuthService {
         (60_000 - (now - existing.requestedAt.getTime())) / 1000,
       );
       throw new BadRequestException(
-        'Please wait ' + waitSec + 's before requesting a new verification code.',
+        'Please wait ' +
+          waitSec +
+          's before requesting a new verification code.',
       );
     }
 
@@ -215,8 +217,7 @@ export class OtpAuthService {
       purpose: input.purpose,
       expiresInSeconds: 300,
       message: emailed
-        ? 'Verification code sent to ' +
-          destination +
+        ? 'Verification code sent to ' + destination +
           '. Valid for 5 minutes.'
         : 'Development-only code generated. Valid for 5 minutes.',
       ...(emailed ? {} : { debugCode: code }),

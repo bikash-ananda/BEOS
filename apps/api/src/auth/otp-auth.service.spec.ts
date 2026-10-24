@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
 import { createHmac } from 'node:crypto';
@@ -19,9 +20,24 @@ const destination = 'admin@example.test';
 const codeSecret = 'test-only-code-secret';
 const context: ClientContext = { ipAddress: '127.0.0.1' };
 
+type MockOtpRecord = {
+  id: string;
+  destination: string;
+  purpose: OtpPurpose;
+  codeHash: string;
+  expiresAt: Date;
+  requestedAt: Date;
+  attempts: number;
+};
+
+type MockOtpData = Omit<MockOtpRecord, 'id' | 'attempts'> & {
+  attempts?: number;
+};
+
 describe('OtpAuthService password reset', () => {
   let service: OtpAuthService;
   let sentCode: string | undefined;
+  let storedOtp: MockOtpRecord | undefined;
   let prisma: {
     authOtp: {
       deleteMany: jest.Mock;
@@ -38,11 +54,55 @@ describe('OtpAuthService password reset', () => {
 
   beforeEach(async () => {
     sentCode = undefined;
+    storedOtp = undefined;
     prisma = {
       authOtp: {
-        deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
-        findUnique: jest.fn().mockResolvedValue(null),
-        upsert: jest.fn().mockResolvedValue({}),
+        deleteMany: jest.fn(
+          ({
+            where,
+          }: {
+            where: {
+              id?: string;
+              codeHash?: string;
+              expiresAt?: { lte?: Date; gt?: Date };
+            };
+          }) => {
+            if (where.expiresAt?.lte) {
+              const isExpired =
+                storedOtp !== undefined &&
+                storedOtp.expiresAt <= where.expiresAt.lte;
+              if (isExpired) storedOtp = undefined;
+              return Promise.resolve({ count: isExpired ? 1 : 0 });
+            }
+
+            const canConsume =
+              storedOtp !== undefined &&
+              where.id === storedOtp.id &&
+              where.codeHash === storedOtp.codeHash &&
+              where.expiresAt?.gt !== undefined &&
+              storedOtp.expiresAt > where.expiresAt.gt;
+            if (canConsume) storedOtp = undefined;
+            return Promise.resolve({ count: canConsume ? 1 : 0 });
+          },
+        ),
+        findUnique: jest.fn(() => Promise.resolve(storedOtp ?? null)),
+        upsert: jest.fn(
+          ({
+            create,
+            update,
+          }: {
+            create: MockOtpData;
+            update: Partial<MockOtpData>;
+          }) => {
+            const data = { ...create, ...update };
+            storedOtp = {
+              ...data,
+              id: storedOtp?.id ?? 'otp-id',
+              attempts: data.attempts ?? 0,
+            };
+            return Promise.resolve(storedOtp);
+          },
+        ),
       },
       user: {
         findUnique: jest
@@ -139,16 +199,13 @@ describe('OtpAuthService password reset', () => {
     expect(requestResult).not.toHaveProperty('debugCode');
     expect(sentCode).toMatch(/^\d{6}$/);
     if (!sentCode) throw new Error('Mock email did not capture the code');
-
-    const codeHash = createHmac('sha256', codeSecret)
-      .update(sentCode)
-      .digest('hex');
-    prisma.authOtp.findUnique.mockResolvedValueOnce({
-      id: 'otp-id',
-      codeHash,
-      expiresAt: new Date(Date.now() + 5 * 60_000),
-      attempts: 0,
-    });
+    expect(storedOtp?.codeHash).toBe(
+      createHmac('sha256', codeSecret).update(sentCode).digest('hex'),
+    );
+    expect(storedOtp?.expiresAt.getTime()).toBeGreaterThan(Date.now());
+    expect(storedOtp?.expiresAt.getTime()).toBeLessThanOrEqual(
+      Date.now() + 5 * 60_000,
+    );
 
     const result = await service.verifyOtpForPasswordReset(
       { destination, otp: sentCode } satisfies VerifyOtpDto,
@@ -161,9 +218,16 @@ describe('OtpAuthService password reset', () => {
       token: 'opaque-reset-token',
     });
     expect(prisma.authOtp.deleteMany).toHaveBeenCalledTimes(2);
+    expect(storedOtp).toBeUndefined();
     expect(passwordResets.createFromVerifiedEmail).toHaveBeenCalledWith(
       'active-user',
       context.ipAddress,
     );
+    await expect(
+      service.verifyOtpForPasswordReset(
+        { destination, otp: sentCode } satisfies VerifyOtpDto,
+        context,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

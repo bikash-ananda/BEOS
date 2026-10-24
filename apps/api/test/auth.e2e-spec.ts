@@ -2,6 +2,7 @@ import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
+import type { Express } from 'express';
 import { AppModule } from '../src/app.module';
 import { OtpEmailService } from '../src/auth/otp-email.service';
 import { configureApp } from '../src/bootstrap/configure-app';
@@ -78,6 +79,9 @@ describe('Identity and access (e2e)', () => {
       .compile();
     app = module.createNestApplication();
     configureApp(app);
+    // Keep separate test clients in separate throttle buckets.
+    const expressApp = app.getHttpAdapter().getInstance() as Express;
+    expressApp.set('trust proxy', 1);
     await app.init();
 
     prisma = app.get(PrismaService);
@@ -295,6 +299,7 @@ describe('Identity and access (e2e)', () => {
     await finalAgent
       .post('/api/v1/auth/login')
       .send({ email: employeeEmail, password: finalPassword })
+      .set('X-Forwarded-For', '198.51.100.10')
       .expect(200);
     await finalAgent
       .post('/api/v1/identity/invitations')
@@ -319,6 +324,7 @@ describe('Identity and access (e2e)', () => {
     await logoutAgent
       .post('/api/v1/auth/login')
       .send({ email: employeeEmail, password: finalPassword })
+      .set('X-Forwarded-For', '198.51.100.11')
       .expect(200);
     await logoutAgent.post('/api/v1/auth/logout').expect(204);
     await logoutAgent.get('/api/v1/auth/me').expect(401);
@@ -329,5 +335,22 @@ describe('Identity and access (e2e)', () => {
     expect(
       await prisma.auditLog.count({ where: { userId: employee.id } }),
     ).toBeGreaterThanOrEqual(5);
+  });
+
+  it('limits repeated password login attempts from one client', async () => {
+    const clientIp = '198.51.100.20';
+    for (let attempt = 0; attempt < 5; attempt++) {
+      await request(app.getHttpServer())
+        .post('/api/v1/auth/login')
+        .set('X-Forwarded-For', clientIp)
+        .send({ email: 'missing@example.test', password: 'invalid-password' })
+        .expect(401);
+    }
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', clientIp)
+      .send({ email: 'missing@example.test', password: 'invalid-password' })
+      .expect(429);
   });
 });

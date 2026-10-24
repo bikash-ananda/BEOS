@@ -8,6 +8,7 @@ import { createHmac, randomInt, timingSafeEqual } from 'node:crypto';
 import type { Environment } from '../config/environment';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { SUPER_ADMIN_EMAIL } from './auth.constants';
 import { authUserInclude } from './auth-user';
 import { ClientContext } from './auth-request';
 import { AuthTokenService } from './auth-token.service';
@@ -106,6 +107,7 @@ export class OtpAuthService {
     const destination = this.normalizeDestination(input.destination);
     const now = Date.now();
     const isPasswordReset = input.purpose === OtpPurpose.PASSWORD_RESET;
+    const isSignup = input.purpose === OtpPurpose.SIGNUP;
     const resetResponse = () => ({
       success: true,
       destination,
@@ -126,6 +128,7 @@ export class OtpAuthService {
     });
     if (existing && now - existing.requestedAt.getTime() < 60_000) {
       if (isPasswordReset) return resetResponse();
+      if (isSignup) return this.signupResponse(input);
 
       const waitSec = Math.ceil(
         (60_000 - (now - existing.requestedAt.getTime())) / 1000,
@@ -140,20 +143,47 @@ export class OtpAuthService {
     if (input.purpose === OtpPurpose.LOGIN) {
       const user = await this.prisma.user.findUnique({
         where: { email: destination },
+        select: {
+          id: true,
+          isActive: true,
+          accountStatus: true,
+          roles: { select: { role: { select: { name: true } } } },
+        },
       });
-      if (!user || !user.isActive) {
+      if (
+        !user?.isActive ||
+        user.accountStatus !== 'APPROVED' ||
+        destination !== SUPER_ADMIN_EMAIL ||
+        !user.roles.some(({ role }) => role.name === 'Super Admin')
+      ) {
         throw new UnauthorizedException(
-          'No active account found with this email. Ask your BEOS administrator for an invitation.',
+          'Email-code sign-in is reserved for Super Admin accounts.',
         );
+      }
+    }
+
+    if (isSignup) {
+      const existingUser = await this.prisma.user.findUnique({
+        where: { email: destination },
+        select: { id: true },
+      });
+      if (existingUser || destination === SUPER_ADMIN_EMAIL) {
+        return this.signupResponse(input);
       }
     }
 
     if (isPasswordReset) {
       const user = await this.prisma.user.findUnique({
         where: { email: destination },
-        select: { id: true, isActive: true },
+        select: { id: true, isActive: true, accountStatus: true },
       });
-      if (!user?.isActive) return resetResponse();
+      if (
+        !user?.isActive ||
+        user.accountStatus !== 'APPROVED' ||
+        destination === SUPER_ADMIN_EMAIL
+      ) {
+        return resetResponse();
+      }
     }
 
     const code = randomInt(100000, 999999).toString();
@@ -161,6 +191,8 @@ export class OtpAuthService {
     let emailed: boolean;
     if (isPasswordReset) {
       emailed = await this.email.sendPasswordResetCode(destination, code);
+    } else if (isSignup) {
+      emailed = await this.email.sendSignupVerificationCode(destination, code);
     } else {
       emailed = await this.email.sendVerificationCode(destination, code);
     }
@@ -202,6 +234,13 @@ export class OtpAuthService {
       };
     }
 
+    if (isSignup) {
+      return {
+        ...this.signupResponse(input),
+        ...(!emailed ? { debugCode: code } : {}),
+      };
+    }
+
     return {
       success: true,
       destination,
@@ -215,6 +254,26 @@ export class OtpAuthService {
     };
   }
 
+  async consumeSignupOtp(destination: string, code: string): Promise<void> {
+    await this.consumeOtp(
+      OtpPurpose.SIGNUP,
+      this.normalizeDestination(destination),
+      code.trim(),
+    );
+  }
+
+  private signupResponse(input: RequestOtpDto) {
+    return {
+      success: true,
+      destination: this.normalizeDestination(input.destination),
+      type: input.type,
+      purpose: input.purpose,
+      expiresInSeconds: 300,
+      message:
+        'If this email can be registered, a verification code has been sent. The code expires in 5 minutes.',
+    };
+  }
+
   async verifyOtpForPasswordReset(input: VerifyOtpDto, context: ClientContext) {
     const destination = this.normalizeDestination(input.destination);
     await this.consumeOtp(
@@ -225,9 +284,13 @@ export class OtpAuthService {
 
     const user = await this.prisma.user.findUnique({
       where: { email: destination },
-      select: { id: true, isActive: true },
+      select: { id: true, isActive: true, accountStatus: true },
     });
-    if (!user?.isActive) {
+    if (
+      !user?.isActive ||
+      user.accountStatus !== 'APPROVED' ||
+      destination === SUPER_ADMIN_EMAIL
+    ) {
       throw new UnauthorizedException(
         'Verification code is invalid or expired. Please request a new one.',
       );
@@ -250,7 +313,13 @@ export class OtpAuthService {
       include: authUserInclude,
     });
 
-    if (!user || !user.isActive) {
+    if (
+      !user ||
+      !user.isActive ||
+      user.accountStatus !== 'APPROVED' ||
+      user.email !== SUPER_ADMIN_EMAIL ||
+      !user.roles.some(({ role }) => role.name === 'Super Admin')
+    ) {
       throw new UnauthorizedException(
         'Active account not found for this identifier.',
       );

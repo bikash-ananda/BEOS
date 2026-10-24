@@ -25,6 +25,7 @@ import {
   UpdateDepartmentDto,
   UpdateRoleDto,
   UpdateUserDto,
+  ApproveUserDto,
 } from './dto/administration.dto';
 import { OrganizationService } from './organization.service';
 import { RolesService } from './roles.service';
@@ -148,10 +149,21 @@ export class AdministrationController {
   @Post('users/:id/approve')
   approveUser(
     @Param('id') id: string,
+    @Body() input: ApproveUserDto,
     @CurrentUser() user: AuthenticatedUser,
     @Req() request: Request,
   ) {
-    return this.users.approve(id, user, request.ip);
+    return this.users.approve(id, input, user, request.ip);
+  }
+
+  @RequirePermissions(PERMISSION_KEYS.usersManage)
+  @Post('users/:id/reject')
+  rejectUser(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: Request,
+  ) {
+    return this.users.reject(id, user, request.ip);
   }
 
   @RequirePermissions(PERMISSION_KEYS.usersManage)

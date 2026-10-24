@@ -8,6 +8,7 @@ export enum OtpDestinationType {
 export enum OtpPurpose {
   LOGIN = 'LOGIN',
   PASSWORD_RESET = 'PASSWORD_RESET',
+  SIGNUP = 'SIGNUP',
 }
 
 export class RequestOtpDto {

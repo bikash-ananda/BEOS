@@ -11,7 +11,9 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { PrismaService } from '../prisma/prisma.service';
 import { ListQueryDto } from '../common/dto/list-query.dto';
 import { NotificationsService } from '../notifications/notifications.service';
-import { UpdateUserDto } from './dto/administration.dto';
+import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
+import { OtpEmailService } from '../auth/otp-email.service';
+import { ApproveUserDto, UpdateUserDto } from './dto/administration.dto';
 
 const privilegedRoles = ['Super Admin', 'Director'];
 
@@ -21,6 +23,7 @@ export class UsersService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly email: OtpEmailService,
   ) {}
 
   async list(query: ListQueryDto) {
@@ -41,6 +44,7 @@ export class UsersService {
           email: true,
           fullName: true,
           isActive: true,
+          accountStatus: true,
           lastLoginAt: true,
           createdAt: true,
           branch: { select: { id: true, name: true, code: true } },
@@ -75,6 +79,35 @@ export class UsersService {
       include: { roles: { include: { role: true } } },
     });
     if (!target) throw new NotFoundException('User not found');
+    if (target.accountStatus !== 'APPROVED') {
+      throw new ForbiddenException(
+        'Pending or rejected registrations must be handled through the approval workflow',
+      );
+    }
+    const nextEmail = input.email?.trim().toLowerCase() ?? target.email;
+    const targetIsSuperAdmin =
+      target.email === SUPER_ADMIN_EMAIL ||
+      target.roles.some(({ role }) => role.name === 'Super Admin');
+    if (nextEmail === SUPER_ADMIN_EMAIL && target.email !== SUPER_ADMIN_EMAIL) {
+      throw new ForbiddenException(
+        'The designated Super Admin email cannot be assigned to another account',
+      );
+    }
+    if (
+      targetIsSuperAdmin &&
+      (nextEmail !== SUPER_ADMIN_EMAIL ||
+        input.isActive === false ||
+        (input.roleIds &&
+          !input.roleIds.some((roleId) =>
+            target.roles.some(
+              ({ role }) => role.id === roleId && role.name === 'Super Admin',
+            ),
+          )))
+    ) {
+      throw new ForbiddenException(
+        'The designated Super Admin account cannot be demoted or disabled here',
+      );
+    }
     if (id === actor.id && input.isActive === false) {
       throw new BadRequestException('You cannot deactivate your own account');
     }
@@ -90,7 +123,7 @@ export class UsersService {
     }
 
     const roleIds = input.roleIds
-      ? await this.validateRoles(input.roleIds, actorIsSuperAdmin)
+      ? await this.validateRoles(input.roleIds, actorIsSuperAdmin, nextEmail)
       : undefined;
     await this.validateOrganization(
       input.branchId === undefined ? target.branchId : input.branchId,
@@ -107,9 +140,7 @@ export class UsersService {
             ...(input.fullName !== undefined && {
               fullName: input.fullName.trim(),
             }),
-            ...(input.email !== undefined && {
-              email: input.email.trim().toLowerCase(),
-            }),
+            ...(input.email !== undefined && { email: nextEmail }),
             ...(input.branchId !== undefined && { branchId: input.branchId }),
             ...(input.departmentId !== undefined && {
               departmentId: input.departmentId,
@@ -146,7 +177,9 @@ export class UsersService {
         );
         await this.audit.record(
           {
-            action: 'identity.user_updated',
+            action: roleIds
+              ? 'identity.user_roles_changed'
+              : 'identity.user_updated',
             entityType: 'User',
             entityId: id,
             userId: actor.id,
@@ -169,7 +202,12 @@ export class UsersService {
     }
   }
 
-  async approve(id: string, actor: AuthenticatedUser, ipAddress?: string) {
+  async approve(
+    id: string,
+    input: ApproveUserDto,
+    actor: AuthenticatedUser,
+    ipAddress?: string,
+  ) {
     if (!actor.roles.includes('Super Admin')) {
       throw new ForbiddenException('Only a Super Admin can approve an account');
     }
@@ -179,16 +217,42 @@ export class UsersService {
 
     const target = await this.prisma.user.findUnique({
       where: { id },
-      select: { id: true, email: true, fullName: true, isActive: true },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        isActive: true,
+        accountStatus: true,
+      },
     });
     if (!target) throw new NotFoundException('User not found');
-    if (target.isActive) return target;
+    if (target.email === SUPER_ADMIN_EMAIL) {
+      throw new BadRequestException(
+        'Initialize the designated Super Admin through the secure bootstrap procedure',
+      );
+    }
+    if (target.accountStatus !== 'PENDING') {
+      throw new BadRequestException(
+        'Only pending registrations can be approved',
+      );
+    }
+    const roleIds = await this.validateRoles(input.roleIds, true, target.email);
 
-    return this.prisma.$transaction(async (transaction) => {
+    const user = await this.prisma.$transaction(async (transaction) => {
       const user = await transaction.user.update({
         where: { id },
-        data: { isActive: true },
-        select: { id: true, email: true, fullName: true, isActive: true },
+        data: {
+          isActive: true,
+          accountStatus: 'APPROVED',
+          roles: { create: roleIds.map((roleId) => ({ roleId })) },
+        },
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          isActive: true,
+          accountStatus: true,
+        },
       });
       await this.notifications.create(
         {
@@ -207,11 +271,98 @@ export class UsersService {
           entityId: id,
           userId: actor.id,
           ipAddress,
+          metadata: { roleIds },
         },
         transaction,
       );
       return user;
     });
+    await this.email.sendRegistrationStatusNotice(user.email, true);
+    return user;
+  }
+
+  async reject(id: string, actor: AuthenticatedUser, ipAddress?: string) {
+    if (!actor.roles.includes('Super Admin')) {
+      throw new ForbiddenException(
+        'Only a Super Admin can reject a registration',
+      );
+    }
+    if (id === actor.id) {
+      throw new BadRequestException('You cannot reject your own account');
+    }
+
+    const target = await this.prisma.user.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        accountStatus: true,
+        roles: { select: { role: { select: { name: true } } } },
+      },
+    });
+    if (!target) throw new NotFoundException('User not found');
+    if (
+      target.email === SUPER_ADMIN_EMAIL ||
+      target.roles.some(({ role }) => role.name === 'Super Admin')
+    ) {
+      throw new BadRequestException(
+        'The Super Admin account cannot be rejected',
+      );
+    }
+    if (target.accountStatus !== 'PENDING') {
+      throw new BadRequestException(
+        'Only pending registrations can be rejected',
+      );
+    }
+
+    const user = await this.prisma.$transaction(async (transaction) => {
+      const user = await transaction.user.update({
+        where: { id },
+        data: { isActive: false, accountStatus: 'REJECTED' },
+        select: {
+          id: true,
+          email: true,
+          fullName: true,
+          isActive: true,
+          accountStatus: true,
+        },
+      });
+      await transaction.authSession.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await transaction.passwordReset.updateMany({
+        where: { userId: id, usedAt: null, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+      await transaction.authOtp.deleteMany({
+        where: { destination: target.email },
+      });
+      await this.notifications.create(
+        {
+          userId: id,
+          type: 'ACCOUNT',
+          title: 'BEOS registration update',
+          message: 'Your account registration was not approved.',
+          href: '/login',
+        },
+        transaction,
+      );
+      await this.audit.record(
+        {
+          action: 'identity.user_rejected',
+          entityType: 'User',
+          entityId: id,
+          userId: actor.id,
+          ipAddress,
+        },
+        transaction,
+      );
+      return user;
+    });
+    await this.email.sendRegistrationStatusNotice(user.email, false);
+    return user;
   }
 
   async deleteAccount(
@@ -231,9 +382,12 @@ export class UsersService {
       include: { roles: { include: { role: true } } },
     });
     if (!target) throw new NotFoundException('User not found');
-    if (target.roles.some(({ role }) => role.name === 'Super Admin')) {
+    if (
+      target.email === SUPER_ADMIN_EMAIL ||
+      target.roles.some(({ role }) => role.name === 'Super Admin')
+    ) {
       throw new BadRequestException(
-        'Remove the Super Admin role before disabling this account',
+        'The designated Super Admin account cannot be removed',
       );
     }
 
@@ -266,7 +420,11 @@ export class UsersService {
     });
   }
 
-  private async validateRoles(ids: string[], actorIsSuperAdmin: boolean) {
+  private async validateRoles(
+    ids: string[],
+    actorIsSuperAdmin: boolean,
+    targetEmail: string,
+  ) {
     const roleIds = [...new Set(ids)];
     const roles = await this.prisma.role.findMany({
       where: { id: { in: roleIds } },
@@ -280,6 +438,14 @@ export class UsersService {
       roles.some(({ name }) => privilegedRoles.includes(name))
     ) {
       throw new ForbiddenException('Only a Super Admin can assign this role');
+    }
+    if (
+      roles.some(({ name }) => name === 'Super Admin') &&
+      targetEmail.trim().toLowerCase() !== SUPER_ADMIN_EMAIL
+    ) {
+      throw new ForbiddenException(
+        'The Super Admin role is reserved for the designated administrator account',
+      );
     }
     return roleIds;
   }

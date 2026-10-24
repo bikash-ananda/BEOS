@@ -39,12 +39,19 @@ model Department {
   @@unique([branchId, code])
 }
 
+enum AccountStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 model User {
   id                       String                      @id @default(cuid())
   email                    String                      @unique
   passwordHash             String
   fullName                 String
   isActive                 Boolean                     @default(true)
+  accountStatus            AccountStatus               @default(APPROVED)
   branchId                 String?
   branch                   Branch?                     @relation(fields: [branchId], references: [id])
   departmentId             String?

@@ -180,7 +180,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/auth/otp/login": {
+    "/api/v1/auth/signup/verify": {
         parameters: {
             query?: never;
             header?: never;
@@ -189,7 +189,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["AuthController_loginWithOtp"];
+        post: operations["AuthController_completeSignup"];
         delete?: never;
         options?: never;
         head?: never;
@@ -206,6 +206,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["AuthController_verifyOtpForPasswordReset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/otp/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AuthController_loginWithOtp"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1332,6 +1348,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public-chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublicChatController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public-chat/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["PublicChatController_feedback"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/identity/branches": {
         parameters: {
             query?: never;
@@ -1492,6 +1540,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/identity/users/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AdministrationController_rejectUser"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1511,7 +1575,14 @@ export interface components {
             /** @enum {string} */
             type: "EMAIL" | "MOBILE";
             /** @enum {string} */
-            purpose: "LOGIN" | "PASSWORD_RESET";
+            purpose: "LOGIN" | "PASSWORD_RESET" | "SIGNUP";
+        };
+        CompleteSignupDto: {
+            /** Format: email */
+            email: string;
+            fullName: string;
+            password: string;
+            otp: string;
         };
         VerifyOtpDto: {
             /** Format: email */
@@ -1717,7 +1788,7 @@ export interface components {
             weight?: number;
             sortOrder?: number;
             /** @enum {string} */
-            status?: "COMPLETED" | "CANCELLED" | "PENDING" | "IN_PROGRESS";
+            status?: "PENDING" | "COMPLETED" | "CANCELLED" | "IN_PROGRESS";
         };
         CreateBudgetLineDto: {
             /** @enum {string} */
@@ -1853,6 +1924,7 @@ export interface components {
             specialization: string;
             description: string;
             image?: string;
+            imagePosition?: string;
             published: boolean;
         };
         WebsiteProjectDto: {
@@ -1865,6 +1937,7 @@ export interface components {
             status: "Running" | "Upcoming" | "Completed";
             image?: string;
             images?: string[];
+            imagePosition?: string;
             /** Format: uri */
             linkUrl?: string;
             published: boolean;
@@ -1872,6 +1945,17 @@ export interface components {
         UpdateWebsiteContentDto: {
             teamMembers: components["schemas"]["WebsiteTeamMemberDto"][];
             projects: components["schemas"]["WebsiteProjectDto"][];
+        };
+        PublicChatRequestDto: {
+            message: string;
+            /** @enum {string} */
+            language: "en" | "ne" | "zh" | "ja" | "ko" | "ru" | "de" | "fr" | "es" | "it" | "pt" | "ar" | "hi";
+            /** Format: uuid */
+            conversationId?: string;
+        };
+        PublicChatFeedbackDto: {
+            sourceIds: string[];
+            helpful: boolean;
         };
         CreateBranchDto: {
             name: string;
@@ -1913,6 +1997,9 @@ export interface components {
             departmentId?: string | null;
             isActive?: boolean;
             roleIds?: string[];
+        };
+        ApproveUserDto: {
+            roleIds: string[];
         };
     };
     responses: never;
@@ -2154,7 +2241,7 @@ export interface operations {
             };
         };
     };
-    AuthController_loginWithOtp: {
+    AuthController_completeSignup: {
         parameters: {
             query?: never;
             header?: never;
@@ -2163,7 +2250,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["VerifyOtpLoginDto"];
+                "application/json": components["schemas"]["CompleteSignupDto"];
             };
         };
         responses: {
@@ -2185,6 +2272,27 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["VerifyOtpDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_loginWithOtp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyOtpLoginDto"];
             };
         };
         responses: {
@@ -4322,6 +4430,48 @@ export interface operations {
             };
         };
     };
+    PublicChatController_ask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["PublicChatRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    PublicChatController_feedback: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicChatFeedbackDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     AdministrationController_listBranches: {
         parameters: {
             query?: never;
@@ -4592,6 +4742,29 @@ export interface operations {
         };
     };
     AdministrationController_approveUser: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveUserDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdministrationController_rejectUser: {
         parameters: {
             query?: never;
             header?: never;

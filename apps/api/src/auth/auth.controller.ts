@@ -27,10 +27,12 @@ import {
   RequestOtpDto,
   VerifyOtpDto,
   VerifyOtpLoginDto,
+  CompleteSignupDto,
 } from './dto';
 import { InvitationService } from './invitation.service';
 import { OtpAuthService } from './otp-auth.service';
 import { PasswordResetService } from './password-reset.service';
+import { RegistrationService } from './registration.service';
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -41,6 +43,7 @@ export class AuthController {
     private readonly invitations: InvitationService,
     private readonly passwordResets: PasswordResetService,
     private readonly cookies: AuthCookieService,
+    private readonly registrations: RegistrationService,
   ) {}
 
   @Public()
@@ -63,6 +66,14 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async requestOtp(@Body() input: RequestOtpDto, @Req() request: Request) {
     return this.otpAuth.requestOtp(input, getClientContext(request));
+  }
+
+  @Public()
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post('signup/verify')
+  @HttpCode(HttpStatus.OK)
+  completeSignup(@Body() input: CompleteSignupDto, @Req() request: Request) {
+    return this.registrations.completeSignup(input, getClientContext(request));
   }
 
   @Public()

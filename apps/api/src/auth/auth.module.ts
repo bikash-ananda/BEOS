@@ -17,6 +17,7 @@ import { OtpEmailService } from './otp-email.service';
 import { OtpAuthService } from './otp-auth.service';
 import { PasswordResetService } from './password-reset.service';
 import { PasswordService } from './password.service';
+import { RegistrationService } from './registration.service';
 
 @Module({
   imports: [
@@ -51,11 +52,12 @@ import { PasswordService } from './password.service';
     DevAuthService,
     InvitationService,
     PasswordResetService,
+    RegistrationService,
     PasswordService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: AccessTokenGuard },
     { provide: APP_GUARD, useClass: PermissionsGuard },
   ],
-  exports: [AuthTokenService, OtpAuthService, DevAuthService],
+  exports: [AuthTokenService, OtpAuthService, OtpEmailService, DevAuthService],
 })
 export class AuthModule {}

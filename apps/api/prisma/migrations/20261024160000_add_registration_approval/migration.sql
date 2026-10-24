@@ -1,0 +1,4 @@
+CREATE TYPE "AccountStatus" AS ENUM ('PENDING', 'APPROVED', 'REJECTED');
+
+ALTER TABLE "User"
+ADD COLUMN "accountStatus" "AccountStatus" NOT NULL DEFAULT 'APPROVED';

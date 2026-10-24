@@ -6,6 +6,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import nodemailer, { type Transporter } from 'nodemailer';
 import type { Environment } from '../config/environment';
+import { SUPER_ADMIN_EMAIL } from './auth.constants';
 
 @Injectable()
 export class OtpEmailService {
@@ -41,6 +42,15 @@ export class OtpEmailService {
     );
   }
 
+  sendSignupVerificationCode(email: string, code: string): Promise<boolean> {
+    return this.sendCode(
+      email,
+      code,
+      'Verify your BEOS registration',
+      'verify your email address for your BEOS registration',
+    );
+  }
+
   sendPasswordResetCode(email: string, code: string): Promise<boolean> {
     return this.sendCode(
       email,
@@ -48,6 +58,66 @@ export class OtpEmailService {
       'Your BEOS password reset code',
       'reset your BEOS password',
     );
+  }
+
+  async sendPendingRegistrationNotice(
+    fullName: string,
+    email: string,
+  ): Promise<void> {
+    if (!this.transporter || !this.sender) {
+      this.logger.warn(
+        'Pending registration notice was not sent because SMTP is not configured',
+      );
+      return;
+    }
+
+    try {
+      await this.transporter.sendMail({
+        from: this.sender,
+        to: SUPER_ADMIN_EMAIL,
+        subject: 'BEOS registration awaiting approval',
+        text:
+          `${fullName} (${email}) verified their email and is awaiting account approval. ` +
+          'Review pending accounts in the BEOS administration area.',
+      });
+    } catch (error) {
+      this.logger.error(
+        'Could not deliver a pending registration notice',
+        error instanceof Error ? error.message : undefined,
+      );
+    }
+  }
+
+  async sendRegistrationStatusNotice(
+    email: string,
+    approved: boolean,
+  ): Promise<void> {
+    if (!this.transporter || !this.sender) {
+      this.logger.warn(
+        'Registration status notice was not sent because SMTP is not configured',
+      );
+      return;
+    }
+
+    const subject = approved
+      ? 'Your BEOS account is approved'
+      : 'Your BEOS registration was not approved';
+    const text = approved
+      ? 'A Super Admin approved your BEOS account. You can now sign in using your email and password.'
+      : 'A Super Admin reviewed your BEOS registration and did not approve access. Contact the BEOS administrator if you need more information.';
+    try {
+      await this.transporter.sendMail({
+        from: this.sender,
+        to: email,
+        subject,
+        text,
+      });
+    } catch (error) {
+      this.logger.error(
+        'Could not deliver a registration status notice',
+        error instanceof Error ? error.message : undefined,
+      );
+    }
   }
 
   private async sendCode(

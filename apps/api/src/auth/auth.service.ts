@@ -6,6 +6,7 @@ import {
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { authUserInclude } from './auth-user';
+import { SUPER_ADMIN_EMAIL } from './auth.constants';
 import { ClientContext } from './auth-request';
 import { AuthTokenService } from './auth-token.service';
 import { ChangePasswordDto, LoginDto } from './dto';
@@ -26,11 +27,15 @@ export class AuthService {
       where: { email },
       include: authUserInclude,
     });
-    const passwordValid = user
-      ? await this.passwords.verify(user.passwordHash, input.password)
-      : false;
+    const requiresOtp =
+      email === SUPER_ADMIN_EMAIL ||
+      Boolean(user?.roles.some(({ role }) => role.name === 'Super Admin'));
+    const passwordValid =
+      user && !requiresOtp
+        ? await this.passwords.verify(user.passwordHash, input.password)
+        : false;
 
-    if (!user || !passwordValid || !user.isActive) {
+    if (!user || !passwordValid) {
       await this.audit.record({
         action: 'identity.login_failed',
         entityType: 'User',
@@ -38,6 +43,22 @@ export class AuthService {
         userId: user?.id,
         ipAddress: context.ipAddress,
       });
+      throw new UnauthorizedException('Invalid email or password');
+    }
+
+    if (requiresOtp) {
+      throw new UnauthorizedException(
+        'This account must sign in using its email verification code.',
+      );
+    }
+    if (user.accountStatus !== 'APPROVED') {
+      throw new UnauthorizedException(
+        user.accountStatus === 'PENDING'
+          ? 'Your registration is awaiting administrator approval.'
+          : 'This registration was rejected. Contact the BEOS administrator.',
+      );
+    }
+    if (!user.isActive) {
       throw new UnauthorizedException('Invalid email or password');
     }
 
@@ -89,7 +110,16 @@ export class AuthService {
   ) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
+      include: { roles: { include: { role: true } } },
     });
+    if (
+      user.email === SUPER_ADMIN_EMAIL ||
+      user.roles.some(({ role }) => role.name === 'Super Admin')
+    ) {
+      throw new BadRequestException(
+        'Super Admin accounts must use email verification to sign in.',
+      );
+    }
     if (
       !(await this.passwords.verify(user.passwordHash, input.currentPassword))
     ) {

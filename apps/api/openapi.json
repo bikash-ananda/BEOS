@@ -349,6 +349,54 @@
         ]
       }
     },
+    "/api/v1/auth/signup/verify": {
+      "post": {
+        "operationId": "AuthController_completeSignup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSignupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/password-reset/verify": {
+      "post": {
+        "operationId": "AuthController_verifyOtpForPasswordReset",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyOtpDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
     "/api/v1/auth/otp/login": {
       "post": {
         "operationId": "AuthController_loginWithOtp",
@@ -3763,6 +3811,54 @@
         ]
       }
     },
+    "/api/v1/public-chat": {
+      "post": {
+        "operationId": "PublicChatController_ask",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicChatRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicChat"
+        ]
+      }
+    },
+    "/api/v1/public-chat/feedback": {
+      "post": {
+        "operationId": "PublicChatController_feedback",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublicChatFeedbackDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "PublicChat"
+        ]
+      }
+    },
     "/api/v1/identity/branches": {
       "get": {
         "operationId": "AdministrationController_listBranches",
@@ -4190,6 +4286,44 @@
             }
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "beos_access": []
+          }
+        ],
+        "tags": [
+          "Administration"
+        ]
+      }
+    },
+    "/api/v1/identity/users/{id}/reject": {
+      "post": {
+        "operationId": "AdministrationController_rejectUser",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "201": {
             "description": ""
@@ -4264,7 +4398,9 @@
           "purpose": {
             "type": "string",
             "enum": [
-              "LOGIN"
+              "LOGIN",
+              "PASSWORD_RESET",
+              "SIGNUP"
             ]
           }
         },
@@ -4272,6 +4408,57 @@
           "destination",
           "type",
           "purpose"
+        ]
+      },
+      "CompleteSignupDto": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "format": "email"
+          },
+          "fullName": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 120
+          },
+          "password": {
+            "type": "string",
+            "minLength": 12,
+            "maxLength": 128
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "email",
+          "fullName",
+          "password",
+          "otp"
+        ]
+      },
+      "VerifyOtpDto": {
+        "type": "object",
+        "properties": {
+          "destination": {
+            "type": "string",
+            "format": "email"
+          },
+          "otp": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 6,
+            "pattern": "^\\d{6}$"
+          }
+        },
+        "required": [
+          "destination",
+          "otp"
         ]
       },
       "VerifyOtpLoginDto": {
@@ -5112,9 +5299,9 @@
           "status": {
             "type": "string",
             "enum": [
+              "PENDING",
               "COMPLETED",
               "CANCELLED",
-              "PENDING",
               "IN_PROGRESS"
             ]
           }
@@ -5715,6 +5902,10 @@
           "image": {
             "type": "string"
           },
+          "imagePosition": {
+            "type": "string",
+            "pattern": "^(100|[0-9]{1,2})%\\s(100|[0-9]{1,2})%$"
+          },
           "published": {
             "type": "boolean"
           }
@@ -5774,6 +5965,10 @@
               "type": "string"
             }
           },
+          "imagePosition": {
+            "type": "string",
+            "pattern": "^(100|[0-9]{1,2})%\\s(100|[0-9]{1,2})%$"
+          },
           "linkUrl": {
             "type": "string",
             "maxLength": 500,
@@ -5814,6 +6009,63 @@
         "required": [
           "teamMembers",
           "projects"
+        ]
+      },
+      "PublicChatRequestDto": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ne",
+              "zh",
+              "ja",
+              "ko",
+              "ru",
+              "de",
+              "fr",
+              "es",
+              "it",
+              "pt",
+              "ar",
+              "hi"
+            ]
+          },
+          "conversationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "message",
+          "language"
+        ]
+      },
+      "PublicChatFeedbackDto": {
+        "type": "object",
+        "properties": {
+          "sourceIds": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "pattern": "^(?:knowledge|website):[A-Za-z0-9._:-]+$"
+            }
+          },
+          "helpful": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sourceIds",
+          "helpful"
         ]
       },
       "CreateBranchDto": {
@@ -5983,6 +6235,21 @@
             }
           }
         }
+      },
+      "ApproveUserDto": {
+        "type": "object",
+        "properties": {
+          "roleIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "roleIds"
+        ]
       }
     }
   }

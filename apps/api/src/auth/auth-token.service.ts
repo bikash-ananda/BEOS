@@ -118,7 +118,7 @@ export class AuthTokenService {
       where: { id: current.userId },
       include: authUserInclude,
     });
-    if (!user?.isActive) {
+    if (!user?.isActive || user.accountStatus !== 'APPROVED') {
       await this.revokeFamily(current.familyId);
       throw this.invalidSession();
     }
@@ -154,7 +154,13 @@ export class AuthTokenService {
       }),
     ]);
 
-    if (!activeSession || !user?.isActive) throw this.invalidSession();
+    if (
+      !activeSession ||
+      !user?.isActive ||
+      user.accountStatus !== 'APPROVED'
+    ) {
+      throw this.invalidSession();
+    }
     return toAuthenticatedUser(user, payload.familyId);
   }
 

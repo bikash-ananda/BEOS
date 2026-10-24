@@ -35,6 +35,12 @@ export function UsersPanel() {
         <div className="panel-heading">
           <div>
             <h2>People</h2>
+            <p>
+              {users.data?.items.filter(
+                (user) => user.accountStatus === "PENDING",
+              ).length ?? 0}{" "}
+              pending on this page
+            </p>
           </div>
           <span>{users.data?.total ?? 0} accounts</span>
         </div>
@@ -71,8 +77,16 @@ export function UsersPanel() {
                       {user.branch?.name ?? "Company-wide"}
                     </small>
                   </div>
-                  <Status active={user.isActive}>
-                    {user.isActive ? "Active" : "Disabled"}
+                  <Status
+                    active={user.accountStatus === "APPROVED" && user.isActive}
+                  >
+                    {user.accountStatus === "PENDING"
+                      ? "Pending approval"
+                      : user.accountStatus === "REJECTED"
+                        ? "Rejected"
+                        : user.isActive
+                          ? "Active"
+                          : "Disabled"}
                   </Status>
                   <Button
                     id={`manage-user-${user.id}`}

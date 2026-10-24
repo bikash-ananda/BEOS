@@ -152,3 +152,10 @@ export class UpdateUserDto {
   @IsString({ each: true })
   roleIds?: string[];
 }
+
+export class ApproveUserDto {
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsString({ each: true })
+  roleIds: string[];
+}

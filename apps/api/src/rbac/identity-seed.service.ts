@@ -1,5 +1,7 @@
 import { ConflictException, Injectable } from '@nestjs/common';
 import argon2 from 'argon2';
+import { randomBytes } from 'node:crypto';
+import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { SYSTEM_PERMISSIONS, SYSTEM_ROLES } from './permissions';
 
@@ -80,5 +82,66 @@ export class IdentitySeedService {
     });
 
     return user;
+  }
+
+  async bootstrapDesignatedSuperAdmin(fullName = 'BEOS Super Administrator') {
+    await this.seedRbac();
+
+    const role = await this.prisma.role.findUniqueOrThrow({
+      where: { name: 'Super Admin' },
+    });
+    const randomUnusablePassword = randomBytes(48).toString('base64url');
+    const passwordHash = await argon2.hash(randomUnusablePassword, {
+      type: argon2.argon2id,
+      memoryCost: 19_456,
+      timeCost: 2,
+      parallelism: 1,
+    });
+
+    return this.prisma.$transaction(async (transaction) => {
+      const existing = await transaction.user.findUnique({
+        where: { email: SUPER_ADMIN_EMAIL },
+        select: {
+          id: true,
+          isActive: true,
+          accountStatus: true,
+          roles: { select: { roleId: true } },
+        },
+      });
+      const user = await transaction.user.upsert({
+        where: { email: SUPER_ADMIN_EMAIL },
+        create: {
+          email: SUPER_ADMIN_EMAIL,
+          fullName,
+          passwordHash,
+          isActive: true,
+          accountStatus: 'APPROVED',
+        },
+        update: { isActive: true, accountStatus: 'APPROVED' },
+        select: { id: true, email: true, fullName: true },
+      });
+      await transaction.userRole.upsert({
+        where: { userId_roleId: { userId: user.id, roleId: role.id } },
+        create: { userId: user.id, roleId: role.id },
+        update: {},
+      });
+
+      const alreadyConfigured =
+        existing?.isActive &&
+        existing.accountStatus === 'APPROVED' &&
+        existing.roles.some(({ roleId }) => roleId === role.id);
+      if (!alreadyConfigured) {
+        await transaction.auditLog.create({
+          data: {
+            action: 'identity.designated_super_admin_bootstrapped',
+            entityType: 'User',
+            entityId: user.id,
+            userId: user.id,
+          },
+        });
+      }
+
+      return user;
+    });
   }
 }

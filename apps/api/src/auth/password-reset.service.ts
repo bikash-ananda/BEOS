@@ -10,6 +10,7 @@ import { Environment } from '../config/environment';
 import { PrismaService } from '../prisma/prisma.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { AuthTokenService } from './auth-token.service';
+import { SUPER_ADMIN_EMAIL } from './auth.constants';
 import { OtpEmailService } from './otp-email.service';
 import { CompletePasswordResetDto } from './dto';
 import { PasswordService } from './password.service';
@@ -40,6 +41,14 @@ export class PasswordResetService {
       include: { roles: { include: { role: true } } },
     });
     if (!user) throw new NotFoundException('User was not found');
+    if (
+      user.email === SUPER_ADMIN_EMAIL ||
+      user.roles.some(({ role }) => role.name === 'Super Admin')
+    ) {
+      throw new ForbiddenException(
+        'Super Admin accounts use email verification to sign in and do not use password resets',
+      );
+    }
     if (
       user.roles.some(({ role }) =>
         ['Super Admin', 'Director'].includes(role.name),
@@ -91,9 +100,22 @@ export class PasswordResetService {
   async createFromVerifiedEmail(userId: string, ipAddress?: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, isActive: true },
+      select: {
+        id: true,
+        email: true,
+        isActive: true,
+        accountStatus: true,
+        roles: { select: { role: { select: { name: true } } } },
+      },
     });
-    if (!user?.isActive) throw new NotFoundException('User was not found');
+    if (
+      !user?.isActive ||
+      user.accountStatus !== 'APPROVED' ||
+      user.email === SUPER_ADMIN_EMAIL ||
+      user.roles.some(({ role }) => role.name === 'Super Admin')
+    ) {
+      throw new NotFoundException('User was not found');
+    }
 
     const secret = createTokenSecret();
     const configuredTtlMs =
@@ -135,10 +157,21 @@ export class PasswordResetService {
 
     const reset = await this.prisma.passwordReset.findUnique({
       where: { id: token.id },
-      include: { user: { select: { email: true } } },
+      include: {
+        user: {
+          select: {
+            email: true,
+            accountStatus: true,
+            roles: { select: { role: { select: { name: true } } } },
+          },
+        },
+      },
     });
     if (
       !reset ||
+      reset.user.email === SUPER_ADMIN_EMAIL ||
+      reset.user.roles.some(({ role }) => role.name === 'Super Admin') ||
+      reset.user.accountStatus !== 'APPROVED' ||
       !tokenSecretMatches(token.secret, reset.tokenHash) ||
       reset.usedAt ||
       reset.revokedAt ||

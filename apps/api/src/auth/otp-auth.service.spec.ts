@@ -15,6 +15,7 @@ import {
 import { OtpEmailService } from './otp-email.service';
 import { OtpAuthService } from './otp-auth.service';
 import { PasswordResetService } from './password-reset.service';
+import { SUPER_ADMIN_EMAIL } from './auth.constants';
 
 const destination = 'admin@example.test';
 const codeSecret = 'test-only-code-secret';
@@ -105,9 +106,12 @@ describe('OtpAuthService password reset', () => {
         ),
       },
       user: {
-        findUnique: jest
-          .fn()
-          .mockResolvedValue({ id: 'active-user', isActive: true }),
+        findUnique: jest.fn().mockResolvedValue({
+          id: 'active-user',
+          isActive: true,
+          accountStatus: 'APPROVED',
+          roles: [],
+        }),
       },
     };
     email = {
@@ -229,5 +233,43 @@ describe('OtpAuthService password reset', () => {
         context,
       ),
     ).rejects.toBeInstanceOf(UnauthorizedException);
+  });
+
+  it('restricts email-code login to the designated Super Admin account', async () => {
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'other-admin',
+      isActive: true,
+      accountStatus: 'APPROVED',
+      roles: [{ role: { name: 'Super Admin' } }],
+    });
+    await expect(
+      service.requestOtp(
+        {
+          destination,
+          type: OtpDestinationType.EMAIL,
+          purpose: OtpPurpose.LOGIN,
+        },
+        context,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(email.sendVerificationCode).not.toHaveBeenCalled();
+
+    prisma.user.findUnique.mockResolvedValue({
+      id: 'wrong-role',
+      isActive: true,
+      accountStatus: 'APPROVED',
+      roles: [{ role: { name: 'Engineer' } }],
+    });
+    await expect(
+      service.requestOtp(
+        {
+          destination: SUPER_ADMIN_EMAIL,
+          type: OtpDestinationType.EMAIL,
+          purpose: OtpPurpose.LOGIN,
+        },
+        context,
+      ),
+    ).rejects.toBeInstanceOf(UnauthorizedException);
+    expect(email.sendVerificationCode).not.toHaveBeenCalled();
   });
 });

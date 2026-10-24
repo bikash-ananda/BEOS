@@ -11,7 +11,7 @@ import {
   Mail,
   RefreshCw,
   ShieldCheck,
-  Sparkles,
+  UserRoundPlus,
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
@@ -20,210 +20,139 @@ import { toast } from "sonner";
 import { apiFetch, jsonBody } from "@/lib/api";
 import type { AuthUser } from "@/lib/types";
 
-type AuthMode = "otp-login" | "password-login";
+const SUPER_ADMIN_EMAIL = "bikashengineering100@gmail.com";
 
 export function LoginForm() {
   const router = useRouter();
   const search = useSearchParams();
   const client = useQueryClient();
-
-  const [mode, setMode] = useState<AuthMode>("otp-login");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [successMsg, setSuccessMsg] = useState<string | null>(null);
-
-  // Form states
-  const [destination, setDestination] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [otpCode, setOtpCode] = useState("");
   const [otpSent, setOtpSent] = useState(false);
   const [developmentCode, setDevelopmentCode] = useState<string | null>(null);
   const [countdown, setCountdown] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Password login states
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const isSuperAdmin = email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
 
   useEffect(() => {
     if (search.get("password") === "changed") {
-      setMode("password-login");
-      setSuccessMsg("Your password was changed. Sign in with your new password.");
+      setSuccessMsg(
+        "Your password was changed. Sign in with your new password.",
+      );
     }
   }, [search]);
 
-  // Cooldown countdown timer
   useEffect(() => {
     if (countdown <= 0) return;
-    const timer = setInterval(() => {
-      setCountdown((prev) => prev - 1);
-    }, 1000);
+    const timer = setInterval(() => setCountdown((value) => value - 1), 1000);
     return () => clearInterval(timer);
   }, [countdown]);
 
-  const handleSuccessfulAuth = (session: { user: AuthUser }) => {
+  function handleSuccessfulAuth(session: { user: AuthUser }) {
     client.setQueryData(["session"], session);
     toast.success(`Welcome to BEOS, ${session.user.fullName}!`);
     const nextUrl = search.get("next")?.startsWith("/")
       ? search.get("next")!
       : "/dashboard";
     router.replace(nextUrl);
-  };
+  }
 
-  // 1. Send OTP for Login
-  const handleRequestLoginOtp = async () => {
-    if (!destination.trim()) {
-      setError("Please enter your work email");
-      return;
-    }
+  async function requestAdminCode() {
     setError(null);
     setLoading(true);
     try {
-      const res = await apiFetch<{
-        success: boolean;
+      const result = await apiFetch<{
         message: string;
         debugCode?: string;
       }>("/auth/otp/request", {
         method: "POST",
         ...jsonBody({
-          destination: destination.trim(),
+          destination: email.trim(),
           type: "EMAIL",
           purpose: "LOGIN",
         }),
       });
-
       setOtpSent(true);
+      setOtpCode("");
+      setDevelopmentCode(result.debugCode ?? null);
       setCountdown(60);
-      setSuccessMsg(res.message);
-      setError(null);
-      setOtpCode(res.debugCode ?? "");
-      setDevelopmentCode(res.debugCode ?? null);
+      setSuccessMsg(result.message);
       toast.success(
-        res.debugCode ? "Development code ready" : "Sign-in code sent",
+        result.debugCode
+          ? "Development verification code ready"
+          : "Sign-in code sent",
       );
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send OTP");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Could not send code");
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  // 2. Verify OTP & Login
-  const handleVerifyLoginOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!otpCode.trim() || otpCode.length !== 6) {
-      setError("Please enter the 6-digit OTP code");
-      return;
-    }
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      const session = await apiFetch<{ user: AuthUser }>("/auth/otp/login", {
-        method: "POST",
-        ...jsonBody({
-          destination: destination.trim(),
-          otp: otpCode.trim(),
-        }),
-      });
-      handleSuccessfulAuth(session);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Invalid or expired OTP");
-    } finally {
-      setLoading(false);
-    }
-  };
+      if (isSuperAdmin) {
+        if (!otpSent) {
+          setLoading(false);
+          await requestAdminCode();
+          return;
+        }
+        const session = await apiFetch<{ user: AuthUser }>("/auth/otp/login", {
+          method: "POST",
+          ...jsonBody({ destination: email.trim(), otp: otpCode.trim() }),
+        });
+        handleSuccessfulAuth(session);
+        return;
+      }
 
-  const handleLoginOtpSubmit = async (
-    event: React.FormEvent<HTMLFormElement>,
-  ) => {
-    if (!otpSent) {
-      event.preventDefault();
-      await handleRequestLoginOtp();
-      return;
-    }
-    await handleVerifyLoginOtp(event);
-  };
-
-  // 3. Password Login
-  const handlePasswordLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.trim() || !password) {
-      setError("Enter both email and password");
-      return;
-    }
-    setError(null);
-    setLoading(true);
-    try {
       const session = await apiFetch<{ user: AuthUser }>("/auth/login", {
         method: "POST",
         ...jsonBody({ email: email.trim(), password }),
       });
       handleSuccessfulAuth(session);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sign in failed");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Sign in failed");
     } finally {
       setLoading(false);
     }
-  };
+  }
+
+  function changeEmail() {
+    setOtpSent(false);
+    setOtpCode("");
+    setDevelopmentCode(null);
+    setCountdown(0);
+    setSuccessMsg(null);
+    setError(null);
+  }
 
   return (
     <div className="auth-modern-wrapper">
-      {/* Mode Switcher Tabs */}
-      <nav className="auth-mode-tabs" aria-label="Authentication method">
-        <button
-          type="button"
-          className={`tab-btn ${mode === "otp-login" ? "active" : ""}`}
-          aria-pressed={mode === "otp-login"}
-          onClick={() => {
-            setMode("otp-login");
-            setError(null);
-          }}
-        >
-          <Mail size={14} /> Email code
-        </button>
-        <button
-          type="button"
-          className={`tab-btn ${mode === "password-login" ? "active" : ""}`}
-          aria-pressed={mode === "password-login"}
-          onClick={() => {
-            setMode("password-login");
-            setError(null);
-          }}
-        >
-          <KeyRound size={14} /> Password
-        </button>
-      </nav>
-      <p className="auth-account-note">
-        Employee access is invitation only. Contact your BEOS administrator if
-        you need an account.
-      </p>
+      <div className="auth-security-banner">
+        <span className="auth-security-icon">
+          {isSuperAdmin ? <ShieldCheck size={18} /> : <KeyRound size={18} />}
+        </span>
+        <div>
+          <strong>
+            {isSuperAdmin
+              ? "Super Admin · secure email verification"
+              : "Employee · password sign-in"}
+          </strong>
+          <span>
+            {isSuperAdmin
+              ? "A one-time code is required. Password sign-in is disabled."
+              : "Your account must be approved before you can access BEOS."}
+          </span>
+        </div>
+      </div>
 
-      {mode === "otp-login" && (
-        <>
-          <ol className="auth-progress" aria-label="Sign-in steps">
-            <li
-              className={otpSent ? "is-complete" : "is-current"}
-              aria-current={!otpSent ? "step" : undefined}
-            >
-              <span>1</span>
-              <span>Email</span>
-            </li>
-            <li className="auth-progress-rule" aria-hidden="true" />
-            <li
-              className={otpSent ? "is-current" : ""}
-              aria-current={otpSent ? "step" : undefined}
-            >
-              <span>2</span>
-              <span>Verify</span>
-            </li>
-          </ol>
-          <p className="auth-step-copy">
-            {otpSent
-              ? "Step 2 of 2 · Enter the code sent to your work email."
-              : "Step 1 of 2 · Enter your work email to receive a sign-in code."}
-          </p>
-        </>
-      )}
-
-      {/* Error or Success notification */}
       {error && (
         <div className="auth-alert is-error" role="alert">
           {error}
@@ -234,67 +163,59 @@ export function LoginForm() {
           <CheckCircle2 size={16} /> {successMsg}
         </div>
       )}
-
       {developmentCode && (
         <div className="auth-realtime-hint">
           <span>Development-only verification code</span>
           <strong>{developmentCode}</strong>
-          <small>This code is shown only when SMTP is not configured locally.</small>
+          <small>This is shown only when SMTP is not configured locally.</small>
         </div>
       )}
 
-      {/* Email-code login */}
-      {mode === "otp-login" && (
-        <form className="auth-form" onSubmit={handleLoginOtpSubmit}>
-          <div className="auth-field">
-            <label htmlFor="otp-destination">Email address</label>
-            <div className="input-with-icon">
-              <Mail size={16} className="input-icon" />
-              <input
-                id="otp-destination"
-                type="email"
-                placeholder="name@company.com"
-                value={destination}
-                disabled={otpSent}
-                onChange={(e) => {
-                  setDestination(e.target.value);
-                  setError(null);
-                }}
-                autoComplete="email"
-                required
-              />
-            </div>
-            <small className="field-hint">
-              We will email a one-time code to your registered account.
-            </small>
+      <form className="auth-form" onSubmit={submit}>
+        <div className="auth-field">
+          <label htmlFor="login-email">Email address</label>
+          <div className="input-with-icon">
+            <Mail size={16} className="input-icon" />
+            <input
+              id="login-email"
+              type="email"
+              placeholder="name@company.com"
+              value={email}
+              onChange={(event) => {
+                setEmail(event.target.value);
+                changeEmail();
+                setPassword("");
+              }}
+              disabled={otpSent}
+              autoComplete="username"
+              autoFocus
+              required
+            />
           </div>
+        </div>
 
-          {!otpSent ? (
-            <button
-              type="submit"
-              className="btn-auth-primary"
-              disabled={loading}
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="animate-spin" size={16} /> Sending code…
-                </>
-              ) : (
-                <>
-                  <Sparkles size={16} /> Send code and continue
-                </>
-              )}
-            </button>
-          ) : (
+        {isSuperAdmin ? (
+          otpSent ? (
             <>
+              <ol className="auth-progress" aria-label="Administrator sign-in">
+                <li className="is-complete">
+                  <span>1</span>
+                  <span>Email</span>
+                </li>
+                <li className="auth-progress-rule" aria-hidden="true" />
+                <li className="is-current" aria-current="step">
+                  <span>2</span>
+                  <span>Verify</span>
+                </li>
+              </ol>
               <div className="auth-field">
                 <div className="field-header">
-                  <label htmlFor="otp-code">Verification code</label>
+                  <label htmlFor="admin-otp">6-digit verification code</label>
                   <button
                     type="button"
                     className="btn-resend"
                     disabled={countdown > 0 || loading}
-                    onClick={() => void handleRequestLoginOtp()}
+                    onClick={() => void requestAdminCode()}
                   >
                     {countdown > 0 ? (
                       <>
@@ -302,7 +223,7 @@ export function LoginForm() {
                       </>
                     ) : (
                       <>
-                        <RefreshCw size={12} /> Resend Code
+                        <RefreshCw size={12} /> Resend code
                       </>
                     )}
                   </button>
@@ -310,120 +231,119 @@ export function LoginForm() {
                 <div className="input-with-icon">
                   <Lock size={16} className="input-icon" />
                   <input
-                    id="otp-code"
+                    id="admin-otp"
                     type="text"
-                    maxLength={6}
+                    className="otp-code-input"
                     inputMode="numeric"
                     autoComplete="one-time-code"
                     pattern="[0-9]{6}"
-                    placeholder="123456"
+                    maxLength={6}
+                    placeholder="Enter code from email"
                     value={otpCode}
-                    onChange={(e) => {
-                      setOtpCode(e.target.value.replace(/\D/g, "").slice(0, 6));
-                      setError(null);
-                    }}
+                    onChange={(event) =>
+                      setOtpCode(
+                        event.target.value.replace(/\D/g, "").slice(0, 6),
+                      )
+                    }
                     autoFocus
                     required
-                    aria-describedby="otp-code-hint"
-                    className="otp-code-input"
                   />
                 </div>
-                <small id="otp-code-hint" className="field-hint">
-                  Enter the six-digit code sent to {destination.trim()}.
+                <small className="field-hint">
+                  The code expires in five minutes. Check your inbox and spam
+                  folder.
                 </small>
               </div>
-
               <button
                 type="submit"
                 className="btn-auth-primary"
-                disabled={loading}
+                disabled={loading || otpCode.length !== 6}
               >
                 {loading ? (
                   <>
-                    <Loader2 className="animate-spin" size={16} /> Verifying &amp; Entering…
+                    <Loader2 className="animate-spin" size={16} /> Verifying…
                   </>
                 ) : (
                   <>
-                    <ShieldCheck size={16} /> Verify code and sign in
+                    <ShieldCheck size={16} /> Verify and sign in
                   </>
                 )}
               </button>
-
               <button
                 type="button"
                 className="btn-change-dest"
-                onClick={() => {
-                  setOtpSent(false);
-                  setDevelopmentCode(null);
-                  setOtpCode("");
-                  setCountdown(0);
-                  setSuccessMsg(null);
-                  setError(null);
-                }}
+                onClick={changeEmail}
               >
-                <ArrowLeft size={15} /> Back to email
+                <ArrowLeft size={15} /> Use a different email
               </button>
             </>
-          )}
-        </form>
+          ) : (
+            <button
+              type="submit"
+              className="btn-auth-primary"
+              disabled={loading || !email.trim()}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="animate-spin" size={16} /> Sending code…
+                </>
+              ) : (
+                <>
+                  <Mail size={16} /> Email me a sign-in code
+                </>
+              )}
+            </button>
+          )
+        ) : (
+          <>
+            <div className="auth-field">
+              <div className="field-header">
+                <label htmlFor="login-password">Password</label>
+                <Link href="/forgot-password" className="forgot-link">
+                  Forgot password?
+                </Link>
+              </div>
+              <div className="input-with-icon">
+                <Lock size={16} className="input-icon" />
+                <input
+                  id="login-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+            </div>
+            <button
+              type="submit"
+              className="btn-auth-primary"
+              disabled={loading || !email.trim() || !password}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="animate-spin" size={16} /> Signing in…
+                </>
+              ) : (
+                <>
+                  <KeyRound size={16} /> Sign in securely
+                </>
+              )}
+            </button>
+          </>
+        )}
+      </form>
+
+      {!isSuperAdmin && (
+        <p className="auth-signup-prompt">
+          New to BEOS?{" "}
+          <Link href="/signup">
+            <UserRoundPlus size={15} /> Create an account
+          </Link>
+          <span> · Approval is required before sign-in.</span>
+        </p>
       )}
-
-      {/* MODE 2: PASSWORD LOGIN */}
-      {mode === "password-login" && (
-        <form
-          className="auth-form"
-          onSubmit={handlePasswordLogin}
-          aria-label="Sign in with password"
-        >
-          <div className="auth-field">
-            <label htmlFor="pwd-email">Work Email</label>
-            <div className="input-with-icon">
-              <Mail size={16} className="input-icon" />
-              <input
-                id="pwd-email"
-                type="email"
-                placeholder="name@company.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                autoComplete="email"
-                required
-              />
-            </div>
-          </div>
-
-          <div className="auth-field">
-            <div className="field-header">
-              <label htmlFor="pwd-pass">Password</label>
-              <Link href="/forgot-password" className="forgot-link">
-                Forgot password?
-              </Link>
-            </div>
-            <div className="input-with-icon">
-              <Lock size={16} className="input-icon" />
-              <input
-                id="pwd-pass"
-                type="password"
-                placeholder="••••••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                required
-              />
-            </div>
-          </div>
-
-          <button type="submit" className="btn-auth-primary" disabled={loading}>
-            {loading ? (
-              <>
-                <Loader2 className="animate-spin" size={16} /> Authenticating…
-              </>
-            ) : (
-              "Sign in"
-            )}
-          </button>
-        </form>
-      )}
-
     </div>
   );
 }

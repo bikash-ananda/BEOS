@@ -47,6 +47,7 @@ export interface ManagedUser {
   email: string;
   fullName: string;
   isActive: boolean;
+  accountStatus: "PENDING" | "APPROVED" | "REJECTED";
   lastLoginAt: string | null;
   createdAt: string;
   branch: OrganizationRef | null;
@@ -145,10 +146,7 @@ export interface DiscussionComment extends ReactionSummary {
 }
 
 export type ConversationType =
-  | "COMPANY"
-  | "DEPARTMENT"
-  | "PRIVATE_GROUP"
-  | "DIRECT";
+  "COMPANY" | "DEPARTMENT" | "PRIVATE_GROUP" | "DIRECT";
 
 export interface CommunicationPerson {
   id: string;
@@ -204,11 +202,7 @@ export type MeetingStatus = "SCHEDULED" | "COMPLETED" | "CANCELLED";
 export type MeetingRsvp = "PENDING" | "ACCEPTED" | "DECLINED" | "TENTATIVE";
 export type TaskPriority = "LOW" | "NORMAL" | "HIGH" | "URGENT";
 export type TaskStatus =
-  | "NOT_STARTED"
-  | "IN_PROGRESS"
-  | "BLOCKED"
-  | "COMPLETED"
-  | "CANCELLED";
+  "NOT_STARTED" | "IN_PROGRESS" | "BLOCKED" | "COMPLETED" | "CANCELLED";
 export type ProjectType =
   | "ENGINEERING"
   | "SOFTWARE"
@@ -219,25 +213,12 @@ export type ProjectType =
   | "RESEARCH"
   | "OTHER";
 export type ProjectStatus =
-  | "DRAFT"
-  | "PLANNING"
-  | "ACTIVE"
-  | "ON_HOLD"
-  | "COMPLETED"
-  | "CANCELLED";
+  "DRAFT" | "PLANNING" | "ACTIVE" | "ON_HOLD" | "COMPLETED" | "CANCELLED";
 export type ProjectPriority = "LOW" | "NORMAL" | "HIGH" | "CRITICAL";
 export type ProjectMemberRole =
-  | "MANAGER"
-  | "LEAD"
-  | "ENGINEER"
-  | "TECHNICIAN"
-  | "MEMBER"
-  | "OBSERVER";
+  "MANAGER" | "LEAD" | "ENGINEER" | "TECHNICIAN" | "MEMBER" | "OBSERVER";
 export type ProjectMilestoneStatus =
-  | "PENDING"
-  | "IN_PROGRESS"
-  | "COMPLETED"
-  | "CANCELLED";
+  "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 export type ProjectCostCategory =
   | "MATERIAL"
   | "LABOR"
@@ -250,7 +231,8 @@ export type ProjectCostCategory =
   | "OVERHEAD"
   | "OTHER";
 export type ProjectApprovalStatus = "PENDING" | "APPROVED" | "REJECTED";
-export type ProjectRevenueStatus = "PLANNED" | "INVOICED" | "RECEIVED" | "CANCELLED";
+export type ProjectRevenueStatus =
+  "PLANNED" | "INVOICED" | "RECEIVED" | "CANCELLED";
 
 export interface ProjectPerson {
   id: string;
@@ -403,7 +385,10 @@ export interface ProjectAnalytics {
     estimateAtCompletion: number | null;
     varianceAtCompletion: number | null;
   };
-  health: { status: "GREEN" | "AMBER" | "RED" | "NOT_STARTED" | "CLOSED"; reasons: string[] };
+  health: {
+    status: "GREEN" | "AMBER" | "RED" | "NOT_STARTED" | "CLOSED";
+    reasons: string[];
+  };
 }
 
 export interface ProjectBudgetLine {
@@ -493,8 +478,10 @@ export interface WorkAttachment {
   file: Pick<WorkspaceFile, "id" | "originalName" | "mimeType" | "sizeBytes">;
 }
 
-export interface WorkTaskDetail
-  extends Omit<WorkTaskSummary, "meeting" | "_count"> {
+export interface WorkTaskDetail extends Omit<
+  WorkTaskSummary,
+  "meeting" | "_count"
+> {
   meeting: { id: string; title: string; startsAt: string } | null;
   agendaItem: { id: string; title: string; position: number } | null;
   comments: Array<{

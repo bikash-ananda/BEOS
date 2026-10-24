@@ -4,21 +4,30 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import type { Express } from 'express';
 import { AppModule } from '../src/app.module';
+import { SUPER_ADMIN_EMAIL } from '../src/auth/auth.constants';
 import { OtpEmailService } from '../src/auth/otp-email.service';
 import { configureApp } from '../src/bootstrap/configure-app';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { IdentitySeedService } from '../src/rbac/identity-seed.service';
 
-const adminEmail = 'e2e-admin@example.test';
+const adminEmail = SUPER_ADMIN_EMAIL;
 const employeeEmail = 'e2e-employee@example.test';
-const testEmails = [adminEmail, employeeEmail];
-const adminPassword = 'Admin-Password-2026!';
+const signupEmail = 'e2e-signup@example.test';
+const rejectedSignupEmail = 'e2e-rejected-signup@example.test';
+const testEmails = [
+  adminEmail,
+  employeeEmail,
+  signupEmail,
+  rejectedSignupEmail,
+];
 const employeePassword = 'Employee-Password-2026!';
 const resetPassword = 'Reset-Password-2026!';
 const adminResetPassword = 'Admin-Reset-Password-2026!';
 const finalPassword = 'Final-Password-2026!';
 let rejectResetEmail = false;
 let deliveredResetCode: string | undefined;
+let deliveredSignupCode: string | undefined;
+let deliveredLoginCode: string | undefined;
 
 function extractCookie(
   response: { headers: Record<string, unknown> },
@@ -44,8 +53,12 @@ describe('Identity and access (e2e)', () => {
       where: { email: { in: testEmails } },
       select: { id: true },
     });
+
     const userIds = users.map(({ id }) => id);
 
+    await prisma.authOtp.deleteMany({
+      where: { destination: { in: testEmails } },
+    });
     await prisma.passwordReset.deleteMany({
       where: {
         OR: [{ userId: { in: userIds } }, { createdById: { in: userIds } }],
@@ -59,7 +72,37 @@ describe('Identity and access (e2e)', () => {
     await prisma.user.deleteMany({ where: { id: { in: userIds } } });
   }
 
+  async function loginAdmin(
+    agent: ReturnType<typeof request.agent>,
+    clientIp: string,
+  ) {
+    deliveredLoginCode = undefined;
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/request')
+      .set('X-Forwarded-For', clientIp)
+      .send({
+        destination: adminEmail,
+        type: 'EMAIL',
+        purpose: 'LOGIN',
+      })
+      .expect(200);
+    if (!deliveredLoginCode) {
+      throw new Error('Mock sign-in email did not capture a verification code');
+    }
+    await agent
+      .post('/api/v1/auth/otp/login')
+      .set('X-Forwarded-For', clientIp)
+      .send({ destination: adminEmail, otp: deliveredLoginCode })
+      .expect(200);
+  }
+
   beforeAll(async () => {
+    const databaseUrl = process.env.DATABASE_URL;
+    if (!databaseUrl || !new URL(databaseUrl).pathname.endsWith('_test')) {
+      throw new Error(
+        'Authentication e2e tests require a dedicated database ending in _test',
+      );
+    }
     const module = await Test.createTestingModule({
       imports: [AppModule],
     })
@@ -75,6 +118,16 @@ describe('Identity and access (e2e)', () => {
           return Promise.resolve(true);
         },
         sendPasswordChangedNotice: () => Promise.resolve(),
+        sendVerificationCode: (_email: string, code: string) => {
+          deliveredLoginCode = code;
+          return Promise.resolve(true);
+        },
+        sendSignupVerificationCode: (_email: string, code: string) => {
+          deliveredSignupCode = code;
+          return Promise.resolve(true);
+        },
+        sendPendingRegistrationNotice: () => Promise.resolve(),
+        sendRegistrationStatusNotice: () => Promise.resolve(),
       })
       .compile();
     app = module.createNestApplication();
@@ -86,16 +139,125 @@ describe('Identity and access (e2e)', () => {
 
     prisma = app.get(PrismaService);
     await cleanTestIdentity();
-    await app.get(IdentitySeedService).bootstrapAdmin({
-      email: adminEmail,
-      fullName: 'E2E Administrator',
-      password: adminPassword,
-    });
+    await app
+      .get(IdentitySeedService)
+      .bootstrapDesignatedSuperAdmin('E2E Administrator');
   });
 
   afterAll(async () => {
     await cleanTestIdentity();
     await app.close();
+  });
+
+  it('requires verified email and Super Admin approval before signup access', async () => {
+    const signupClientIp = '198.51.100.30';
+    deliveredSignupCode = undefined;
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/request')
+      .set('X-Forwarded-For', signupClientIp)
+      .send({
+        destination: signupEmail,
+        type: 'EMAIL',
+        purpose: 'SIGNUP',
+      })
+      .expect(200);
+    expect(deliveredSignupCode).toMatch(/^\d{6}$/);
+    if (!deliveredSignupCode) {
+      throw new Error('Mock signup email did not capture a verification code');
+    }
+
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/signup/verify')
+      .set('X-Forwarded-For', signupClientIp)
+      .send({
+        email: signupEmail,
+        otp: deliveredSignupCode,
+        fullName: 'Pending Signup',
+        password: 'Signup-Password-2026!',
+      })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({ success: true, status: 'PENDING' });
+      });
+
+    const pendingUser = await prisma.user.findUniqueOrThrow({
+      where: { email: signupEmail },
+      include: { roles: true },
+    });
+    expect(pendingUser).toMatchObject({
+      isActive: false,
+      accountStatus: 'PENDING',
+      roles: [],
+    });
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', signupClientIp)
+      .send({ email: signupEmail, password: 'Signup-Password-2026!' })
+      .expect(401);
+
+    const adminAgent = request.agent(app.getHttpServer());
+    await loginAdmin(adminAgent, '198.51.100.35');
+    const engineerRole = await prisma.role.findUniqueOrThrow({
+      where: { name: 'Engineer' },
+    });
+    await adminAgent
+      .post(`/api/v1/identity/users/${pendingUser.id}/approve`)
+      .send({ roleIds: [engineerRole.id] })
+      .expect(201);
+    const approvedUser = await prisma.user.findUniqueOrThrow({
+      where: { id: pendingUser.id },
+      include: { roles: { include: { role: true } } },
+    });
+    expect(approvedUser).toMatchObject({
+      isActive: true,
+      accountStatus: 'APPROVED',
+    });
+    expect(approvedUser.roles.map(({ role }) => role.name)).toEqual([
+      'Engineer',
+    ]);
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '198.51.100.32')
+      .send({ email: signupEmail, password: 'Signup-Password-2026!' })
+      .expect(200);
+
+    deliveredSignupCode = undefined;
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/request')
+      .set('X-Forwarded-For', '198.51.100.33')
+      .send({
+        destination: rejectedSignupEmail,
+        type: 'EMAIL',
+        purpose: 'SIGNUP',
+      })
+      .expect(200);
+    if (!deliveredSignupCode) {
+      throw new Error('Mock signup email did not capture a verification code');
+    }
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/signup/verify')
+      .set('X-Forwarded-For', '198.51.100.33')
+      .send({
+        email: rejectedSignupEmail,
+        otp: deliveredSignupCode,
+        fullName: 'Rejected Signup',
+        password: 'Signup-Password-2026!',
+      })
+      .expect(200);
+    const rejectedUser = await prisma.user.findUniqueOrThrow({
+      where: { email: rejectedSignupEmail },
+    });
+    await adminAgent
+      .post(`/api/v1/identity/users/${rejectedUser.id}/reject`)
+      .expect(201);
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/login')
+      .set('X-Forwarded-For', '198.51.100.34')
+      .send({
+        email: rejectedSignupEmail,
+        password: 'Signup-Password-2026!',
+      })
+      .expect(401);
   });
 
   it('enforces invitation, rotation, replay, reset, and logout boundaries', async () => {
@@ -104,8 +266,10 @@ describe('Identity and access (e2e)', () => {
     const adminAgent = request.agent(app.getHttpServer());
     await adminAgent
       .post('/api/v1/auth/login')
-      .send({ email: adminEmail, password: adminPassword })
-      .expect(200);
+      .set('X-Forwarded-For', '198.51.100.31')
+      .send({ email: adminEmail, password: 'ignored-password' })
+      .expect(401);
+    await loginAdmin(adminAgent, '198.51.100.32');
     const meResponse = await adminAgent.get('/api/v1/auth/me').expect(200);
     expect(meResponse.body).toMatchObject({
       user: {
@@ -113,6 +277,17 @@ describe('Identity and access (e2e)', () => {
         roles: ['Super Admin'],
       },
     });
+    const designatedAdmin = await prisma.user.findUniqueOrThrow({
+      where: { email: adminEmail },
+    });
+    await adminAgent
+      .patch(`/api/v1/identity/users/${designatedAdmin.id}`)
+      .send({ isActive: false })
+      .expect(403);
+    await adminAgent
+      .post('/api/v1/identity/password-resets')
+      .send({ email: adminEmail })
+      .expect(403);
 
     const engineerRole = await prisma.role.findUniqueOrThrow({
       where: { name: 'Engineer' },

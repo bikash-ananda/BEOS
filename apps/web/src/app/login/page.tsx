@@ -14,7 +14,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Welcome to BEOS."
-      intro="Sign in with your employee account to continue to your workspace."
+      intro="Secure access for your team. Employees sign in with a password; the Super Admin verifies with an email code."
     >
       <Suspense fallback={<p>Preparing sign in…</p>}>
         <LoginForm />

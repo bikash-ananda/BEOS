@@ -5,6 +5,7 @@ import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { configureApp } from './../src/bootstrap/configure-app';
 import { PrismaService } from './../src/prisma/prisma.service';
+import { IdentitySeedService } from './../src/rbac/identity-seed.service';
 
 describe('AppController (e2e)', () => {
   let app: INestApplication<App>;
@@ -17,6 +18,8 @@ describe('AppController (e2e)', () => {
       .useValue({
         isReady: jest.fn().mockResolvedValue(true),
       })
+      .overrideProvider(IdentitySeedService)
+      .useValue({ seedRbac: jest.fn() })
       .compile();
 
     app = moduleFixture.createNestApplication();

@@ -348,4 +348,3 @@ export class OtpAuthService {
     return auth;
   }
 }
-

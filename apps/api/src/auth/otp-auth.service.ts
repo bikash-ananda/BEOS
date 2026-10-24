@@ -195,12 +195,7 @@ export class OtpAuthService {
     const expiresAt = new Date(now + 5 * 60_000);
     let emailed: boolean;
     if (isPasswordReset) {
-      try {
-        emailed = await this.email.sendPasswordResetCode(destination, code);
-      } catch {
-        this.logger.warn('Password reset email delivery failed');
-        return genericOtpResponse();
-      }
+      emailed = await this.email.sendPasswordResetCode(destination, code);
     } else if (isSignup) {
       emailed = await this.email.sendSignupVerificationCode(destination, code);
     } else {
@@ -353,3 +348,4 @@ export class OtpAuthService {
     return auth;
   }
 }
+

@@ -1,7 +1,6 @@
 import {
   BadRequestException,
   Injectable,
-  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -24,8 +23,6 @@ import { PasswordResetService } from './password-reset.service';
 
 @Injectable()
 export class OtpAuthService {
-  private readonly logger = new Logger(OtpAuthService.name);
-
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: AuthTokenService,
@@ -163,12 +160,7 @@ export class OtpAuthService {
     const expiresAt = new Date(now + 5 * 60_000);
     let emailed: boolean;
     if (isPasswordReset) {
-      try {
-        emailed = await this.email.sendPasswordResetCode(destination, code);
-      } catch {
-        this.logger.warn('Password reset email delivery failed');
-        return resetResponse();
-      }
+      emailed = await this.email.sendPasswordResetCode(destination, code);
     } else {
       emailed = await this.email.sendVerificationCode(destination, code);
     }

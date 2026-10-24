@@ -1,8 +1,9 @@
-import { INestApplication } from '@nestjs/common';
+import { INestApplication, ServiceUnavailableException } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { OtpEmailService } from '../src/auth/otp-email.service';
 import { configureApp } from '../src/bootstrap/configure-app';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { IdentitySeedService } from '../src/rbac/identity-seed.service';
@@ -13,7 +14,10 @@ const testEmails = [adminEmail, employeeEmail];
 const adminPassword = 'Admin-Password-2026!';
 const employeePassword = 'Employee-Password-2026!';
 const resetPassword = 'Reset-Password-2026!';
+const adminResetPassword = 'Admin-Reset-Password-2026!';
 const finalPassword = 'Final-Password-2026!';
+let rejectResetEmail = false;
+let deliveredResetCode: string | undefined;
 
 function extractCookie(
   response: { headers: Record<string, unknown> },
@@ -57,7 +61,21 @@ describe('Identity and access (e2e)', () => {
   beforeAll(async () => {
     const module = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(OtpEmailService)
+      .useValue({
+        sendPasswordResetCode: (_email: string, code: string) => {
+          if (rejectResetEmail) {
+            return Promise.reject(
+              new ServiceUnavailableException('Mock email delivery failed'),
+            );
+          }
+          deliveredResetCode = code;
+          return Promise.resolve(true);
+        },
+        sendPasswordChangedNotice: () => Promise.resolve(),
+      })
+      .compile();
     app = module.createNestApplication();
     configureApp(app);
     await app.init();
@@ -179,6 +197,72 @@ describe('Identity and access (e2e)', () => {
       .set('Cookie', rotatedAccessCookie)
       .expect(401);
 
+    const employeeAgent = request.agent(app.getHttpServer());
+    await employeeAgent
+      .post('/api/v1/auth/login')
+      .send({ email: employeeEmail, password: employeePassword })
+      .expect(200);
+
+    deliveredResetCode = undefined;
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/request')
+      .send({
+        destination: 'missing-account@example.test',
+        type: 'EMAIL',
+        purpose: 'PASSWORD_RESET',
+      })
+      .expect(200);
+    expect(deliveredResetCode).toBeUndefined();
+
+    rejectResetEmail = true;
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/request')
+      .send({
+        destination: employeeEmail,
+        type: 'EMAIL',
+        purpose: 'PASSWORD_RESET',
+      })
+      .expect(503);
+    expect(
+      await prisma.authOtp.findUnique({
+        where: {
+          purpose_destination: {
+            purpose: 'PASSWORD_RESET',
+            destination: employeeEmail,
+          },
+        },
+      }),
+    ).toBeNull();
+
+    rejectResetEmail = false;
+    deliveredResetCode = undefined;
+    const otpRequest = await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/request')
+      .send({
+        destination: employeeEmail,
+        type: 'EMAIL',
+        purpose: 'PASSWORD_RESET',
+      })
+      .expect(200);
+    expect(otpRequest.body).toMatchObject({ success: true });
+    expect(otpRequest.body).not.toHaveProperty('debugCode');
+    expect(deliveredResetCode).toMatch(/^\d{6}$/);
+    if (!deliveredResetCode) {
+      throw new Error('Mock reset email did not capture a verification code');
+    }
+
+    const verifiedOtp = await request(app.getHttpServer())
+      .post('/api/v1/auth/otp/password-reset/verify')
+      .send({ destination: employeeEmail, otp: deliveredResetCode })
+      .expect(200);
+    const verifiedOtpBody = verifiedOtp.body as { token: string };
+    expect(verifiedOtpBody.token).toEqual(expect.any(String));
+    await request(app.getHttpServer())
+      .post('/api/v1/auth/complete-password-reset')
+      .send({ token: verifiedOtpBody.token, password: resetPassword })
+      .expect(204);
+    await employeeAgent.get('/api/v1/auth/me').expect(401);
+
     const resetResponse = await adminAgent
       .post('/api/v1/identity/password-resets')
       .send({ email: employeeEmail })
@@ -186,21 +270,24 @@ describe('Identity and access (e2e)', () => {
     const resetBody = resetResponse.body as { token: string };
     await request(app.getHttpServer())
       .post('/api/v1/auth/complete-password-reset')
-      .send({ token: resetBody.token, password: resetPassword })
+      .send({ token: resetBody.token, password: adminResetPassword })
       .expect(204);
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: employeeEmail, password: employeePassword })
       .expect(401);
-    const employeeAgent = request.agent(app.getHttpServer());
-    await employeeAgent
+    await request(app.getHttpServer())
       .post('/api/v1/auth/login')
       .send({ email: employeeEmail, password: resetPassword })
+      .expect(401);
+    await employeeAgent
+      .post('/api/v1/auth/login')
+      .send({ email: employeeEmail, password: adminResetPassword })
       .expect(200);
     await employeeAgent
       .post('/api/v1/auth/change-password')
-      .send({ currentPassword: resetPassword, newPassword: finalPassword })
+      .send({ currentPassword: adminResetPassword, newPassword: finalPassword })
       .expect(204);
     await employeeAgent.get('/api/v1/auth/me').expect(401);
 

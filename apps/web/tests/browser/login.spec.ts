@@ -11,6 +11,9 @@ test("validates credentials and submits the sign-in journey", async ({
   await page.getByRole("button", { name: "Enter workspace" }).click();
   await expect(page.getByText("Enter a valid email address")).toBeVisible();
   await expect(page.getByText("Enter your password")).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Forgot password?" }),
+  ).toHaveAttribute("href", "/forgot-password");
 
   const loginRequest = page.waitForRequest((request) =>
     request.url().endsWith("/api/v1/auth/login"),

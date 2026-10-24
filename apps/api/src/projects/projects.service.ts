@@ -206,6 +206,7 @@ export class ProjectsService {
 
   async create(user: AuthenticatedUser, input: CreateProjectDto, ip?: string) {
     this.assertDates(input.plannedStart, input.plannedEnd);
+    this.assertSiteCoordinates(input.siteLatitude, input.siteLongitude);
     if (
       input.customerId !== undefined &&
       input.customerId !== null &&
@@ -231,6 +232,8 @@ export class ProjectsService {
           priority: input.priority,
           description: input.description?.trim(),
           location: input.location?.trim(),
+          siteLatitude: input.siteLatitude,
+          siteLongitude: input.siteLongitude,
           customerId: input.customerId,
           clientContactName: input.clientContactName?.trim(),
           clientContactPhone: input.clientContactPhone?.trim(),
@@ -278,11 +281,24 @@ export class ProjectsService {
     }
     const existing = await this.prisma.project.findUniqueOrThrow({
       where: { id },
-      select: { plannedStart: true, plannedEnd: true },
+      select: {
+        plannedStart: true,
+        plannedEnd: true,
+        siteLatitude: true,
+        siteLongitude: true,
+      },
     });
     this.assertDates(
       input.plannedStart ?? existing.plannedStart?.toISOString(),
       input.plannedEnd ?? existing.plannedEnd?.toISOString(),
+    );
+    this.assertSiteCoordinates(
+      input.siteLatitude === undefined
+        ? existing.siteLatitude
+        : input.siteLatitude,
+      input.siteLongitude === undefined
+        ? existing.siteLongitude
+        : input.siteLongitude,
     );
     await this.assertRefs(input);
     if (input.contractValue !== undefined && !this.canSeeFinance(user)) {
@@ -295,6 +311,8 @@ export class ProjectsService {
       priority: input.priority,
       description: input.description?.trim(),
       location: input.location?.trim(),
+      siteLatitude: input.siteLatitude,
+      siteLongitude: input.siteLongitude,
       customerId: input.customerId,
       clientContactName: input.clientContactName?.trim(),
       clientContactPhone: input.clientContactPhone?.trim(),
@@ -439,6 +457,17 @@ export class ProjectsService {
   private assertDates(start?: string | null, end?: string | null) {
     if (start && end && new Date(end) < new Date(start)) {
       throw new BadRequestException('Planned end must not be before start');
+    }
+  }
+
+  private assertSiteCoordinates(
+    latitude?: number | null,
+    longitude?: number | null,
+  ) {
+    if ((latitude == null) !== (longitude == null)) {
+      throw new BadRequestException(
+        'Enter both site coordinates or leave both empty',
+      );
     }
   }
 

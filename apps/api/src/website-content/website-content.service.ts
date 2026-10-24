@@ -44,7 +44,7 @@ export class WebsiteContentService {
       where: { id: CONTENT_ID },
     });
     if (!content) {
-      return { initialized: false, teamMembers: [], projects: [] };
+      return { initialized: false, teamMembers: [], projects: [], landing: {} };
     }
     return {
       initialized: true,
@@ -54,6 +54,7 @@ export class WebsiteContentService {
       projects: this.asRecords(content.projects).filter(
         (item) => item.published === true,
       ),
+      landing: this.asRecord(content.landing),
     };
   }
 
@@ -65,6 +66,7 @@ export class WebsiteContentService {
       initialized: Boolean(content),
       teamMembers: content ? this.asRecords(content.teamMembers) : [],
       projects: content ? this.asRecords(content.projects) : [],
+      landing: content ? this.asRecord(content.landing) : {},
     };
   }
 
@@ -75,6 +77,14 @@ export class WebsiteContentService {
   ) {
     this.assertUniqueIds(input.teamMembers, 'team member');
     this.assertUniqueIds(input.projects, 'project');
+    if (
+      input.landing.heroImage &&
+      !publishedImagePath.test(input.landing.heroImage)
+    ) {
+      throw new BadRequestException(
+        'Website hero image must use an uploaded or local image',
+      );
+    }
     for (const item of [...input.teamMembers, ...input.projects]) {
       const imagePaths = [
         'image' in item ? item.image : undefined,
@@ -95,11 +105,14 @@ export class WebsiteContentService {
     const projects = JSON.parse(
       JSON.stringify(input.projects),
     ) as Prisma.InputJsonValue;
+    const landing = JSON.parse(
+      JSON.stringify(input.landing),
+    ) as Prisma.InputJsonValue;
     await this.prisma.$transaction(async (transaction) => {
       await transaction.websiteContent.upsert({
         where: { id: CONTENT_ID },
-        create: { id: CONTENT_ID, teamMembers, projects },
-        update: { teamMembers, projects },
+        create: { id: CONTENT_ID, teamMembers, projects, landing },
+        update: { teamMembers, projects, landing },
       });
       await this.audit.record(
         {
@@ -111,6 +124,7 @@ export class WebsiteContentService {
           metadata: {
             teamMemberCount: input.teamMembers.length,
             projectCount: input.projects.length,
+            landingFields: Object.keys(input.landing),
           },
         },
         transaction,
@@ -230,5 +244,11 @@ export class WebsiteContentService {
             typeof item === 'object' && item !== null && !Array.isArray(item),
         )
       : [];
+  }
+
+  private asRecord(value: Prisma.JsonValue): Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+      ? value
+      : {};
   }
 }

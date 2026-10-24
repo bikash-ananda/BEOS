@@ -11,7 +11,24 @@ type ClientPathFor<Value extends string> = Value extends `/api/v1${infer Path}`
   ? ReplacePathParameters<Path>
   : never;
 type ClientPath = ClientPathFor<ContractPath>;
-export type ApiPath = ClientPath | `${ClientPath}?${string}`;
+type ManagementApiPath =
+  | "/accounting/branches"
+  | `/accounting/journal-entries${string}`
+  | `/accounting/overview${string}`
+  | `/accounting/accounts${string}`
+  | `/accounting/accounts/${string}/ledger${string}`
+  | `/accounting/invoices${string}`
+  | `/accounting/invoices/${string}/status`
+  | `/accounting/expenses${string}`
+  | `/accounting/expenses/${string}/decision`
+  | `/accounting/payments${string}`
+  | "/people/employees"
+  | `/people/employees/${string}`
+  | "/people/leave"
+  | `/people/leave/${string}/decision`
+  | `/projects/${string}/daily-reports`
+  | `/projects/${string}/daily-reports/${string}`;
+export type ApiPath = ClientPath | `${ClientPath}?${string}` | ManagementApiPath;
 
 interface ApiErrorBody {
   message?: string | string[];

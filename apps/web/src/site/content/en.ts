@@ -335,7 +335,7 @@ export const en = {
     privacySections: [
       { title: "What we collect", text: "The details you send through the contact form: your name, email, company, country and project description." },
       { title: "How we use it", text: "To reply to your enquiry and to prepare a proposal. We do not sell personal data." },
-      { title: "Website assistant", text: "Chat text and optional PNG, JPEG or WebP images are sent to our configured AI inference service to answer your question. Chat turns are kept temporarily in API memory for up to 30 minutes and are not saved as chat history. Helpful / not helpful votes are retained with a pseudonymous visitor key to improve which public information is shown. Voice input and read-aloud use the speech features provided by your browser." },
+      { title: "Website assistant", text: "Chat text and optional PNG, JPEG or WebP images are processed by our configured AI inference service to answer your question. This may be our local Ollama service or, when enabled, DeepSeek; when DeepSeek is enabled, text and images are sent to DeepSeek. Avoid sharing sensitive information. Chat turns are kept temporarily in API memory for up to 30 minutes and are not saved as chat history. Helpful / not helpful votes are retained with a pseudonymous visitor key to improve which public information is shown. Voice input and read-aloud use the speech features provided by your browser." },
       { title: "How long we keep it", text: "Enquiries are kept only as long as needed for the business relationship and legal obligations." },
       { title: "Your choices", text: "You can ask us to correct or delete your details by contacting us." },
     ],

@@ -82,9 +82,11 @@ Remove-Variable password
 ```
 
 The bootstrap command refuses to overwrite an existing account. Do not place
-the administrator password in a tracked environment file. Sign in using the
-Password tab on `/login`; change the initial password at `/account` after the
-first sign-in.
+the administrator password in a tracked environment file. The seeded account
+has the Super Admin role and can sign in on `/login` with an emailed code or
+the initial password. Production email-code sign-in requires the SMTP settings
+described in [production deployment](docs/production-deployment.md). Change
+the initial password at `/account` after the first sign-in.
 
 After signing in, administrators can create branches and departments, define
 custom roles, generate one-time invitation and password-reset links, update

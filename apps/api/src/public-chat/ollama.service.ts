@@ -5,7 +5,7 @@ import { Environment } from '../config/environment';
 export type OllamaTurn = {
   role: 'user' | 'assistant';
   content: string;
-  images?: string[];
+  images?: { base64: string; mimeType: string }[];
 };
 
 @Injectable()
@@ -58,7 +58,15 @@ export class OllamaService {
       {
         model: this.chatModel,
         stream: false,
-        messages: [{ role: 'system', content: system }, ...turns],
+        messages: [
+          { role: 'system', content: system },
+          ...turns.map(({ images, ...turn }) => ({
+            ...turn,
+            ...(images?.length
+              ? { images: images.map((image) => image.base64) }
+              : {}),
+          })),
+        ],
         options: { temperature: 0.2, num_predict: 700 },
       },
       120_000,

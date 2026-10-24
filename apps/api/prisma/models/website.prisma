@@ -2,6 +2,7 @@ model WebsiteContent {
   id          String   @id
   teamMembers Json     @default("[]") @db.JsonB
   projects    Json     @default("[]") @db.JsonB
+  landing     Json     @default("{}") @db.JsonB
   updatedAt   DateTime @updatedAt
 }
 

@@ -34,6 +34,7 @@ import {
 } from "./projects-workspace";
 import { ProjectForm } from "./project-form";
 import { ProjectFinancials } from "./project-financials";
+import { ProjectDailyReports } from "./project-daily-reports";
 
 type ProjectAnalyticsEnvelope = ProjectAnalytics & {
   project: { id: string; code: string; name: string; status: ProjectStatus };
@@ -322,6 +323,14 @@ export function ProjectWorkspace({
           canManage={canEdit}
         />
       </div>
+
+      <ProjectDailyReports
+        projectId={projectId}
+        projectStatus={current.status}
+        userId={user.id}
+        canWrite={user.permissions.includes("projects.write")}
+        canManage={user.permissions.includes("projects.manage") || current.managerId === user.id}
+      />
 
       {finance?.health.reasons.length ? (
         <section

@@ -9,6 +9,7 @@
   ProjectType,
 } from '@prisma/client';
 import { Type } from 'class-transformer';
+import { Transform } from 'class-transformer';
 import {
   IsDateString,
   IsEmail,
@@ -32,6 +33,22 @@ export class CreateProjectDto {
   @IsOptional() @IsEnum(ProjectPriority) priority?: ProjectPriority;
   @IsOptional() @IsString() @MaxLength(4000) description?: string;
   @IsOptional() @IsString() @MaxLength(300) location?: string;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value == null || value === '' ? null : Number(value),
+  )
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  siteLatitude?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value == null || value === '' ? null : Number(value),
+  )
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  siteLongitude?: number | null;
   @IsOptional() @IsString() @MaxLength(64) customerId?: string;
   @IsOptional() @IsString() @MaxLength(160) clientContactName?: string;
   @IsOptional() @IsString() @MaxLength(40) clientContactPhone?: string;
@@ -55,6 +72,22 @@ export class UpdateProjectDto {
   @IsOptional() @IsEnum(ProjectPriority) priority?: ProjectPriority;
   @IsOptional() @IsString() @MaxLength(4000) description?: string;
   @IsOptional() @IsString() @MaxLength(300) location?: string;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value == null || value === '' ? null : Number(value),
+  )
+  @IsNumber()
+  @Min(-90)
+  @Max(90)
+  siteLatitude?: number | null;
+  @IsOptional()
+  @Transform(({ value }) =>
+    value == null || value === '' ? null : Number(value),
+  )
+  @IsNumber()
+  @Min(-180)
+  @Max(180)
+  siteLongitude?: number | null;
   @IsOptional() @IsString() @MaxLength(64) customerId?: string;
   @IsOptional() @IsString() @MaxLength(160) clientContactName?: string;
   @IsOptional() @IsString() @MaxLength(40) clientContactPhone?: string;

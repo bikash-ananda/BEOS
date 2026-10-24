@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { PublicLanguageProvider, usePublicLanguage } from "./PublicLanguageProvider";
 import MitraChat from "./MitraChat";
@@ -51,6 +52,7 @@ function PublicScreen() {
   const teamMembers: WebsiteTeamMember[] = websiteContent?.initialized
     ? websiteContent.teamMembers
     : DEFAULT_TEAM_MEMBERS;
+  const landing = websiteContent?.initialized ? websiteContent.landing : undefined;
   const filteredProjects = portfolioFilter === "All"
     ? projects
     : projects.filter((project) => project.status === portfolioFilter);
@@ -120,21 +122,21 @@ function PublicScreen() {
 
         <section id="home" className="mitra-hero">
           <div className="mitra-hero-copy">
-            <p className="mitra-eyebrow">{messages.hero.eyebrow}</p>
-            <h1>{messages.hero.title}</h1>
-            <p className="mitra-hero-description">{messages.hero.description}</p>
+            <p className="mitra-eyebrow">{landing?.heroEyebrow || messages.hero.eyebrow}</p>
+            <h1>{landing?.heroTitle || messages.hero.title}</h1>
+            <p className="mitra-hero-description">{landing?.heroDescription || messages.hero.description}</p>
             <div className="mitra-actions">
               <button
                 className="mitra-button mitra-button-primary"
                 onClick={() => scrollTo("projects")}
               >
-                {messages.hero.primary} <span aria-hidden="true">→</span>
+                {landing?.heroPrimary || messages.hero.primary} <span aria-hidden="true">→</span>
               </button>
               <button
                 className="mitra-button mitra-button-secondary"
                 onClick={() => scrollTo("contact")}
               >
-                {messages.hero.secondary}
+                {landing?.heroSecondary || messages.hero.secondary}
               </button>
             </div>
             <div className="mitra-hero-pillars" aria-label={messages.brand.subtitle}>
@@ -144,8 +146,10 @@ function PublicScreen() {
             </div>
           </div>
 
-          <div className="mitra-hero-visual" aria-hidden="true">
-            <div
+          <div className={`mitra-hero-visual ${landing?.heroImage ? "has-managed-image" : ""}`} aria-hidden="true">
+            {landing?.heroImage ? (
+              <Image src={landing.heroImage} alt="" fill unoptimized priority sizes="(max-width: 800px) 100vw, 50vw" className="mitra-managed-hero-image" />
+            ) : <div
               className="mitra-engine"
               onPointerMove={(event) => {
                 if (event.pointerType !== "mouse") return;
@@ -164,27 +168,27 @@ function PublicScreen() {
               <div className="mitra-ring mitra-ring-one" />
               <div className="mitra-ring mitra-ring-two" />
               <div className="mitra-ring mitra-ring-three" />
-            </div>
+            </div>}
           </div>
         </section>
 
         <section id="about" className="mitra-section mitra-about">
           <div>
             <p className="mitra-eyebrow">{messages.about.eyebrow}</p>
-            <h2>{messages.about.title}</h2>
+            <h2>{landing?.aboutTitle || messages.about.title}</h2>
           </div>
           <div className="mitra-section-text">
-            <p>{messages.about.text}</p>
+            <p>{landing?.aboutDescription || messages.about.text}</p>
             <div className="mitra-rule" />
             <strong>{messages.trust.company}</strong>
             <div className="mitra-mission-vision">
               <article>
                 <h3>{messages.about.missionLabel}</h3>
-                <p>{messages.about.mission}</p>
+                <p>{landing?.mission || messages.about.mission}</p>
               </article>
               <article>
                 <h3>{messages.about.visionLabel}</h3>
-                <p>{messages.about.vision}</p>
+                <p>{landing?.vision || messages.about.vision}</p>
               </article>
             </div>
           </div>

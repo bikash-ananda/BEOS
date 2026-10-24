@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   Injectable,
+  OnModuleInit,
 } from '@nestjs/common';
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
@@ -16,8 +17,12 @@ export interface BootstrapAdminInput {
 }
 
 @Injectable()
-export class IdentitySeedService {
+export class IdentitySeedService implements OnModuleInit {
   constructor(private readonly prisma: PrismaService) {}
+
+  async onModuleInit(): Promise<void> {
+    await this.seedRbac();
+  }
 
   async seedRbac(): Promise<void> {
     for (const permission of SYSTEM_PERMISSIONS) {

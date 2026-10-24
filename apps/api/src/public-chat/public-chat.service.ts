@@ -1,7 +1,8 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { PublicChatMcpBridge } from './public-chat-mcp-bridge';
-import { OllamaService, type OllamaTurn } from './ollama.service';
+import { PublicChatModelService } from './public-chat-model.service';
+import type { OllamaTurn } from './ollama.service';
 import { PublicChatFeedbackDto, PublicChatRequestDto } from './public-chat.dto';
 import { PublicKnowledgeService } from './public-knowledge.service';
 
@@ -25,7 +26,7 @@ export class PublicChatService {
 
   constructor(
     private readonly mcp: PublicChatMcpBridge,
-    private readonly ollama: OllamaService,
+    private readonly model: PublicChatModelService,
     private readonly knowledge: PublicKnowledgeService,
   ) {}
 
@@ -60,10 +61,19 @@ export class PublicChatService {
     const userTurn: OllamaTurn = {
       role: 'user',
       content: input.message,
-      ...(image ? { images: [image.buffer.toString('base64')] } : {}),
+      ...(image
+        ? {
+            images: [
+              {
+                base64: image.buffer.toString('base64'),
+                mimeType: image.mimetype,
+              },
+            ],
+          }
+        : {}),
     };
     const turns = [...history, userTurn].slice(-10);
-    const answer = await this.ollama.chat(system, turns);
+    const answer = await this.model.chat(system, turns);
 
     this.pruneConversations();
     const storedTurns: OllamaTurn[] = [

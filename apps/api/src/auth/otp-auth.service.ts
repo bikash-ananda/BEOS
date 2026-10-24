@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   UnauthorizedException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -24,6 +25,7 @@ import { PasswordResetService } from './password-reset.service';
 
 @Injectable()
 export class OtpAuthService {
+  private readonly logger = new Logger(OtpAuthService.name);
   constructor(
     private readonly prisma: PrismaService,
     private readonly tokens: AuthTokenService,
@@ -108,14 +110,15 @@ export class OtpAuthService {
     const now = Date.now();
     const isPasswordReset = input.purpose === OtpPurpose.PASSWORD_RESET;
     const isSignup = input.purpose === OtpPurpose.SIGNUP;
-    const resetResponse = () => ({
+    const genericOtpResponse = () => ({
       success: true,
       destination,
       type: input.type,
       purpose: input.purpose,
       expiresInSeconds: 300,
-      message:
-        'If an active account matches this email, check its inbox for a password reset code. The code is valid for 5 minutes.',
+      message: isPasswordReset
+        ? 'If an active account matches this email, check its inbox for a password reset code. The code is valid for 5 minutes.'
+        : 'If an active account matches this email, check its inbox for a sign-in code. The code is valid for 5 minutes.',
     });
 
     await this.prisma.authOtp.deleteMany({
@@ -127,7 +130,9 @@ export class OtpAuthService {
       },
     });
     if (existing && now - existing.requestedAt.getTime() < 60_000) {
-      if (isPasswordReset) return resetResponse();
+      if (input.purpose === OtpPurpose.LOGIN || isPasswordReset) {
+        return genericOtpResponse();
+      }
       if (isSignup) return this.signupResponse(input);
 
       const waitSec = Math.ceil(
@@ -182,7 +187,7 @@ export class OtpAuthService {
         user.accountStatus !== 'APPROVED' ||
         destination === SUPER_ADMIN_EMAIL
       ) {
-        return resetResponse();
+        return genericOtpResponse();
       }
     }
 
@@ -190,7 +195,12 @@ export class OtpAuthService {
     const expiresAt = new Date(now + 5 * 60_000);
     let emailed: boolean;
     if (isPasswordReset) {
-      emailed = await this.email.sendPasswordResetCode(destination, code);
+      try {
+        emailed = await this.email.sendPasswordResetCode(destination, code);
+      } catch {
+        this.logger.warn('Password reset email delivery failed');
+        return genericOtpResponse();
+      }
     } else if (isSignup) {
       emailed = await this.email.sendSignupVerificationCode(destination, code);
     } else {
@@ -229,7 +239,7 @@ export class OtpAuthService {
 
     if (isPasswordReset) {
       return {
-        ...resetResponse(),
+        ...genericOtpResponse(),
         ...(!emailed ? { debugCode: code } : {}),
       };
     }
@@ -248,7 +258,7 @@ export class OtpAuthService {
       purpose: input.purpose,
       expiresInSeconds: 300,
       message: emailed
-        ? 'Verification code sent to ' + destination + '. Valid for 5 minutes.'
+        ? 'If an active account matches this email, check its inbox for a verification code. The code is valid for 5 minutes.'
         : 'Development-only code generated. Valid for 5 minutes.',
       ...(emailed ? {} : { debugCode: code }),
     };

@@ -568,7 +568,7 @@ const EN_MESSAGES: PublicMessages = {
     accessibility: "Accessibility",
     language: "Language",
     privacyNotice:
-      "Messages and images are sent to MITRA’s assistant to prepare a reply. Conversation history is kept in temporary server memory for up to 30 minutes; feedback is stored.",
+      "Messages and images are processed by MITRA’s configured AI service. If DeepSeek is enabled, they are sent to DeepSeek; avoid sharing sensitive information. Conversation history is kept in temporary server memory for up to 30 minutes; feedback is stored.",
     unsupportedVoice: "Voice input is not supported in this browser. Please type instead.",
     increaseText: "Increase text size",
     decreaseText: "Decrease text size",
@@ -874,7 +874,7 @@ const TRANSLATIONS: Partial<Record<Language, PublicMessageOverrides>> = {
       accessibility: "पहुँचयोग्यता",
       language: "भाषा",
       privacyNotice:
-        "जवाफ तयार गर्न सन्देश र तस्बिर MITRA सहायकमा पठाइन्छन्। कुराकानीको इतिहास सर्भरको अस्थायी मेमोरीमा बढीमा ३० मिनेट रहन्छ; प्रतिक्रिया सुरक्षित गरिन्छ।",
+        "जवाफ तयार गर्न सन्देश र तस्बिर MITRA को कन्फिगर गरिएको AI सेवाले प्रशोधन गर्छ। DeepSeek सक्रिय भएमा ती DeepSeek मा पठाइन्छन्; संवेदनशील जानकारी नपठाउनुहोस्। कुराकानीको इतिहास सर्भरको अस्थायी मेमोरीमा बढीमा ३० मिनेट रहन्छ; प्रतिक्रिया सुरक्षित गरिन्छ।",
       unsupportedVoice:
         "यो ब्राउजरमा आवाजबाट लेख्ने सुविधा उपलब्ध छैन। कृपया टाइप गर्नुहोस्।",
       increaseText: "अक्षरको आकार बढाउनुहोस्",

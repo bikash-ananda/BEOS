@@ -21,6 +21,8 @@ import { EnquiriesModule } from './enquiries/enquiries.module';
 import { ProjectsModule } from './projects/projects.module';
 import { WebsiteContentModule } from './website-content/website-content.module';
 import { PublicChatModule } from './public-chat/public-chat.module';
+import { AccountingModule } from './accounting/accounting.module';
+import { PeopleModule } from './people/people.module';
 
 @Module({
   imports: [
@@ -75,6 +77,8 @@ import { PublicChatModule } from './public-chat/public-chat.module';
     ProjectsModule,
     WebsiteContentModule,
     PublicChatModule,
+    AccountingModule,
+    PeopleModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

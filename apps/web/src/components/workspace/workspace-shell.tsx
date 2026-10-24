@@ -2,6 +2,7 @@
 
 import {
   Bell,
+  Calculator,
   BriefcaseBusiness,
   Building2,
   ContactRound,
@@ -14,6 +15,7 @@ import {
   MessagesSquare,
   ShieldCheck,
   UserRoundCog,
+  UsersRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -39,6 +41,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const canReadTasks = user.permissions.includes("tasks.read");
   const canReadWork = canReadMeetings || canReadTasks;
   const canReadProjects = user.permissions.includes("projects.read");
+  const canReadAccounting = user.permissions.includes("accounting.read");
+  const canReadPeople = user.permissions.includes("hr.read");
   const canReadCustomers = user.permissions.includes("customers.read");
   const canReadEnquiries = user.permissions.includes("enquiries.manage");
   const canAdmin = [
@@ -165,6 +169,26 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               Projects
             </Link>
           )}
+          {canReadAccounting && (
+            <Link
+              className={pathname.startsWith("/accounting") ? "active" : ""}
+              href="/accounting"
+              onClick={() => setOpen(false)}
+            >
+              <Calculator />
+              Accounting
+            </Link>
+          )}
+          {canReadPeople && (
+            <Link
+              className={pathname.startsWith("/people") ? "active" : ""}
+              href="/people"
+              onClick={() => setOpen(false)}
+            >
+              <UsersRound />
+              People & HR
+            </Link>
+          )}
           {canReadCustomers && (
             <Link
               className={pathname.startsWith("/customers") ? "active" : ""}
@@ -280,6 +304,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
 }
 
 function workspaceCoordinate(pathname: string) {
+  if (pathname.startsWith("/accounting")) return "ACCOUNTING";
+  if (pathname.startsWith("/people")) return "PEOPLE";
   if (pathname.startsWith("/projects")) return "PROJECTS";
   if (pathname.startsWith("/customers")) return "CUSTOMERS";
   if (pathname.startsWith("/admin")) return "ADMIN";

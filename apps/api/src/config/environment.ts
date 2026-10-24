@@ -52,8 +52,21 @@ const environmentSchema = z
     OLLAMA_BASE_URL: z.string().url().default('http://127.0.0.1:11434'),
     OLLAMA_CHAT_MODEL: z.string().min(1).max(120).default('gemma3:4b'),
     OLLAMA_EMBED_MODEL: z.string().min(1).max(120).default('embeddinggemma'),
+    PUBLIC_CHAT_PROVIDER: z.enum(['ollama', 'deepseek']).default('ollama'),
+    DEEPSEEK_API_KEY: z.string().min(1).optional(),
+    DEEPSEEK_CHAT_MODEL: z.string().min(1).max(120).default('deepseek-flash'),
   })
   .superRefine((environment, context) => {
+    if (
+      environment.PUBLIC_CHAT_PROVIDER === 'deepseek' &&
+      !environment.DEEPSEEK_API_KEY
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['DEEPSEEK_API_KEY'],
+        message: 'DEEPSEEK_API_KEY is required when DeepSeek is selected',
+      });
+    }
     if (environment.SMTP_HOST && !environment.SMTP_FROM) {
       context.addIssue({
         code: 'custom',

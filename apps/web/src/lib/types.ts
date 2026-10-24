@@ -221,6 +221,7 @@ export type ProjectMilestoneStatus =
   "PENDING" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED";
 export type ProjectCostCategory =
   | "MATERIAL"
+    | "ELECTRONIC_COMPONENT"
   | "LABOR"
   | "EQUIPMENT"
   | "SUBCONTRACT"
@@ -299,6 +300,8 @@ export interface ProjectDetail {
   priority: ProjectPriority;
   description: string | null;
   location: string | null;
+    siteLatitude: number | null;
+    siteLongitude: number | null;
   customerId: string | null;
   clientContactName: string | null;
   clientContactPhone: string | null;
@@ -432,6 +435,24 @@ export interface ProjectRevenue {
   invoicedOn: string | null;
   receivedOn: string | null;
   reference: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ProjectDailyReport {
+  id: string;
+  projectId: string;
+  reportDate: string;
+  progressPercent: number;
+  workCompleted: string;
+  nextDayPlan: string;
+  laborCount: number | null;
+  materialsUsed: string | null;
+  blockers: string | null;
+  safetyNotes: string | null;
+  weather: string | null;
+  createdById: string;
+  createdBy: { id: string; fullName: string };
   createdAt: string;
   updatedAt: string;
 }

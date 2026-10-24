@@ -92,6 +92,7 @@ model User {
   projectMemberships       ProjectMember[]             @relation("ProjectMemberUser")
   projectExpensesSubmitted ProjectExpense[]            @relation("ProjectExpenseSubmitter")
   projectExpensesApproved  ProjectExpense[]            @relation("ProjectExpenseApprover")
+  projectDailyReports      ProjectDailyReport[]        @relation("ProjectDailyReportAuthor")
 }
 
 model Role {

@@ -43,6 +43,7 @@ enum ProjectMilestoneStatus {
 
 enum ProjectCostCategory {
   MATERIAL
+  ELECTRONIC_COMPONENT
   LABOR
   EQUIPMENT
   SUBCONTRACT
@@ -82,6 +83,8 @@ model Project {
   priority           ProjectPriority     @default(NORMAL)
   description        String?
   location           String?
+  siteLatitude       Float?
+  siteLongitude      Float?
   customerId         String?
   customer           Customer?           @relation(fields: [customerId], references: [id], onDelete: SetNull)
   clientContactName  String?
@@ -110,12 +113,35 @@ model Project {
   expenses           ProjectExpense[]
   revenues           ProjectRevenue[]
   tasks              WorkTask[]
+  dailyReports       ProjectDailyReport[]
 
   @@index([status, plannedEnd])
   @@index([type, status])
   @@index([managerId, status])
   @@index([customerId])
   @@index([branchId])
+}
+
+model ProjectDailyReport {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  reportDate      DateTime @db.Date
+  progressPercent Int
+  workCompleted   String
+  nextDayPlan     String
+  laborCount      Int?
+  materialsUsed   String?
+  blockers        String?
+  safetyNotes     String?
+  weather         String?
+  createdById     String
+  createdBy       User     @relation("ProjectDailyReportAuthor", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([projectId, reportDate])
+  @@index([createdById, reportDate])
 }
 
 model ProjectMember {

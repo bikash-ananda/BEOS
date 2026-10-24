@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { ExternalLink, MapPin } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "@/lib/api";
 import type {
@@ -59,6 +60,13 @@ export function ProjectForm({
   );
   const [description, setDescription] = useState(project?.description ?? "");
   const [location, setLocation] = useState(project?.location ?? "");
+  const [siteLatitude, setSiteLatitude] = useState(
+    project?.siteLatitude?.toString() ?? "",
+  );
+  const [siteLongitude, setSiteLongitude] = useState(
+    project?.siteLongitude?.toString() ?? "",
+  );
+  const [locationError, setLocationError] = useState("");
   const [plannedStart, setPlannedStart] = useState(
     project?.plannedStart?.slice(0, 10) ?? "",
   );
@@ -93,6 +101,11 @@ export function ProjectForm({
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (Boolean(siteLatitude) !== Boolean(siteLongitude)) {
+      setLocationError("Enter both coordinates to save an exact site pin.");
+      return;
+    }
+    setLocationError("");
     onSave({
       name: name.trim(),
       type,
@@ -100,6 +113,8 @@ export function ProjectForm({
       managerId,
       description: description.trim() || null,
       location: location.trim() || null,
+      siteLatitude: siteLatitude ? Number(siteLatitude) : null,
+      siteLongitude: siteLongitude ? Number(siteLongitude) : null,
       plannedStart: plannedStart || null,
       plannedEnd: plannedEnd || null,
       ...(canLinkCustomer && { customerId: customerId || null }),
@@ -246,14 +261,46 @@ export function ProjectForm({
             />
           </label>
         )}
-        <label className="field">
-          <span>Location / site</span>
-          <input
-            maxLength={300}
-            value={location}
-            onChange={(event) => setLocation(event.target.value)}
-          />
-        </label>
+        <section className="project-site-fields" aria-labelledby="project-site-heading">
+          <div className="project-site-heading">
+            <span className="project-site-icon"><MapPin aria-hidden="true" /></span>
+            <div>
+              <h3 id="project-site-heading">Project site</h3>
+              <p>Add the address and coordinates to pinpoint the work location.</p>
+            </div>
+            {(location.trim() || (siteLatitude && siteLongitude)) && (
+              <a
+                className="project-map-link"
+                href={googleMapsHref(location, siteLatitude, siteLongitude)}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Open in Google Maps <ExternalLink aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          <label className="field">
+            <span>Location / site address</span>
+            <input
+              maxLength={300}
+              value={location}
+              onChange={(event) => setLocation(event.target.value)}
+              placeholder="Site name, ward, municipality"
+            />
+          </label>
+          <div className="project-form-grid">
+            <label className="field">
+              <span>Latitude</span>
+              <input type="number" min="-90" max="90" step="any" value={siteLatitude} onChange={(event) => setSiteLatitude(event.target.value)} placeholder="e.g. 28.2096" />
+            </label>
+            <label className="field">
+              <span>Longitude</span>
+              <input type="number" min="-180" max="180" step="any" value={siteLongitude} onChange={(event) => setSiteLongitude(event.target.value)} placeholder="e.g. 83.9856" />
+            </label>
+          </div>
+          <p className="project-site-help">In Google Maps, right-click the exact site and copy its coordinates.</p>
+          {locationError && <p className="project-site-error" role="alert">{locationError}</p>}
+        </section>
         <label className="field">
           <span>Description</span>
           <textarea
@@ -305,4 +352,9 @@ export function ProjectForm({
       </form>
     </dialog>
   );
+}
+
+function googleMapsHref(location: string, latitude: string, longitude: string) {
+  const query = latitude && longitude ? `${latitude},${longitude}` : location;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }

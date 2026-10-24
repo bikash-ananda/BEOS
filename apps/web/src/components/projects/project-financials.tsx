@@ -17,6 +17,7 @@ import { formatMoney } from "./projects-workspace";
 
 const categories: Array<{ value: ProjectCostCategory; label: string }> = [
   { value: "MATERIAL", label: "Materials" },
+  { value: "ELECTRONIC_COMPONENT", label: "Electronic components" },
   { value: "LABOR", label: "Labor" },
   { value: "EQUIPMENT", label: "Equipment" },
   { value: "SUBCONTRACT", label: "Subcontractor" },

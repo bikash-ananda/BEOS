@@ -28,6 +28,12 @@ export const PERMISSION_KEYS = {
   projectsApprove: 'projects.approve',
   enquiriesManage: 'enquiries.manage',
   websiteContentManage: 'website-content.manage',
+  accountingRead: 'accounting.read',
+  accountingWrite: 'accounting.write',
+  accountingApprove: 'accounting.approve',
+  hrRead: 'hr.read',
+  hrManage: 'hr.manage',
+  hrCompensation: 'hr.compensation',
   knowledgeRead: 'knowledge.read',
   knowledgeManage: 'knowledge.manage',
 } as const;
@@ -114,6 +120,30 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     description: 'Manage public website team profiles, projects, and media',
   },
   {
+    key: PERMISSION_KEYS.accountingRead,
+    description: 'View company accounts, invoices, payments, and expenses',
+  },
+  {
+    key: PERMISSION_KEYS.accountingWrite,
+    description: 'Create and update accounting records',
+  },
+  {
+    key: PERMISSION_KEYS.accountingApprove,
+    description: 'Approve accounting expenses and payments',
+  },
+  {
+    key: PERMISSION_KEYS.hrRead,
+    description: 'View employee records and leave requests',
+  },
+  {
+    key: PERMISSION_KEYS.hrManage,
+    description: 'Manage employee records and leave approvals',
+  },
+  {
+    key: PERMISSION_KEYS.hrCompensation,
+    description: 'View employee compensation and payroll records',
+  },
+  {
     key: PERMISSION_KEYS.knowledgeRead,
     description: 'Read scoped company knowledge',
   },
@@ -190,7 +220,13 @@ export const SYSTEM_ROLES: ReadonlyArray<{
               PERMISSION_KEYS.projectsRead,
               PERMISSION_KEYS.projectsFinance,
               PERMISSION_KEYS.projectsApprove,
+              PERMISSION_KEYS.accountingRead,
+              PERMISSION_KEYS.accountingWrite,
+              PERMISSION_KEYS.accountingApprove,
             ]
+          : []),
+        ...(name === 'HR'
+          ? [PERMISSION_KEYS.hrRead, PERMISSION_KEYS.hrManage]
           : []),
         ...(name === 'Engineer' ||
         name === 'Storekeeper' ||

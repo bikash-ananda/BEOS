@@ -55,9 +55,14 @@ export function LoginForm() {
   function handleSuccessfulAuth(session: { user: AuthUser }) {
     client.setQueryData(["session"], session);
     toast.success(`Welcome to BEOS, ${session.user.fullName}!`);
-    const nextUrl = search.get("next")?.startsWith("/")
-      ? search.get("next")!
-      : "/dashboard";
+    const requestedNext = search.get("next");
+    let nextUrl = "/dashboard";
+    if (requestedNext?.startsWith("/") && !requestedNext.startsWith("//")) {
+      const candidate = new URL(requestedNext, window.location.origin);
+      if (candidate.origin === window.location.origin) {
+        nextUrl = `${candidate.pathname}${candidate.search}${candidate.hash}`;
+      }
+    }
     router.replace(nextUrl);
   }
 

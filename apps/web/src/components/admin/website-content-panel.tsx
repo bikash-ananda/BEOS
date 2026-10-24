@@ -6,6 +6,7 @@ import {
   ArrowUp,
   ExternalLink,
   ImagePlus,
+  PanelsTopLeft,
   Pencil,
   Plus,
   Save,
@@ -19,12 +20,13 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from "
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { apiFetch, jsonBody } from "@/lib/api";
-import type { WebsiteContentData, WebsiteProject, WebsiteTeamMember } from "@/lib/public-content";
+import type { WebsiteContentData, WebsiteLandingContent, WebsiteProject, WebsiteTeamMember } from "@/lib/public-content";
 import { DEFAULT_PROJECTS } from "@/components/mitra/ProjectSection";
 import { DEFAULT_TEAM_MEMBERS } from "@/components/mitra/TeamSection";
 import { Button, EmptyState, QueryGate } from "../ui";
+import { WebsiteLandingEditor } from "./website-landing-editor";
 
-type StudioTab = "projects" | "team";
+type StudioTab = "landing" | "projects" | "team";
 type Editor =
   | { kind: "project"; value: WebsiteProject }
   | { kind: "team"; value: WebsiteTeamMember };
@@ -37,6 +39,7 @@ function defaultContent(): WebsiteContentData {
     initialized: false,
     projects: DEFAULT_PROJECTS.map((project) => ({ ...project, images: [], published: true })),
     teamMembers: DEFAULT_TEAM_MEMBERS.map((member) => ({ ...member, published: true })),
+    landing: {},
   };
 }
 
@@ -77,7 +80,7 @@ export function WebsiteContentPanel() {
   });
   const content = query.data?.initialized ? query.data : defaultContent();
   const saving = useMutation({
-    mutationFn: (next: Pick<WebsiteContentData, "teamMembers" | "projects">) =>
+    mutationFn: (next: Pick<WebsiteContentData, "teamMembers" | "projects" | "landing">) =>
       apiFetch<WebsiteContentData>(contentPath, { method: "PUT", ...jsonBody(next) }),
     onSuccess: async (next) => {
       queryClient.setQueryData(["website-content", "manage"], next);
@@ -102,7 +105,7 @@ export function WebsiteContentPanel() {
   }, [content.teamMembers, search]);
 
   function persist(next: WebsiteContentData) {
-    saving.mutate({ teamMembers: next.teamMembers, projects: next.projects });
+    saving.mutate({ teamMembers: next.teamMembers, projects: next.projects, landing: next.landing });
   }
 
   function saveItem(value: Editor["value"], kind: Editor["kind"]) {
@@ -162,6 +165,9 @@ export function WebsiteContentPanel() {
 
       <div className="website-studio-toolbar">
         <div className="website-studio-tabs" role="tablist" aria-label="Website content type">
+          <button type="button" role="tab" aria-selected={tab === "landing"} onClick={() => { setTab("landing"); setStatus("All"); }}>
+            <PanelsTopLeft size={17} /> Homepage
+          </button>
           <button type="button" role="tab" aria-selected={tab === "projects"} onClick={() => { setTab("projects"); setStatus("All"); }}>
             <ImagePlus size={17} /> Projects <span>{content.projects.length}</span>
           </button>
@@ -169,12 +175,12 @@ export function WebsiteContentPanel() {
             <Users size={17} /> Team <span>{content.teamMembers.length}</span>
           </button>
         </div>
-        <Button onClick={() => setEditor(tab === "projects" ? { kind: "project", value: newProject() } : { kind: "team", value: newMember() })}>
+        {tab !== "landing" && <Button onClick={() => setEditor(tab === "projects" ? { kind: "project", value: newProject() } : { kind: "team", value: newMember() })}>
           <Plus /> Add {tab === "projects" ? "project" : "team member"}
-        </Button>
+        </Button>}
       </div>
 
-      <div className="website-studio-filters">
+      {tab !== "landing" && <div className="website-studio-filters">
         <label className="website-studio-search">
           <span className="sr-only">Search website content</span>
           <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={tab === "projects" ? "Search projects, categories, or technologies" : "Search names, roles, or departments"} />
@@ -190,10 +196,17 @@ export function WebsiteContentPanel() {
             </select>
           </label>
         )}
-      </div>
+      </div>}
 
       <QueryGate queries={[query]} label="Website content">
-        {tab === "projects" ? (
+        {tab === "landing" ? (
+          <WebsiteLandingEditor
+            key={JSON.stringify(content.landing)}
+            initial={content.landing}
+            saving={saving.isPending}
+            onSave={(landing: WebsiteLandingContent) => persist({ ...content, landing })}
+          />
+        ) : tab === "projects" ? (
           filteredProjects.length ? (
             <div className="website-studio-grid">
               {filteredProjects.map(({ item, index }) => (

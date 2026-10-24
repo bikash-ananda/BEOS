@@ -60,6 +60,50 @@ class WebsiteProjectDto {
   @IsBoolean() published!: boolean;
 }
 
+class WebsiteLandingDto {
+  @IsOptional() @IsString() @MaxLength(120) heroEyebrow?: string;
+  @IsOptional() @IsString() @MaxLength(180) heroTitle?: string;
+  @IsOptional() @IsString() @MaxLength(1200) heroDescription?: string;
+  @IsOptional() @IsString() @MaxLength(80) heroPrimary?: string;
+  @IsOptional() @IsString() @MaxLength(80) heroSecondary?: string;
+  @IsOptional() @IsString() @Matches(internalImagePath) heroImage?: string;
+  @IsOptional() @IsString() @MaxLength(180) aboutTitle?: string;
+  @IsOptional() @IsString() @MaxLength(2000) aboutDescription?: string;
+  @IsOptional() @IsString() @MaxLength(1200) mission?: string;
+  @IsOptional() @IsString() @MaxLength(1200) vision?: string;
+  @IsOptional() @IsString() @MaxLength(180) servicesTitle?: string;
+  @IsOptional() @IsString() @MaxLength(1200) servicesLead?: string;
+  @IsOptional() @IsString() @MaxLength(180) whyTitle?: string;
+  @IsOptional() @IsString() @MaxLength(180) processTitle?: string;
+  @IsOptional() @IsString() @MaxLength(180) locationTitle?: string;
+  @IsOptional() @IsString() @MaxLength(1200) locationText?: string;
+  @IsOptional() @IsString() @MaxLength(180) ctaTitle?: string;
+  @IsOptional() @IsString() @MaxLength(1200) ctaText?: string;
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteTextItemDto)
+  pillars?: WebsiteTextItemDto[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteTextItemDto)
+  why?: WebsiteTextItemDto[];
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(12)
+  @ValidateNested({ each: true })
+  @Type(() => WebsiteTextItemDto)
+  process?: WebsiteTextItemDto[];
+}
+
+class WebsiteTextItemDto {
+  @IsString() @MaxLength(180) title!: string;
+  @IsString() @MaxLength(1200) text!: string;
+}
+
 export class UpdateWebsiteContentDto {
   @IsArray()
   @ArrayMaxSize(60)
@@ -72,4 +116,8 @@ export class UpdateWebsiteContentDto {
   @ValidateNested({ each: true })
   @Type(() => WebsiteProjectDto)
   projects!: WebsiteProjectDto[];
+
+  @ValidateNested()
+  @Type(() => WebsiteLandingDto)
+  landing!: WebsiteLandingDto;
 }

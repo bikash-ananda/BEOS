@@ -7,6 +7,7 @@
   | 'TRAVEL'
   | 'SOFTWARE'
   | 'PERMITS'
+  | 'ELECTRONIC_COMPONENT'
   | 'OVERHEAD'
   | 'OTHER';
 

@@ -27,8 +27,38 @@ export interface WebsiteProject {
   published?: boolean;
 }
 
+export interface WebsiteLandingContent {
+  heroEyebrow?: string;
+  heroTitle?: string;
+  heroDescription?: string;
+  heroPrimary?: string;
+  heroSecondary?: string;
+  heroImage?: string;
+  aboutTitle?: string;
+  aboutDescription?: string;
+  mission?: string;
+  vision?: string;
+  servicesTitle?: string;
+  servicesLead?: string;
+  whyTitle?: string;
+  processTitle?: string;
+  locationTitle?: string;
+  locationText?: string;
+  ctaTitle?: string;
+  ctaText?: string;
+  pillars?: WebsiteTextItem[];
+  why?: WebsiteTextItem[];
+  process?: WebsiteTextItem[];
+}
+
+export interface WebsiteTextItem {
+  title: string;
+  text: string;
+}
+
 export interface WebsiteContentData {
   initialized: boolean;
   teamMembers: WebsiteTeamMember[];
   projects: WebsiteProject[];
+  landing: WebsiteLandingContent;
 }

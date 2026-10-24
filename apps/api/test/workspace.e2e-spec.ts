@@ -8,7 +8,9 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap/configure-app';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { PasswordService } from '../src/auth/password.service';
 import { IdentitySeedService } from '../src/rbac/identity-seed.service';
+import { createPasswordAdmin } from './helpers/password-admin';
 
 const adminEmail = 'workspace-e2e-admin@example.test';
 const employeeEmail = 'workspace-e2e-employee@example.test';
@@ -49,11 +51,16 @@ describe('Workspace files, notifications, and audit (e2e)', () => {
     await app.init();
     prisma = app.get(PrismaService);
     await cleanup();
-    await app.get(IdentitySeedService).bootstrapAdmin({
-      email: adminEmail,
-      fullName: 'Workspace E2E Admin',
-      password,
-    });
+    await createPasswordAdmin(
+      prisma,
+      app.get(IdentitySeedService),
+      app.get(PasswordService),
+      {
+        email: adminEmail,
+        fullName: 'Workspace E2E Admin',
+        password,
+      },
+    );
   });
 
   afterAll(async () => {

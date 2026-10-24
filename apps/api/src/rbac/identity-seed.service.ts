@@ -1,4 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+} from '@nestjs/common';
 import argon2 from 'argon2';
 import { randomBytes } from 'node:crypto';
 import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
@@ -48,6 +52,12 @@ export class IdentitySeedService {
   }
 
   async bootstrapAdmin(input: BootstrapAdminInput) {
+    const email = input.email.trim().toLowerCase();
+    if (email !== SUPER_ADMIN_EMAIL) {
+      throw new BadRequestException(
+        'The Super Admin role is reserved for the designated administrator account',
+      );
+    }
     await this.seedRbac();
 
     const role = await this.prisma.role.findUniqueOrThrow({
@@ -59,7 +69,6 @@ export class IdentitySeedService {
       timeCost: 2,
       parallelism: 1,
     });
-    const email = input.email.trim().toLowerCase();
     if (await this.prisma.user.findUnique({ where: { email } })) {
       throw new ConflictException('An account already exists for this email');
     }

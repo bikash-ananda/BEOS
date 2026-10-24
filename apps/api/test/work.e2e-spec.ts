@@ -7,7 +7,9 @@ import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap/configure-app';
 import { PrismaService } from '../src/prisma/prisma.service';
+import { PasswordService } from '../src/auth/password.service';
 import { IdentitySeedService } from '../src/rbac/identity-seed.service';
+import { createPasswordAdmin } from './helpers/password-admin';
 
 const emails = [
   'work-e2e-admin@example.test',
@@ -57,9 +59,12 @@ describe('Meetings and tasks (e2e)', () => {
     await app.listen(0, '127.0.0.1');
     prisma = app.get(PrismaService);
     await cleanup();
-    await app
-      .get(IdentitySeedService)
-      .bootstrapAdmin({ email: emails[0], fullName: 'Work Admin', password });
+    await createPasswordAdmin(
+      prisma,
+      app.get(IdentitySeedService),
+      app.get(PasswordService),
+      { email: emails[0], fullName: 'Work Admin', password },
+    );
     admin = request.agent(app.getHttpServer());
     alice = request.agent(app.getHttpServer());
     bob = request.agent(app.getHttpServer());

@@ -22,9 +22,37 @@ type KnowledgeRow = {
 type SearchDocument = Omit<PublicKnowledgeSource, 'score'>;
 
 const STOP_WORDS = new Set([
-  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'how',
-  'i', 'in', 'is', 'it', 'me', 'of', 'on', 'or', 'our', 'the', 'to', 'we',
-  'what', 'when', 'where', 'which', 'who', 'with', 'you', 'your',
+  'a',
+  'an',
+  'and',
+  'are',
+  'as',
+  'at',
+  'be',
+  'by',
+  'for',
+  'from',
+  'how',
+  'i',
+  'in',
+  'is',
+  'it',
+  'me',
+  'of',
+  'on',
+  'or',
+  'our',
+  'the',
+  'to',
+  'we',
+  'what',
+  'when',
+  'where',
+  'which',
+  'who',
+  'with',
+  'you',
+  'your',
 ]);
 
 const CONTACT_SOURCE: SearchDocument = {
@@ -87,7 +115,9 @@ export class PublicKnowledgeService {
         .slice(0, 5)
         .filter(({ score }) => score > 0.12);
     } catch {
-      this.logger.warn('Semantic search is unavailable; using keyword retrieval.');
+      this.logger.warn(
+        'Semantic search is unavailable; using keyword retrieval.',
+      );
       return this.keywordSearch(query, documents, feedback);
     }
   }
@@ -258,7 +288,9 @@ export class PublicKnowledgeService {
         const documentTerms = new Set(
           this.searchTerms(`${document.title}\n${document.content}`),
         );
-        const matches = [...terms].filter((term) => documentTerms.has(term)).length;
+        const matches = [...terms].filter((term) =>
+          documentTerms.has(term),
+        ).length;
         return {
           ...document,
           score: matches / terms.size + (feedback.get(document.id) ?? 0),
@@ -270,16 +302,23 @@ export class PublicKnowledgeService {
   }
 
   private searchTerms(value: string): string[] {
-    const words: string[] = value
-      .normalize('NFKC')
-      .toLowerCase()
-      .match(/[\p{L}\p{N}]+/gu) ?? [];
+    const words: string[] =
+      value
+        .normalize('NFKC')
+        .toLowerCase()
+        .match(/[\p{L}\p{N}]+/gu) ?? [];
     return words.flatMap<string>((word) => {
       if (STOP_WORDS.has(word)) return [];
-      if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(word)) {
+      if (
+        /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+          word,
+        )
+      ) {
         const characters: string[] = Array.from(word);
         return characters.length > 1
-          ? characters.slice(0, -1).map((character, index) => character + characters[index + 1])
+          ? characters
+              .slice(0, -1)
+              .map((character, index) => character + characters[index + 1])
           : characters;
       }
       return [word];
@@ -326,4 +365,3 @@ export class PublicKnowledgeService {
       : '';
   }
 }
-

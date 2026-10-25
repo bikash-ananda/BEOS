@@ -34,6 +34,7 @@ class WebsiteProjectDto {
   @IsString() @MaxLength(80) id!: string;
   @IsString() @MaxLength(160) title!: string;
   @IsString() @MaxLength(180) category!: string;
+  @IsOptional() @IsString() @MaxLength(180) client?: string;
   @IsString() @MaxLength(1600) description!: string;
   @IsArray()
   @ArrayMaxSize(12)

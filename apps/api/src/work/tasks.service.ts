@@ -6,7 +6,6 @@ import { WorkspaceEventsService } from '../live/workspace-events.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProjectsService } from '../projects/projects.service';
-import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
 import {
   CreateTaskCommentDto,
   CreateTaskDto,
@@ -16,48 +15,7 @@ import {
 } from './dto/work.dto';
 import { WorkAccessService } from './work-access.service';
 
-
-type PersonRecord = { id: string; fullName: string; email: string };
-type TaskRelations = {
-  createdById?: string | null;
-  createdBy: PersonRecord;
-  assignees: Array<{ user: PersonRecord }>;
-  comments?: Array<{ author: PersonRecord | null; authorId?: string | null }>;
-};
-
-function redactPerson(person: PersonRecord | null, canSeeSuperAdmin: boolean) {
-  if (!person || (!canSeeSuperAdmin && person.email.toLowerCase() === SUPER_ADMIN_EMAIL)) {
-    return null;
-  }
-  return { id: person.id, fullName: person.fullName };
-}
-
-function redactTask<T extends TaskRelations>(task: T, canSeeSuperAdmin: boolean) {
-  const createdBy = redactPerson(task.createdBy, canSeeSuperAdmin);
-  return {
-    ...task,
-    createdBy,
-    ...(task.createdById !== undefined && { createdById: createdBy ? task.createdById : null }),
-    assignees: task.assignees.filter(({ user: assignee }) =>
-      canSeeSuperAdmin || assignee.email.toLowerCase() !== SUPER_ADMIN_EMAIL,
-    ).map(({ user: assignee, ...assignment }) => ({
-      ...assignment,
-      user: redactPerson(assignee, canSeeSuperAdmin),
-    })),
-    ...(task.comments && {
-      comments: task.comments.map((comment) => {
-        const author = redactPerson(comment.author, canSeeSuperAdmin);
-        return {
-          ...comment,
-          author,
-          ...(comment.authorId !== undefined && { authorId: author ? comment.authorId : null }),
-        };
-      }),
-    }),
-  };
-}
-
-const person = { select: { id: true, fullName: true, email: true } } as const;
+const person = { select: { id: true, fullName: true } } as const;
 const taskInclude = {
   createdBy: person,
   assignees: {
@@ -154,21 +112,15 @@ export class TasksService {
       }),
       this.prisma.workTask.count({ where }),
     ]);
-    return {
-      items: items.map((item) => redactTask(item, user.roles.includes('Super Admin'))),
-      total,
-      page: query.page,
-      limit: query.limit,
-    };
+    return { items, total, page: query.page, limit: query.limit };
   }
 
   async get(user: AuthenticatedUser, id: string) {
     await this.access.assertTask(user, id);
-    const task = await this.prisma.workTask.findUniqueOrThrow({
+    return this.prisma.workTask.findUniqueOrThrow({
       where: { id },
       include: taskInclude,
     });
-    return redactTask(task, user.roles.includes('Super Admin'));
   }
 
   async create(
@@ -347,10 +299,7 @@ export class TasksService {
         meetingId: task.meetingId ?? undefined,
       },
     );
-    return {
-      ...comment,
-      author: redactPerson(comment.author, user.roles.includes('Super Admin')),
-    };
+    return comment;
   }
 
   async linkFile(user: AuthenticatedUser, id: string, input: LinkFileDto) {
@@ -412,3 +361,4 @@ export class TasksService {
     return [...new Set([creatorId, ...assigneeIds])];
   }
 }
+

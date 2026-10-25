@@ -1,11 +1,10 @@
-﻿import {
+import {
   BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth-user';
-import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import {
@@ -39,7 +38,7 @@ export class ProjectTeamService {
       throw new ForbiddenException('Hourly cost requires finance access');
     }
     const target = await this.prisma.user.findFirst({
-      where: { id: input.userId, isActive: true, email: { not: SUPER_ADMIN_EMAIL } },
+      where: { id: input.userId, isActive: true },
       select: { id: true },
     });
     if (!target) throw new BadRequestException('User not found');
@@ -209,3 +208,4 @@ export class ProjectTeamService {
     return { deleted: true };
   }
 }
+

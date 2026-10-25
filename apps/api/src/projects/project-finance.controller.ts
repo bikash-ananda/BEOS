@@ -17,12 +17,10 @@ import { PERMISSION_KEYS } from '../rbac/permissions';
 import {
   CreateBudgetLineDto,
   CreateExpenseDto,
-  CreateExpenseAdjustmentDto,
   CreateRevenueDto,
   ExpenseDecisionDto,
   ExpenseListQueryDto,
   UpdateBudgetLineDto,
-  UpdateExpenseDto,
   UpdateRevenueDto,
 } from './project.dto';
 import { ProjectFinanceService } from './project-finance.service';
@@ -111,34 +109,6 @@ export class ProjectFinanceController {
     return this.finance.addExpense(user, projectId, input, request.ip);
   }
 
-  @Patch('expenses/:expenseId')
-  @RequirePermissions(PERMISSION_KEYS.projectsRead, PERMISSION_KEYS.projectsWrite)
-  updateExpense(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('projectId') projectId: string,
-    @Param('expenseId') expenseId: string,
-    @Body() input: UpdateExpenseDto,
-    @Req() request: Request,
-  ) {
-    return this.finance.updateExpense(user, projectId, expenseId, input, request.ip);
-  }
-
-  @Post('expenses/:expenseId/adjustments')
-  @RequirePermissions(
-    PERMISSION_KEYS.projectsRead,
-    PERMISSION_KEYS.projectsFinance,
-    PERMISSION_KEYS.projectsApprove,
-  )
-  adjustExpense(
-    @CurrentUser() user: AuthenticatedUser,
-    @Param('projectId') projectId: string,
-    @Param('expenseId') expenseId: string,
-    @Body() input: CreateExpenseAdjustmentDto,
-    @Req() request: Request,
-  ) {
-    return this.finance.adjustApprovedExpense(user, projectId, expenseId, input, request.ip);
-  }
-
   @Post('expenses/:expenseId/decision')
   @RequirePermissions(
     PERMISSION_KEYS.projectsRead,
@@ -216,3 +186,4 @@ export class ProjectFinanceController {
     return this.finance.removeRevenue(user, projectId, revenueId, request.ip);
   }
 }
+

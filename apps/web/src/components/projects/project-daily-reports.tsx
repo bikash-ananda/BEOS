@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, ClipboardCheck, Pencil, Plus, Save } from "lucide-react";
+import { AlertTriangle, CalendarDays, ClipboardCheck, History, Pencil, Plus, Save } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -79,17 +79,41 @@ export function ProjectDailyReports({
                 <article className="project-daily-card">
                   <div className="project-daily-card-top">
                     <span className="project-daily-date"><CalendarDays /> {formatReportDate(report.reportDate)}</span>
-                    <span className="project-daily-progress">{report.progressPercent}% progress</span>
+                    <span className="project-daily-progress">Reported {report.reportedProgress ?? report.progressPercent}%</span>
+                    {report.calculatedProgress !== undefined && (
+                      <span className="project-daily-calculated">Calculated {report.calculatedProgress}%</span>
+                    )}
                     {canWrite && !closed && (report.createdById === userId || canManage) && !editing && (
                       <Button variant="quiet" type="button" onClick={() => setEditing(report)}><Pencil /> Edit update</Button>
                     )}
                   </div>
-                  <div className="project-daily-meter" role="progressbar" aria-label={`Reported progress ${report.progressPercent}%`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={report.progressPercent}><span style={{ width: `${report.progressPercent}%` }} /></div>
-                  <p className="project-daily-author">Reported by {report.createdBy.fullName}</p>
+                  <div className="project-daily-progress-pair">
+                    <div>
+                      <span>Reported</span>
+                      <div className="project-daily-meter" role="progressbar" aria-label={`Reported progress ${report.progressPercent}%`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={report.progressPercent}><span style={{ width: `${report.progressPercent}%` }} /></div>
+                    </div>
+                    {report.calculatedProgress !== undefined && (
+                      <div>
+                        <span>Task and milestone evidence · {report.progressBasis}</span>
+                        <div className="project-daily-meter project-daily-meter-calculated" role="progressbar" aria-label={`Calculated progress ${report.calculatedProgress}%`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={report.calculatedProgress}><span style={{ width: `${report.calculatedProgress}%` }} /></div>
+                      </div>
+                    )}
+                  </div>
+                  <p className="project-daily-author">{report.createdBy ? `Reported by ${report.createdBy.fullName}` : "Reported by project team"}</p>
                   <div className="project-daily-copy">
                     <div><h3>Work completed</h3><p>{report.workCompleted}</p></div>
                     <div><h3>Next shift plan</h3><p>{report.nextDayPlan || "No next shift plan recorded."}</p></div>
                   </div>
+                  {report.analysisSummary && (
+                    <aside className={`project-daily-analysis risk-${(report.riskLevel ?? "LOW").toLowerCase()}`}>
+                      <AlertTriangle aria-hidden="true" />
+                      <div>
+                        <strong>{report.riskLevel === "HIGH" ? "High priority review" : report.riskLevel === "MEDIUM" ? "Manager review suggested" : "Progress analysis"}</strong>
+                        <p>{report.analysisSummary}</p>
+                        {!!report.riskFlags?.length && <ul>{report.riskFlags.map((flag) => <li key={flag}>{flag.replaceAll("_", " ").toLowerCase()}</li>)}</ul>}
+                      </div>
+                    </aside>
+                  )}
                   <div className="project-daily-details">
                     {report.laborCount != null && <span>{report.laborCount} people on site</span>}
                     {report.weather && <span>{report.weather}</span>}
@@ -97,6 +121,7 @@ export function ProjectDailyReports({
                     {report.blockers && <div className="journal-warning"><strong>Blockers</strong><p>{report.blockers}</p></div>}
                     {report.safetyNotes && <div><strong>Safety</strong><p>{report.safetyNotes}</p></div>}
                   </div>
+                  <DailyReportHistory projectId={projectId} reportId={report.id} />
                 </article>
               </li>
             ))}
@@ -108,6 +133,47 @@ export function ProjectDailyReports({
         )}
       </QueryGate>
     </section>
+  );
+}
+
+
+type ReportRevision = {
+  before: { progressPercent?: number; workCompleted?: string; nextDayPlan?: string } | null;
+  after: { progressPercent?: number; workCompleted?: string; nextDayPlan?: string } | null;
+};
+type ReportHistory = {
+  items: Array<{
+    id: string;
+    action: string;
+    createdAt: string;
+    actor: { fullName: string } | null;
+    revision: ReportRevision | null;
+  }>;
+};
+
+function DailyReportHistory({ projectId, reportId }: { projectId: string; reportId: string }) {
+  const [open, setOpen] = useState(false);
+  const history = useQuery({
+    queryKey: ["projects", projectId, "daily-reports", reportId, "history"],
+    queryFn: () => apiFetch<ReportHistory>(`/projects/${projectId}/daily-reports/${reportId}/history`),
+    enabled: open,
+  });
+  return (
+    <details className="project-daily-history" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary><History aria-hidden="true" /> Revision history</summary>
+      {open && history.isPending && <p>Loading revision history…</p>}
+      {open && history.isError && <p role="alert">Revision history could not be loaded.</p>}
+      {open && history.data?.items.length === 0 && <p>No revisions recorded.</p>}
+      {open && history.data?.items.map((event) => (
+        <article key={event.id}>
+          <time dateTime={event.createdAt}>{new Intl.DateTimeFormat("en-NP", { dateStyle: "medium", timeStyle: "short" }).format(new Date(event.createdAt))}</time>
+          <strong>{event.action.endsWith("created") ? "Created" : "Revised"} by {event.actor?.fullName ?? "project team"}</strong>
+          {event.revision?.before && event.revision.after && (
+            <p>Reported progress: {event.revision.before.progressPercent}% → {event.revision.after.progressPercent}%</p>
+          )}
+        </article>
+      ))}
+    </details>
   );
 }
 

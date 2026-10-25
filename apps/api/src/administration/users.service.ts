@@ -26,16 +26,22 @@ export class UsersService {
     private readonly email: OtpEmailService,
   ) {}
 
-  async list(query: ListQueryDto) {
+  async list(query: ListQueryDto, viewer: AuthenticatedUser) {
     const search = query.search?.trim();
-    const where: Prisma.UserWhereInput = search
-      ? {
-          OR: [
-            { fullName: { contains: search, mode: 'insensitive' } },
-            { email: { contains: search, mode: 'insensitive' } },
-          ],
-        }
-      : {};
+    const hideSuperAdmin = !viewer.permissions.includes('roles.manage');
+    const where: Prisma.UserWhereInput = {
+      ...(hideSuperAdmin && {
+        NOT: { email: { equals: SUPER_ADMIN_EMAIL, mode: 'insensitive' } },
+      }),
+      ...(search
+        ? {
+            OR: [
+              { fullName: { contains: search, mode: 'insensitive' } },
+              { email: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.user.findMany({
         where,

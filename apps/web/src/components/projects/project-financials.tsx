@@ -52,6 +52,8 @@ export function ProjectFinancials({
   const [showBudgetForm, setShowBudgetForm] = useState(false);
   const [showExpenseForm, setShowExpenseForm] = useState(false);
   const [showRevenueForm, setShowRevenueForm] = useState(false);
+  const [editingExpense, setEditingExpense] = useState<ProjectExpense | null>(null);
+  const [adjustmentTarget, setAdjustmentTarget] = useState<ProjectExpense | null>(null);
   const budget = useQuery({
     queryKey: ["projects", projectId, "budget"],
     queryFn: () =>
@@ -104,6 +106,24 @@ export function ProjectFinancials({
       setShowExpenseForm(false);
       await refresh();
     },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const updateExpense = useMutation({
+    mutationFn: ({ expenseId, value }: { expenseId: string; value: Record<string, unknown> }) =>
+      apiFetch<ProjectExpense>(`/projects/${projectId}/expenses/${expenseId}`, { method: "PATCH", ...jsonBody(value) }),
+    onSuccess: async () => { toast.success("Pending cost updated"); setEditingExpense(null); await refresh(); },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const removeExpense = useMutation({
+    mutationFn: (expenseId: string) =>
+      apiFetch(`/projects/${projectId}/expenses/${expenseId}`, { method: "DELETE" }),
+    onSuccess: async () => { toast.success("Pending cost removed"); await refresh(); },
+    onError: (error: Error) => toast.error(error.message),
+  });
+  const adjustExpense = useMutation({
+    mutationFn: ({ expenseId, value }: { expenseId: string; value: Record<string, unknown> }) =>
+      apiFetch<ProjectExpense>(`/projects/${projectId}/expenses/${expenseId}/adjustments`, { method: "POST", ...jsonBody(value) }),
+    onSuccess: async () => { toast.success("Accounting adjustment recorded as a separate entry"); setAdjustmentTarget(null); await refresh(); },
     onError: (error: Error) => toast.error(error.message),
   });
   const decideExpense = useMutation({
@@ -256,12 +276,22 @@ export function ProjectFinancials({
                     <Plus /> Submit cost
                   </Button>
                 </header>
-                {showExpenseForm && (
+                {(showExpenseForm || editingExpense) && (
                   <ExpenseForm
+                    initial={editingExpense ?? undefined}
                     budgetLines={budget.data ?? []}
-                    pending={addExpense.isPending}
-                    onCancel={() => setShowExpenseForm(false)}
-                    onSave={(value) => addExpense.mutate(value)}
+                    pending={addExpense.isPending || updateExpense.isPending}
+                    onCancel={() => { setShowExpenseForm(false); setEditingExpense(null); }}
+                    onSave={(value) => editingExpense
+                      ? updateExpense.mutate({ expenseId: editingExpense.id, value })
+                      : addExpense.mutate(value)}
+                  />
+                )}
+                {adjustmentTarget && (
+                  <ExpenseAdjustmentForm
+                    pending={adjustExpense.isPending}
+                    onCancel={() => setAdjustmentTarget(null)}
+                    onSave={(value) => adjustExpense.mutate({ expenseId: adjustmentTarget.id, value })}
                   />
                 )}
                 <QueryGate queries={[expenses]} label="Project costs">
@@ -285,6 +315,19 @@ export function ProjectFinancials({
                               {expense.status.toLowerCase()}
                             </small>
                           </span>
+                          {canEdit && expense.status === "PENDING" && (
+                            <span className="project-expense-actions">
+                              <Button type="button" variant="quiet" onClick={() => { setShowExpenseForm(false); setEditingExpense(expense); }}>Edit pending</Button>
+                              <Button type="button" variant="quiet" disabled={removeExpense.isPending} onClick={() => {
+                                if (window.confirm("Remove this pending cost entry?")) removeExpense.mutate(expense.id);
+                              }}>Remove</Button>
+                            </span>
+                          )}
+                          {canApprove && expense.status === "APPROVED" && !expense.reference?.startsWith("ADJUSTMENT:") && (
+                            <span className="project-expense-actions">
+                              <Button type="button" variant="quiet" onClick={() => { setShowExpenseForm(false); setEditingExpense(null); setAdjustmentTarget(expense); }}>Record adjustment</Button>
+                            </span>
+                          )}
                           {canApprove &&
                             expense.status === "PENDING" &&
                             expense.submittedById !== userId && (
@@ -455,11 +498,13 @@ function BudgetForm({
 }
 
 function ExpenseForm({
+  initial,
   budgetLines,
   pending,
   onCancel,
   onSave,
 }: {
+  initial?: ProjectExpense;
   budgetLines: ProjectBudgetLine[];
   pending: boolean;
   onCancel: () => void;
@@ -487,16 +532,16 @@ function ExpenseForm({
     >
       <label className="field">
         <span>Description</span>
-        <input name="description" required minLength={2} maxLength={300} />
+        <input name="description" required minLength={2} maxLength={300} defaultValue={initial?.description ?? ""} />
       </label>
       <div className="project-form-grid">
         <label className="field">
           <span>Category</span>
-          <CategorySelect />
+          <CategorySelect value={initial?.category} />
         </label>
         <label className="field">
           <span>Amount (NPR)</span>
-          <input name="amount" type="number" min="0.01" step="0.01" required />
+          <input name="amount" type="number" min="0.01" step="0.01" required defaultValue={initial?.amount ?? ""} />
         </label>
         <label className="field">
           <span>Incurred on</span>
@@ -504,18 +549,18 @@ function ExpenseForm({
             name="incurredOn"
             type="date"
             required
-            defaultValue={new Date().toISOString().slice(0, 10)}
+            defaultValue={initial?.incurredOn ? new Date(initial.incurredOn).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10)}
           />
         </label>
         <label className="field">
           <span>Vendor</span>
-          <input name="vendor" maxLength={160} />
+          <input name="vendor" maxLength={160} defaultValue={initial?.vendor ?? ""} />
         </label>
       </div>
       {budgetLines.length > 0 && (
         <label className="field">
           <span>Budget line</span>
-          <select name="budgetLineId">
+          <select name="budgetLineId" defaultValue={initial?.budgetLineId ?? ""}>
             <option value="">No linked line</option>
             {budgetLines.map((line) => (
               <option key={line.id} value={line.id}>
@@ -525,7 +570,27 @@ function ExpenseForm({
           </select>
         </label>
       )}
-      <FormActions pending={pending} onCancel={onCancel} label="Submit cost" />
+      <FormActions pending={pending} onCancel={onCancel} label={initial ? "Save pending changes" : "Submit cost"} />
+    </form>
+  );
+}
+
+function ExpenseAdjustmentForm({ pending, onCancel, onSave }: {
+  pending: boolean;
+  onCancel: () => void;
+  onSave: (value: Record<string, unknown>) => void;
+}) {
+  return (
+    <form className="project-inline-form" onSubmit={(event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const form = new FormData(event.currentTarget);
+      onSave({ amount: Number(form.get("amount")), reason: String(form.get("reason") ?? "").trim() });
+    }}>
+      <h3>Accounting adjustment</h3>
+      <p>Enter a positive or negative correction. The approved cost stays unchanged and this creates a separate audited entry.</p>
+      <label className="field"><span>Adjustment amount (NPR; negative reduces the cost)</span><input name="amount" type="number" step="0.01" min="-999999999999" max="999999999999" required /></label>
+      <label className="field"><span>Reason</span><textarea name="reason" minLength={3} maxLength={500} required rows={3} /></label>
+      <FormActions pending={pending} onCancel={onCancel} label="Record adjustment" />
     </form>
   );
 }
@@ -587,9 +652,9 @@ function RevenueForm({
   );
 }
 
-function CategorySelect() {
+function CategorySelect({ value }: { value?: ProjectCostCategory }) {
   return (
-    <select name="category">
+    <select name="category" defaultValue={value ?? "MATERIAL"}>
       {categories.map((category) => (
         <option key={category.value} value={category.value}>
           {category.label}

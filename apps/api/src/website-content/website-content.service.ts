@@ -85,6 +85,14 @@ export class WebsiteContentService {
         'Website hero image must use an uploaded or local image',
       );
     }
+    if (
+      input.landing.logoImage &&
+      !publishedImagePath.test(input.landing.logoImage)
+    ) {
+      throw new BadRequestException(
+        'Website logo must use an uploaded or local image',
+      );
+    }
     for (const item of [...input.teamMembers, ...input.projects]) {
       const imagePaths = [
         'image' in item ? item.image : undefined,

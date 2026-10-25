@@ -275,3 +275,19 @@
   .mitra-portfolio-toolbar button,
   .is-spinning { animation: none; transition: none; }
 }
+
+.website-logo-editor { max-width: 48rem; }
+.website-logo-preview { position: relative; display: grid; width: min(100%, 20rem); min-height: 7rem; place-items: center; overflow: hidden; border: 1px solid var(--line); background: #fff; padding: .75rem; }
+.website-logo-preview img { object-fit: contain; }
+.website-logo-preview button { position: absolute; inset-block-start: .4rem; inset-inline-end: .4rem; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border: 0; border-radius: 50%; background: #102b45; color: #fff; }
+.s-logo-mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: inherit; }
+.s-footer-brand { display: flex; align-items: center; gap: .65rem; }
+.s-footer-logo { display: inline-grid; width: 2rem; height: 2rem; flex: none; place-items: center; overflow: hidden; border-radius: .4rem; background: #fff; color: #102b45; }
+.s-footer-logo img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 640px) {
+  .website-editor-fields { grid-template-columns: minmax(0, 1fr); }
+  .website-editor-fields > * { min-width: 0; }
+  .website-landing-footer { flex-wrap: wrap; align-items: stretch; }
+  .website-landing-footer > * { min-height: 2.75rem; }
+  .website-content-panel, .website-content-panel * { overflow-wrap: anywhere; }
+}

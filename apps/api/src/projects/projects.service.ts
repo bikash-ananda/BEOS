@@ -6,6 +6,7 @@
 } from '@nestjs/common';
 import { Prisma, ProjectStatus } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
+import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { analyzeProject } from './project-analytics';
@@ -115,16 +116,22 @@ export class ProjectsService {
           manager: { select: personSelect },
           customer: { select: { id: true, name: true } },
           milestones: { select: { status: true, weight: true } },
+          tasks: { select: { status: true } },
         },
       }),
       this.prisma.project.count({ where }),
     ]);
     const showMoney = this.canSeeFinance(user);
     const now = new Date();
-    const items = rows.map(({ milestones, contractValue, ...row }) => ({
+    const items = rows.map(({ milestones, tasks, contractValue, ...row }) => ({
       ...row,
+      manager:
+        !user.roles.includes('Super Admin') &&
+        row.manager?.email.toLowerCase() === SUPER_ADMIN_EMAIL
+          ? null
+          : row.manager,
       ...(showMoney ? { contractValue: contractValue.toNumber() } : {}),
-      progressPercent: milestoneProgress(milestones),
+      progressPercent: projectProgress(milestones, tasks),
       isLate:
         row.status === 'ACTIVE' &&
         row.plannedEnd !== null &&
@@ -133,10 +140,110 @@ export class ProjectsService {
     return { items, total, page: query.page, limit: query.limit };
   }
 
+  async portfolio(user: AuthenticatedUser, query: ProjectListQueryDto) {
+    const search = query.search?.trim();
+    const where: Prisma.ProjectWhereInput = {
+      AND: [
+        this.visibleWhere(user),
+        { archivedAt: null },
+        ...(query.status ? [{ status: query.status }] : []),
+        ...(query.type ? [{ type: query.type }] : []),
+        ...(query.managerId ? [{ managerId: query.managerId }] : []),
+        ...(query.customerId ? [{ customerId: query.customerId }] : []),
+        ...(search
+          ? [
+              {
+                OR: [
+                  { name: { contains: search, mode: 'insensitive' as const } },
+                  { code: { contains: search, mode: 'insensitive' as const } },
+                ],
+              },
+            ]
+          : []),
+      ],
+    };
+    const rows = await this.prisma.project.findMany({
+      where,
+      orderBy: { updatedAt: 'desc' },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        status: true,
+        plannedEnd: true,
+        contractValue: true,
+        manager: { select: personSelect },
+        milestones: { select: { status: true, weight: true } },
+        tasks: { select: { status: true, dueAt: true } },
+        expenses: { select: { status: true, amount: true } },
+      },
+    });
+    const now = new Date();
+    const canSeeFinance = this.canSeeFinance(user);
+    const projects = rows.map((row) => ({
+      id: row.id,
+      code: row.code,
+      name: row.name,
+      status: row.status,
+      plannedEnd: row.plannedEnd,
+      manager:
+        !user.roles.includes('Super Admin') &&
+        row.manager.email.toLowerCase() === SUPER_ADMIN_EMAIL
+          ? null
+          : { id: row.manager.id, fullName: row.manager.fullName },
+      progressPercent: projectProgress(
+        row.milestones,
+        row.tasks.map(({ status }) => ({ status })),
+      ),
+      overdueTasks: row.tasks.filter(
+        (task) =>
+          task.dueAt !== null &&
+          task.dueAt < now &&
+          task.status !== 'COMPLETED' &&
+          task.status !== 'CANCELLED',
+      ).length,
+      isLate:
+        row.status === 'ACTIVE' &&
+        row.plannedEnd !== null &&
+        row.plannedEnd < now,
+      pendingCosts: row.expenses.filter((expense) => expense.status === 'PENDING').length,
+      approvedCosts: row.expenses.filter((expense) => expense.status === 'APPROVED').length,
+      ...(canSeeFinance
+        ? {
+            pendingCostAmount: row.expenses
+              .filter((expense) => expense.status === 'PENDING')
+              .reduce((total, expense) => total + expense.amount.toNumber(), 0),
+            approvedCostAmount: row.expenses
+              .filter((expense) => expense.status === 'APPROVED')
+              .reduce((total, expense) => total + expense.amount.toNumber(), 0),
+            contractValue: row.contractValue.toNumber(),
+          }
+        : {}),
+    }));
+    const summary = {
+      totalProjects: projects.length,
+      activeProjects: projects.filter((project) => project.status === 'ACTIVE').length,
+      onHoldProjects: projects.filter((project) => project.status === 'ON_HOLD').length,
+      completedProjects: projects.filter((project) => project.status === 'COMPLETED').length,
+      overdueProjects: projects.filter((project) => project.isLate).length,
+      overdueTasks: projects.reduce((total, project) => total + project.overdueTasks, 0),
+      pendingCosts: projects.reduce((total, project) => total + project.pendingCosts, 0),
+      approvedCosts: projects.reduce((total, project) => total + project.approvedCosts, 0),
+      ...(canSeeFinance
+        ? {
+            pendingCostAmount: projects.reduce((total, project) => total + (project.pendingCostAmount ?? 0), 0),
+            approvedCostAmount: projects.reduce((total, project) => total + (project.approvedCostAmount ?? 0), 0),
+          }
+        : {}),
+    };
+    return { summary, projects, canSeeFinance };
+  }
+
   async people(user: AuthenticatedUser, query: ListQueryDto) {
     const search = query.search?.trim();
     const where: Prisma.UserWhereInput = {
       isActive: true,
+      email: { not: SUPER_ADMIN_EMAIL },
       ...(!user.permissions.includes('projects.manage') &&
         user.branch && { branchId: user.branch.id }),
       ...(search && {
@@ -193,13 +300,30 @@ export class ProjectsService {
     });
     const { contractValue, members, ...rest } = project;
     const showMoney = this.canSeeFinance(user);
+    const canSeeSuperAdmin = user.roles.includes('Super Admin');
+    const hiddenManager =
+      !canSeeSuperAdmin &&
+      project.manager?.email.toLowerCase() === SUPER_ADMIN_EMAIL;
+    const hiddenCreator =
+      !canSeeSuperAdmin &&
+      project.createdBy.email.toLowerCase() === SUPER_ADMIN_EMAIL;
     return {
       ...rest,
+      ...(hiddenManager ? { managerId: null } : {}),
+      ...(hiddenCreator ? { createdById: null } : {}),
+      manager: hiddenManager ? null : project.manager,
+      createdBy: hiddenCreator ? null : project.createdBy,
       ...(showMoney ? { contractValue: contractValue.toNumber() } : {}),
-      members: members.map(({ hourlyCost, ...member }) => ({
-        ...member,
-        ...(showMoney ? { hourlyCost: hourlyCost?.toNumber() ?? null } : {}),
-      })),
+      members: members
+        .filter(
+          ({ user: member }) =>
+            canSeeSuperAdmin ||
+            member.email.toLowerCase() !== SUPER_ADMIN_EMAIL,
+        )
+        .map(({ hourlyCost, ...member }) => ({
+          ...member,
+          ...(showMoney ? { hourlyCost: hourlyCost?.toNumber() ?? null } : {}),
+        })),
       progressPercent: milestoneProgress(project.milestones),
     };
   }
@@ -479,7 +603,7 @@ export class ProjectsService {
   }) {
     if (input.managerId) {
       const manager = await this.prisma.user.findFirst({
-        where: { id: input.managerId, isActive: true },
+        where: { id: input.managerId, isActive: true, email: { not: SUPER_ADMIN_EMAIL } },
         select: { id: true },
       });
       if (!manager) throw new BadRequestException('Project manager not found');
@@ -512,14 +636,28 @@ function toDate(value?: string): Date | undefined {
   return value ? new Date(value) : undefined;
 }
 
-function milestoneProgress(
+function projectProgress(
   milestones: { status: string; weight: number }[],
+  tasks: { status: string }[],
 ): number {
-  const live = milestones.filter((m) => m.status !== 'CANCELLED');
-  const total = live.reduce((s, m) => s + Math.max(m.weight, 0), 0);
-  if (total === 0) return 0;
-  const done = live
-    .filter((m) => m.status === 'COMPLETED')
-    .reduce((s, m) => s + Math.max(m.weight, 0), 0);
-  return Math.round((done / total) * 10000) / 100;
+  const liveMilestones = milestones.filter((item) => item.status !== 'CANCELLED');
+  const weight = liveMilestones.reduce(
+    (total, item) => total + Math.max(item.weight, 0),
+    0,
+  );
+  const completedWeight = liveMilestones
+    .filter((item) => item.status === 'COMPLETED')
+    .reduce((total, item) => total + Math.max(item.weight, 0), 0);
+  const liveTasks = tasks.filter((item) => item.status !== 'CANCELLED');
+  const completedTasks = liveTasks.filter(
+    (item) => item.status === 'COMPLETED',
+  ).length;
+  const milestonePercent =
+    weight > 0 ? (completedWeight / weight) * 100 : null;
+  const taskPercent =
+    liveTasks.length > 0 ? (completedTasks / liveTasks.length) * 100 : null;
+  if (milestonePercent !== null && taskPercent !== null) {
+    return Math.round((milestonePercent + taskPercent) / 2);
+  }
+  return Math.round(milestonePercent ?? taskPercent ?? 0);
 }

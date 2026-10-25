@@ -68,6 +68,23 @@ export class NotificationsService {
     return { updated: result.count };
   }
 
+  async delete(userId: string, id: string) {
+    const result = await this.prisma.notification.deleteMany({
+      where: { id, userId },
+    });
+    if (result.count !== 1) {
+      throw new NotFoundException('Notification not found');
+    }
+    return { deleted: result.count };
+  }
+
+  async deleteRead(userId: string) {
+    const result = await this.prisma.notification.deleteMany({
+      where: { userId, readAt: { not: null } },
+    });
+    return { deleted: result.count };
+  }
+
   async create(
     input: CreateNotificationInput,
     writer: NotificationWriter = this.prisma,

@@ -198,6 +198,30 @@ export class CreateExpenseDto {
   @IsOptional() @IsString() @MaxLength(64) budgetLineId?: string;
 }
 
+export class UpdateExpenseDto {
+  @IsOptional() @IsEnum(ProjectCostCategory) category?: ProjectCostCategory;
+  @IsOptional() @IsString() @MinLength(2) @MaxLength(300) description?: string;
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
+  @Max(MONEY_MAX)
+  amount?: number;
+  @IsOptional() @IsDateString() incurredOn?: string;
+  @IsOptional() @IsString() @MaxLength(160) vendor?: string;
+  @IsOptional() @IsString() @MaxLength(120) reference?: string;
+  @IsOptional() @IsString() @MaxLength(64) budgetLineId?: string;
+}
+
+export class CreateExpenseAdjustmentDto {
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(-MONEY_MAX)
+  @Max(MONEY_MAX)
+  amount!: number;
+  @IsString() @MinLength(3) @MaxLength(500) reason!: string;
+}
+
 export class ExpenseDecisionDto {
   @IsIn(['APPROVE', 'REJECT']) decision!: 'APPROVE' | 'REJECT';
   @IsOptional() @IsString() @MaxLength(500) reason?: string;

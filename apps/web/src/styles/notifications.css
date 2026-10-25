@@ -37,12 +37,22 @@
 .notification-trigger + .system-live {
   margin-left: 0.7rem;
 }
+.notification-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  border: 0;
+  background: rgb(10 17 25 / 48%);
+}
 .notification-drawer {
   position: fixed;
-  inset: 4rem 0 0 auto;
-  z-index: 45;
-  width: min(28rem, calc(100vw - 2rem));
+  inset: 0 0 0 auto;
+  z-index: 2001;
+  width: min(28rem, 100vw);
+  height: 100vh;
+  height: 100dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border-left: 1px solid var(--signal);
   background: var(--paper-light);
   color: var(--ink);
@@ -88,6 +98,9 @@
 }
 .notification-drawer-actions {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
   justify-content: space-between;
   border-bottom: 1px solid var(--line);
   padding: 0.65rem 1rem;
@@ -100,6 +113,7 @@
   background: transparent;
   padding: 0;
   color: var(--signal-dark);
+  min-height: 2.75rem;
   font-size: 0.75rem;
   font-weight: 750;
   text-decoration: none;
@@ -109,10 +123,24 @@
 }
 .notification-item {
   display: grid;
-  grid-template-columns: 0.5rem 1fr;
+  grid-template-columns: minmax(2.75rem, auto) minmax(0, 1fr);
   gap: 0.7rem;
   border-bottom: 1px solid var(--line);
   padding: 1rem;
+}
+.notification-item-content {
+  min-width: 0;
+}
+.notification-select {
+  display: grid;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  place-items: start center;
+}
+.notification-select input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--signal-dark);
 }
 .notification-marker {
   width: 0.45rem;
@@ -204,8 +232,11 @@
     margin-left: auto;
   }
   .notification-drawer {
-    inset: 4rem 0 0;
+    inset: 0;
     width: 100%;
+  }
+  .notification-drawer-actions {
+    justify-content: flex-start;
   }
   .notifications-heading {
     display: grid;
@@ -218,4 +249,16 @@
     display: grid;
     gap: 0.25rem;
   }
+}
+
+.notification-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.notification-drawer-actions .button,
+.notification-page-actions .button {
+  min-height: 2.75rem;
 }

@@ -46,6 +46,16 @@ const typeOptions: Array<{ value: ProjectType | ""; label: string }> = [
   { value: "OTHER", label: "Other" },
 ];
 
+type ProjectPortfolio = {
+  canSeeFinance: boolean;
+  summary: {
+    totalProjects: number; activeProjects: number; onHoldProjects: number;
+    completedProjects: number; overdueProjects: number; overdueTasks: number;
+    pendingCosts: number; approvedCosts: number;
+    pendingCostAmount?: number; approvedCostAmount?: number;
+  };
+};
+
 export default function ProjectsWorkspace() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -84,6 +94,17 @@ function ProjectRegister() {
       if (type) params.set("type", type);
       if (deferredSearch) params.set("search", deferredSearch);
       return apiFetch<Page<ProjectListItem>>(`/projects?${params.toString()}`);
+    },
+  });
+  const portfolio = useQuery({
+    queryKey: ["projects", "portfolio", status, type, deferredSearch],
+    enabled: canRead,
+    queryFn: () => {
+      const params = new URLSearchParams();
+      if (status) params.set("status", status);
+      if (type) params.set("type", type);
+      if (deferredSearch) params.set("search", deferredSearch);
+      return apiFetch<ProjectPortfolio>("/projects/portfolio?" + params.toString());
     },
   });
   const create = useMutation({
@@ -226,7 +247,7 @@ function ProjectRegister() {
                             <span className="project-muted">Not linked</span>
                           )}
                         </td>
-                        <td>{project.manager.fullName}</td>
+                        <td>{project.manager?.fullName ?? <span className="project-muted">Private account</span>}</td>
                         <td>
                           <span
                             className={`project-status status-${project.status.toLowerCase().replace("_", "-")}`}
@@ -305,6 +326,10 @@ function ProjectRegister() {
       )}
     </main>
   );
+}
+
+function PortfolioMetric({ label, value, detail, tone }: { label: string; value: number; detail: string; tone?: boolean }) {
+  return <article className={"project-portfolio-metric" + (tone ? " is-warning" : "")}><span>{label}</span><strong>{new Intl.NumberFormat("en-NP").format(value)}</strong><small>{detail}</small></article>;
 }
 
 export function statusLabel(status: ProjectStatus) {

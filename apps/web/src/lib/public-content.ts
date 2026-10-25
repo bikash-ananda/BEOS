@@ -34,6 +34,7 @@ export interface WebsiteLandingContent {
   heroPrimary?: string;
   heroSecondary?: string;
   heroImage?: string;
+  logoImage?: string;
   aboutTitle?: string;
   aboutDescription?: string;
   mission?: string;

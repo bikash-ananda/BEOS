@@ -130,8 +130,11 @@ export class AdministrationController {
 
   @RequirePermissions(PERMISSION_KEYS.usersManage)
   @Get('users')
-  listUsers(@Query() query: ListQueryDto) {
-    return this.users.list(query);
+  listUsers(
+    @Query() query: ListQueryDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.users.list(query, user);
   }
 
   @RequirePermissions(PERMISSION_KEYS.usersManage)

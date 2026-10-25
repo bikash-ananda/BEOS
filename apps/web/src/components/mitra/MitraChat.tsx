@@ -3,6 +3,7 @@
 import {
   ChangeEvent,
   FormEvent,
+  PointerEvent as ReactPointerEvent,
   useEffect,
   useRef,
   useState,
@@ -66,6 +67,27 @@ function newId() {
 
 export default function MitraChat() {
   const [open, setOpen] = useState(false);
+  const [launcherPosition, setLauncherPosition] = useState<{ left: number; top: number } | null>(null);
+  const [launcherReady, setLauncherReady] = useState(false);
+  const launcherDrag = useRef<{ pointerId: number; startX: number; startY: number; left: number; top: number; moved: boolean } | null>(null);
+  const launcherMoved = useRef(false);
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("mitra-assistant-position");
+      if (saved) {
+        const position = JSON.parse(saved) as { left?: number; top?: number };
+        if (typeof position.left === "number" && Number.isFinite(position.left) && typeof position.top === "number" && Number.isFinite(position.top)) {
+          setLauncherPosition({ left: position.left, top: position.top });
+        }
+      }
+    } catch { /* Ignore invalid saved position. */ }
+    setLauncherReady(true);
+  }, []);
+  useEffect(() => {
+    if (launcherReady && launcherPosition) {
+      window.localStorage.setItem("mitra-assistant-position", JSON.stringify(launcherPosition));
+    }
+  }, [launcherPosition, launcherReady]);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [fontScale, setFontScale] = useState(1);
@@ -231,20 +253,78 @@ export default function MitraChat() {
     window.speechSynthesis.speak(utterance);
   }
 
+  function clampLauncher(left: number, top: number, width = 180, height = 52) {
+    return {
+      left: Math.max(8, Math.min(left, window.innerWidth - width - 8)),
+      top: Math.max(8, Math.min(top, window.innerHeight - height - 8)),
+    };
+  }
+
+  function startLauncherDrag(event: ReactPointerEvent<HTMLButtonElement>) {
+    if (event.button !== 0) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    launcherDrag.current = {
+      pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
+      left: launcherPosition?.left ?? rect.left, top: launcherPosition?.top ?? rect.top, moved: false,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  }
+
+  function moveLauncher(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = launcherDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const dx = event.clientX - drag.startX;
+    const dy = event.clientY - drag.startY;
+    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+    drag.moved = true;
+    setLauncherPosition(clampLauncher(drag.left + dx, drag.top + dy, event.currentTarget.offsetWidth, event.currentTarget.offsetHeight));
+  }
+
+  function endLauncherDrag(event: ReactPointerEvent<HTMLButtonElement>) {
+    const drag = launcherDrag.current;
+    if (drag?.pointerId === event.pointerId && drag.moved) {
+      launcherMoved.current = true;
+      event.preventDefault();
+    }
+    launcherDrag.current = null;
+  }
+
   const changeLanguage = (value: string) => {
     if (value in speechLocales) setLanguage(value as PublicLanguage);
   };
+
+  const lastCustomerMessage = [...messages].reverse().find((message) => message.role === "user")?.text;
+  const whatsappText = input.trim() || lastCustomerMessage || "Hello Mitra, I would like to speak with a team member.";
+  const whatsappUrl = "https://wa.me/9779768004157?text=" + encodeURIComponent(whatsappText);
 
   return (
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onPointerDown={startLauncherDrag}
+        onPointerMove={moveLauncher}
+        onPointerUp={endLauncherDrag}
+        onPointerCancel={endLauncherDrag}
+        onKeyDown={(event) => {
+          const offset = event.key === "ArrowLeft" ? [-16, 0] : event.key === "ArrowRight" ? [16, 0] : event.key === "ArrowUp" ? [0, -16] : event.key === "ArrowDown" ? [0, 16] : null;
+          if (!offset) return;
+          event.preventDefault();
+          const rect = event.currentTarget.getBoundingClientRect();
+          setLauncherPosition(clampLauncher((launcherPosition?.left ?? rect.left) + offset[0], (launcherPosition?.top ?? rect.top) + offset[1], rect.width, rect.height));
+        }}
+        onClick={() => {
+          if (launcherMoved.current) { launcherMoved.current = false; return; }
+          setOpen(true);
+        }}
+        style={launcherPosition ? { left: launcherPosition.left, top: launcherPosition.top, right: "auto", bottom: "auto", touchAction: "none" } : { touchAction: "none" }}
         className="fixed bottom-5 right-5 z-50 flex min-h-12 items-center gap-3 rounded-full bg-[#e55a2f] px-5 py-3 font-bold text-white shadow-2xl transition hover:-translate-y-1 hover:bg-[#f2764f]"
         aria-label={t.open}
+        aria-describedby="mitra-assistant-drag-hint"
+        title="Drag to move. Use arrow keys when focused."
       >
         <span aria-hidden="true">✦</span><span>{t.open}</span>
       </button>
+      <span id="mitra-assistant-drag-hint" className="sr-only">Drag to move the Mitra Assistant button, or use the arrow keys.</span>
 
       {open && (
         <div className="fixed inset-0 z-[60] flex items-end justify-end bg-black/35 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={t.title}>
@@ -253,6 +333,7 @@ export default function MitraChat() {
               <div><div className="font-black">{t.title}</div><div className="text-xs text-slate-300">AI · {t.subtitle}</div></div>
               <div className="flex items-center gap-2">
                 <a href={`/${language}/contact`} className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20">{publicMessages.nav.contact}</a>
+                <a href={whatsappUrl} className="rounded-full bg-emerald-700 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-800" target="_blank" rel="noreferrer">Continue with a person on WhatsApp</a>
                 <button type="button" onClick={() => setOpen(false)} className="grid min-h-11 min-w-11 place-items-center rounded-full bg-white/10 text-xl" aria-label={t.close}>×</button>
               </div>
             </header>
@@ -281,6 +362,7 @@ export default function MitraChat() {
                         <a className="rounded-full bg-emerald-700 px-3 py-2 text-white" href="https://wa.me/9779768004157" target="_blank" rel="noreferrer">WhatsApp</a>
                       </div>
                     )}
+                    {message.role === "assistant" && <a href={whatsappUrl} className="mt-3 inline-flex min-h-10 items-center rounded-full bg-emerald-700 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-800" target="_blank" rel="noreferrer">Continue with a person on WhatsApp</a>}
                     {message.sources?.length ? (
                       <div className="mt-3 border-t border-slate-200 pt-2 text-xs text-slate-500">
                         <strong>{ui.source}:</strong> {message.sources.map((source) => source.title).join(" · ")}
@@ -317,7 +399,7 @@ export default function MitraChat() {
               </div>
               <p role="note" className="mt-2 text-center text-[11px] leading-4 text-slate-500">{t.privacyNotice}</p>
               {notice && <p role="status" className="mt-2 text-center text-xs text-slate-600">{notice}</p>}
-              <div className="mt-2 text-center text-[11px] text-slate-500">{t.footer}</div>
+              <div className="mt-2 text-center text-[11px] text-slate-500">{t.footer}</div><p className="mt-2 text-center text-[11px] leading-4 text-slate-500">AI assistant. Messages may be processed by a hosted AI provider. Do not share passwords, payment details, or confidential information. <a className="underline" href={`/${language}/privacy`}>Privacy</a></p>
             </form>
           </section>
         </div>

@@ -13,6 +13,7 @@ export function NotificationsWorkspace() {
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [page, setPage] = useState(1);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const notifications = useQuery({
     queryKey: ["notifications", "history", deferredSearch, page],
     queryFn: () => {
@@ -34,6 +35,27 @@ export function NotificationsWorkspace() {
       await client.invalidateQueries({ queryKey: ["notifications"] });
     },
   });
+  const deleteOne = useMutation({
+    mutationFn: (id: string) => apiFetch(`/notifications/${id}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      await client.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+  const deleteSelected = useMutation({
+    mutationFn: async (ids: string[]) =>
+      Promise.all(ids.map((id) => apiFetch(`/notifications/${id}`, { method: "DELETE" }))),
+    onSuccess: async () => {
+      setSelectedIds(new Set());
+      await client.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
+  const clearRead = useMutation({
+    mutationFn: () => apiFetch("/notifications/read", { method: "DELETE" }),
+    onSuccess: async () => {
+      setSelectedIds(new Set());
+      await client.invalidateQueries({ queryKey: ["notifications"] });
+    },
+  });
   const pageCount = Math.max(
     1,
     Math.ceil((notifications.data?.total ?? 0) / 25),
@@ -46,13 +68,29 @@ export function NotificationsWorkspace() {
           <h1>Notifications</h1>
           <p>Review account and workspace changes recorded for you.</p>
         </div>
-        <Button
-          variant="secondary"
-          onClick={() => readAll.mutate()}
-          disabled={!notifications.data?.unread || readAll.isPending}
-        >
-          {readAll.isPending ? "Marking…" : "Mark all read"}
-        </Button>
+        <div className="notification-page-actions">
+          <Button
+            variant="quiet"
+            onClick={() => deleteSelected.mutate([...selectedIds])}
+            disabled={!selectedIds.size || deleteSelected.isPending}
+          >
+            {deleteSelected.isPending ? "Deleting…" : `Delete selected${selectedIds.size ? ` (${selectedIds.size})` : ""}`}
+          </Button>
+          <Button
+            variant="quiet"
+            onClick={() => clearRead.mutate()}
+            disabled={clearRead.isPending}
+          >
+            {clearRead.isPending ? "Clearing…" : "Clear read"}
+          </Button>
+          <Button
+            variant="secondary"
+            onClick={() => readAll.mutate()}
+            disabled={!notifications.data?.unread || readAll.isPending}
+          >
+            {readAll.isPending ? "Marking…" : "Mark all read"}
+          </Button>
+        </div>
       </header>
       <section
         className="notification-register"
@@ -81,6 +119,15 @@ export function NotificationsWorkspace() {
               items={notifications.data.items}
               pendingId={read.variables}
               onRead={(id) => read.mutate(id)}
+              selectedIds={selectedIds}
+              onToggleSelection={(id) => setSelectedIds((current) => {
+                const next = new Set(current);
+                if (next.has(id)) next.delete(id);
+                else next.add(id);
+                return next;
+              })}
+              onDelete={(id) => deleteOne.mutate(id)}
+              pendingDeleteId={deleteOne.variables}
             />
           ) : (
             <EmptyState title="No notifications">

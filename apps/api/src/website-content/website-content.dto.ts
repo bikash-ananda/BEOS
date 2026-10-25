@@ -68,6 +68,7 @@ class WebsiteLandingDto {
   @IsOptional() @IsString() @MaxLength(80) heroPrimary?: string;
   @IsOptional() @IsString() @MaxLength(80) heroSecondary?: string;
   @IsOptional() @IsString() @Matches(internalImagePath) heroImage?: string;
+  @IsOptional() @IsString() @Matches(internalImagePath) logoImage?: string;
   @IsOptional() @IsString() @MaxLength(180) aboutTitle?: string;
   @IsOptional() @IsString() @MaxLength(2000) aboutDescription?: string;
   @IsOptional() @IsString() @MaxLength(1200) mission?: string;

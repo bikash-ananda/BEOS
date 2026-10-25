@@ -43,7 +43,7 @@ export default function OpenGraphImage() {
               MITRA
             </span>
             <span style={{ color: "#b9c9d8", fontSize: "15px" }}>
-              BIKASH ENGINEERING PVT. LTD.
+              ENGINEERING • TECHNOLOGY • INNOVATION
             </span>
           </div>
         </div>

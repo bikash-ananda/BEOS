@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { SiteLang } from "../languages";
 import LanguageSwitcher from "./LanguageSwitcher";
+import SiteLogo from "./SiteLogo";
 
 export interface SiteHeaderProps {
   lang: SiteLang;
@@ -37,9 +38,7 @@ export default function SiteHeader({
           aria-label="Mitra sign in"
           onClick={() => setOpen(false)}
         >
-          <span className="s-logo-mark" aria-hidden="true">
-            M
-          </span>
+          <SiteLogo className="s-logo-mark" />
           <span>Mitra</span>
         </Link>
 

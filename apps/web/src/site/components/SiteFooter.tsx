@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { COMPANY } from "../config";
+import SiteLogo from "./SiteLogo";
 import type { SiteContent } from "../content/types";
 import type { SiteLang } from "../languages";
 
@@ -15,7 +16,7 @@ export default function SiteFooter({
     <footer className="s-footer">
       <div className="s-container s-footer-grid">
         <div>
-          <p className="s-footer-brand">{c.meta.siteName}</p>
+          <p className="s-footer-brand"><SiteLogo className="s-footer-logo" /><span>{c.meta.siteName}</span></p>
           <p className="s-muted-light">{c.footer.about}</p>
         </div>
         <div>

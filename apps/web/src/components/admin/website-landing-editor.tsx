@@ -22,7 +22,7 @@ export function WebsiteLandingEditor({
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
 
-  async function upload(event: ChangeEvent<HTMLInputElement>) {
+  async function upload(event: ChangeEvent<HTMLInputElement>, field: "heroImage" | "logoImage") {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
@@ -32,8 +32,8 @@ export function WebsiteLandingEditor({
     setError("");
     try {
       const result = await apiFetch<{ imageUrl: string }>("/website/manage/media", { method: "POST", body: form });
-      setValue((current) => ({ ...current, heroImage: result.imageUrl }));
-      toast.success("Landing page image uploaded");
+      setValue((current) => ({ ...current, [field]: result.imageUrl }));
+      toast.success(field === "logoImage" ? "Company logo uploaded" : "Landing page image uploaded");
     } catch (uploadError) {
       const message = uploadError instanceof Error ? uploadError.message : "Image upload failed";
       setError(message);
@@ -76,9 +76,13 @@ export function WebsiteLandingEditor({
         <label className="website-editor-wide"><span>Why choose us items <small>One item per line: title | description</small></span><textarea rows={5} value={itemsText.why} onChange={(event) => setItemsText({ ...itemsText, why: event.target.value })} /></label>
         <label className="website-editor-wide"><span>Project process steps <small>One item per line: title | description</small></span><textarea rows={5} value={itemsText.process} onChange={(event) => setItemsText({ ...itemsText, process: event.target.value })} /></label>
       </div>
+      <div className="website-landing-image website-logo-editor">
+        <div><strong>Company logo</strong><small>Used in the public website header and footer · PNG, JPEG, or WebP</small></div>
+        {value.logoImage ? <div className="website-logo-preview"><Image src={value.logoImage} alt="Mitra company logo preview" fill unoptimized sizes="240px" /><button type="button" onClick={() => setValue({ ...value, logoImage: undefined })} aria-label="Remove company logo"><X /></button></div> : <label className="website-image-upload website-logo-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => upload(event, "logoImage")} disabled={uploading} /><span className="website-image-upload-icon">{uploading ? <Upload className="is-spinning" /> : <ImagePlus />}</span><span><strong>{uploading ? "Uploading…" : "Choose company logo"}</strong><small>Transparent PNG or SVG converted to PNG works best.</small></span></label>}
+      </div>
       <div className="website-landing-image">
         <div><strong>Homepage feature image</strong><small>PNG, JPEG, or WebP · up to 10 MB</small></div>
-        {value.heroImage ? <div className="website-landing-image-preview"><Image src={value.heroImage} alt="Homepage feature preview" fill unoptimized sizes="400px" /><button type="button" onClick={() => setValue({ ...value, heroImage: undefined })} aria-label="Remove homepage image"><X /></button></div> : <label className="website-image-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={upload} disabled={uploading} /><span className="website-image-upload-icon">{uploading ? <Upload className="is-spinning" /> : <ImagePlus />}</span><span><strong>{uploading ? "Uploading…" : "Choose a hero image"}</strong><small>Choose a sharp wide photograph that represents your work.</small></span></label>}
+        {value.heroImage ? <div className="website-landing-image-preview"><Image src={value.heroImage} alt="Homepage feature preview" fill unoptimized sizes="400px" /><button type="button" onClick={() => setValue({ ...value, heroImage: undefined })} aria-label="Remove homepage image"><X /></button></div> : <label className="website-image-upload"><input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => upload(event, "heroImage")} disabled={uploading} /><span className="website-image-upload-icon">{uploading ? <Upload className="is-spinning" /> : <ImagePlus />}</span><span><strong>{uploading ? "Uploading…" : "Choose a hero image"}</strong><small>Choose a sharp wide photograph that represents your work.</small></span></label>}
         {error && <p className="website-upload-error" role="alert">{error}</p>}
       </div>
       <footer className="website-landing-footer"><a href="/" target="_blank" rel="noreferrer">Preview public website ↗</a><Button disabled={saving || uploading}>{saving ? "Saving…" : <><Save /> Save homepage content</>}</Button></footer>

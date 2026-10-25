@@ -281,3 +281,16 @@
 .s-managed-mission h3 { margin: 0; color: white; font-size: .82rem; font-weight: 800; }
 .s-managed-mission p { margin: .45rem 0 0; color: #d2dee6; font-size: .8rem; line-height: 1.55; }
 @media (max-width: 680px) { .s-managed-mission { grid-template-columns: 1fr; } }
+
+.s-logo-mark { overflow: hidden; }
+.s-logo-mark img { width: 100%; height: 100%; object-fit: contain; background: #fff; border-radius: inherit; }
+.s-footer-brand { display: flex; align-items: center; gap: .65rem; }
+.s-footer-logo { display: inline-grid; width: 2rem; height: 2rem; flex: none; place-items: center; overflow: hidden; border-radius: .4rem; background: #fff; color: #102b45; }
+.s-footer-logo img { width: 100%; height: 100%; object-fit: contain; }
+@media (max-width: 640px) {
+  .s-header-inner { gap: .5rem; }
+  .s-logo { min-width: 0; }
+  .s-nav-actions { flex-wrap: wrap; }
+  .s-footer-grid > * { min-width: 0; }
+  .site :is(h1, h2, h3, p, a, button) { overflow-wrap: anywhere; }
+}

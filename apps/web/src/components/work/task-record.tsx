@@ -86,7 +86,7 @@ export function TaskRecord({
       <dl className="task-fields">
         <div>
           <dt>Created by</dt>
-          <dd>{task.createdBy.fullName}</dd>
+          <dd>{task.createdBy?.fullName ?? "Private account"}</dd>
         </div>
         <div>
           <dt>Assignees</dt>
@@ -145,7 +145,7 @@ export function TaskRecord({
         {task.comments.map((item) => (
           <article key={item.id}>
             <header>
-              <strong>{item.author.fullName}</strong>
+              <strong>{item.author?.fullName ?? "Private account"}</strong>
               <time>{workDateTime.format(new Date(item.createdAt))}</time>
             </header>
             <p>{item.body}</p>

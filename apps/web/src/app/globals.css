@@ -2335,3 +2335,25 @@ a {
   color: var(--muted, #64748b);
   margin: 0;
 }
+
+@media (max-width: 720px) {
+  .workspace-page { min-width: 0; padding-inline: 1rem; }
+  .workspace-page :is(h1, h2, h3, p, a, button, label) { overflow-wrap: anywhere; }
+  .workspace-page :is(input, select, textarea, button) { font-size: max(1rem, 1em); }
+  .workspace-page :is(input, select, button) { min-height: 2.75rem; }
+  .workspace-page textarea { min-height: 5rem; }
+  .page-heading, .project-register-header, .project-finance-header, .project-daily-heading {
+    display: flex; flex-direction: column; align-items: stretch; gap: 1rem;
+  }
+  .workspace-page > *, .project-workspace, .project-finance, .project-daily-reports { min-width: 0; }
+  .project-form-grid, .project-daily-form-grid { grid-template-columns: minmax(0, 1fr); }
+  .project-portfolio-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .project-table-wrap { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .project-table { min-width: 680px; }
+}
+@media (max-width: 420px) {
+  .workspace-page { padding-inline: .75rem; }
+  .project-portfolio-grid { gap: .5rem; }
+  .project-portfolio-metric { padding: .65rem; }
+  .project-portfolio-metric > small { font-size: .72rem; }
+}

@@ -140,7 +140,7 @@ export function ProjectWorkspace({
           <div className="project-heading-context">
             <span>{current.customer?.name ?? "Customer not linked"}</span>
             {current.location && <span>{current.location}</span>}
-            <span>Manager: {current.manager.fullName}</span>
+            <span>Manager: {current.manager?.fullName ?? "Private account"}</span>
             <span>Planned end: {formatDate(current.plannedEnd)}</span>
           </div>
         </div>
@@ -249,7 +249,7 @@ export function ProjectWorkspace({
         <ProjectFinancials
           projectId={projectId}
           canEdit={canEdit}
-          canApprove={user.permissions.includes("projects.approve")}
+          canApprove={user.permissions.includes("projects.approve") && (user.roles.includes("Accountant") || user.roles.includes("Super Admin"))}
           userId={user.id}
           analytics={analytics}
         />
@@ -328,7 +328,7 @@ export function ProjectWorkspace({
         projectId={projectId}
         projectStatus={current.status}
         userId={user.id}
-        canWrite={user.permissions.includes("projects.write")}
+        canWrite={canEdit}
         canManage={user.permissions.includes("projects.manage") || current.managerId === user.id}
       />
 
@@ -672,10 +672,10 @@ function TeamPanel({
       <ul className="project-team-list">
         <li>
           <span className="project-avatar">
-            {initials(project.manager.fullName)}
+            {initials(project.manager?.fullName ?? "?")}
           </span>
           <span>
-            <strong>{project.manager.fullName}</strong>
+            <strong>{project.manager?.fullName ?? "Private account"}</strong>
             <small>Project manager</small>
           </span>
         </li>

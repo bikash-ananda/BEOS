@@ -148,7 +148,7 @@ export function LoginForm() {
           <strong>
             {isSuperAdmin
               ? "Super Admin · secure email verification"
-              : "Employee · password sign-in"}
+              : "Member · password sign-in"}
           </strong>
           <span>
             {isSuperAdmin

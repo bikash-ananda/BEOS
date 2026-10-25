@@ -27,6 +27,14 @@ import { ProjectsService } from './projects.service';
 export class ProjectsController {
   constructor(private readonly projects: ProjectsService) {}
 
+  @Get('portfolio')
+  portfolio(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: ProjectListQueryDto,
+  ) {
+    return this.projects.portfolio(user, query);
+  }
+
   @Get()
   list(
     @CurrentUser() user: AuthenticatedUser,

@@ -5,6 +5,7 @@ import {
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
+import { SUPER_ADMIN_EMAIL } from '../auth/auth.constants';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProjectsService } from '../projects/projects.service';
 
@@ -85,6 +86,7 @@ export class WorkAccessService {
       where: {
         id: { in: unique },
         isActive: true,
+        email: { not: SUPER_ADMIN_EMAIL },
         ...(user.branch && { branchId: user.branch.id }),
       },
       select: { id: true },

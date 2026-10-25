@@ -58,7 +58,7 @@
 
   <!-- Technical Overlay -->
   <g transform="translate(140, 180)" font-family="monospace" fill="#00f0ff" font-size="14" letter-spacing="2">
-    <text x="0" y="0" fill="#f59e0b" font-weight="bold">TEAM: BIKASH ENGINEERING FACULTY &amp; STAFF</text>
+    <text x="0" y="0" fill="#f59e0b" font-weight="bold">TEAM: MITRA ENGINEERING TEAM</text>
     <text x="0" y="26" fill-opacity="0.7">ELECTRICAL • MECHATRONICS • IOT &amp; SOFTWARE ARCHITECTS</text>
     <text x="0" y="52" fill-opacity="0.5">POKHARA CENTER OF EXCELLENCE</text>
   </g>

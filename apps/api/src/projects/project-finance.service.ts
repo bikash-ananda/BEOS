@@ -11,10 +11,12 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   CreateBudgetLineDto,
   CreateExpenseDto,
+  CreateExpenseAdjustmentDto,
   CreateRevenueDto,
   ExpenseDecisionDto,
   ExpenseListQueryDto,
   UpdateBudgetLineDto,
+  UpdateExpenseDto,
   UpdateRevenueDto,
 } from './project.dto';
 import { ProjectsService } from './projects.service';
@@ -163,7 +165,7 @@ export class ProjectFinanceService {
     input: CreateExpenseDto,
     ip?: string,
   ) {
-    const project = await this.projects.assertAccess(user, projectId);
+    const project = await this.projects.assertEditor(user, projectId);
     if (project.status === 'CANCELLED') {
       throw new BadRequestException('Cannot add costs to a cancelled project');
     }
@@ -200,6 +202,126 @@ export class ProjectFinanceService {
     return { ...expense, amount: num(expense.amount) };
   }
 
+  async updateExpense(
+    user: AuthenticatedUser,
+    projectId: string,
+    expenseId: string,
+    input: UpdateExpenseDto,
+    ip?: string,
+  ) {
+    const project = await this.projects.assertEditor(user, projectId);
+    const existing = await this.requireExpense(projectId, expenseId);
+    if (existing.status !== 'PENDING') {
+      throw new BadRequestException('Only pending costs can be corrected');
+    }
+    if (
+      existing.submittedById !== user.id &&
+      project.managerId !== user.id &&
+      !this.projects.canSeeAll(user)
+    ) {
+      throw new ForbiddenException('Only the submitter or project manager can correct a pending cost');
+    }
+    if (input.budgetLineId) await this.requireBudgetLine(projectId, input.budgetLineId);
+    const updated = await this.prisma.$transaction(async (tx) => {
+      const expense = await tx.projectExpense.update({
+        where: { id: expenseId },
+        data: {
+          category: input.category,
+          description: input.description?.trim(),
+          amount: input.amount,
+          incurredOn: toDate(input.incurredOn),
+          vendor: input.vendor?.trim(),
+          reference: input.reference?.trim(),
+          budgetLineId: input.budgetLineId,
+        },
+      });
+      await this.audit.record({
+        action: 'project.expense_corrected',
+        entityType: 'Project',
+        entityId: projectId,
+        userId: user.id,
+        ipAddress: ip,
+        metadata: {
+          expenseId,
+          changedFields: Object.keys(input),
+          before: {
+            category: existing.category,
+            description: existing.description,
+            amount: num(existing.amount),
+            incurredOn: existing.incurredOn.toISOString(),
+            vendor: existing.vendor,
+            reference: existing.reference,
+          },
+          after: {
+            category: expense.category,
+            description: expense.description,
+            amount: num(expense.amount),
+            incurredOn: expense.incurredOn.toISOString(),
+            vendor: expense.vendor,
+            reference: expense.reference,
+          },
+        },
+      }, tx);
+      return expense;
+    });
+    return { ...updated, amount: num(updated.amount) };
+  }
+
+  async adjustApprovedExpense(
+    user: AuthenticatedUser,
+    projectId: string,
+    expenseId: string,
+    input: CreateExpenseAdjustmentDto,
+    ip?: string,
+  ) {
+    if (
+      !user.permissions.includes('projects.approve') ||
+      (!user.roles.includes('Accountant') && !user.roles.includes('Super Admin'))
+    ) {
+      throw new ForbiddenException('Only accounting approvers can adjust approved costs');
+    }
+    await this.projects.assertAccess(user, projectId);
+    const original = await this.requireExpense(projectId, expenseId);
+    if (original.status !== 'APPROVED') {
+      throw new BadRequestException('Adjustments require an approved cost');
+    }
+    if (input.amount === 0) {
+      throw new BadRequestException('Enter a non-zero adjustment amount');
+    }
+    const adjustment = await this.prisma.$transaction(async (tx) => {
+      const record = await tx.projectExpense.create({
+        data: {
+          projectId,
+          category: original.category,
+          description: `Accounting adjustment for ${original.description}: ${input.reason.trim()}`,
+          amount: input.amount,
+          incurredOn: new Date(),
+          vendor: original.vendor,
+          reference: `ADJUSTMENT:${original.id}`,
+          status: 'APPROVED',
+          submittedById: user.id,
+          approvedById: user.id,
+          approvedAt: new Date(),
+        },
+      });
+      await this.audit.record({
+        action: 'project.expense_adjustment_recorded',
+        entityType: 'Project',
+        entityId: projectId,
+        userId: user.id,
+        ipAddress: ip,
+        metadata: {
+          expenseId: original.id,
+          adjustmentId: record.id,
+          amount: input.amount,
+          reason: input.reason.trim(),
+        },
+      }, tx);
+      return record;
+    });
+    return { ...adjustment, amount: num(adjustment.amount) };
+  }
+
   async decideExpense(
     user: AuthenticatedUser,
     projectId: string,
@@ -207,8 +329,11 @@ export class ProjectFinanceService {
     input: ExpenseDecisionDto,
     ip?: string,
   ) {
-    if (!user.permissions.includes('projects.approve')) {
-      throw new ForbiddenException('Approving costs requires projects.approve');
+    if (
+      !user.permissions.includes('projects.approve') ||
+      (!user.roles.includes('Accountant') && !user.roles.includes('Super Admin'))
+    ) {
+      throw new ForbiddenException('Only accounting approvers can verify costs');
     }
     await this.projects.assertAccess(user, projectId);
     const expense = await this.requireExpense(projectId, expenseId);

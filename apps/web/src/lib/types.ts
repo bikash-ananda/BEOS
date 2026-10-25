@@ -285,7 +285,7 @@ export interface ProjectListItem {
   plannedStart: string | null;
   plannedEnd: string | null;
   contractValue?: number;
-  manager: Pick<ProjectPerson, "id" | "fullName" | "email">;
+  manager: Pick<ProjectPerson, "id" | "fullName" | "email"> | null;
   customer: { id: string; name: string } | null;
   progressPercent: number;
   isLate: boolean;
@@ -306,8 +306,8 @@ export interface ProjectDetail {
   clientContactName: string | null;
   clientContactPhone: string | null;
   clientContactEmail: string | null;
-  managerId: string;
-  manager: Pick<ProjectPerson, "id" | "fullName" | "email">;
+  managerId: string | null;
+  manager: Pick<ProjectPerson, "id" | "fullName" | "email"> | null;
   branchId: string | null;
   branch: OrganizationRef | null;
   departmentId: string | null;
@@ -318,8 +318,8 @@ export interface ProjectDetail {
   actualEnd: string | null;
   contractValue?: number;
   currency: string;
-  createdById: string;
-  createdBy: Pick<ProjectPerson, "id" | "fullName" | "email">;
+  createdById: string | null;
+  createdBy: Pick<ProjectPerson, "id" | "fullName" | "email"> | null;
   archivedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -451,8 +451,8 @@ export interface ProjectDailyReport {
   blockers: string | null;
   safetyNotes: string | null;
   weather: string | null;
-  createdById: string;
-  createdBy: { id: string; fullName: string };
+  createdById: string | null;
+  createdBy: { id: string; fullName: string } | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -487,8 +487,8 @@ export interface WorkTaskSummary {
   priority: TaskPriority;
   status: TaskStatus;
   dueAt: string | null;
-  createdById: string;
-  createdBy: { id: string; fullName: string };
+  createdById: string | null;
+  createdBy: { id: string; fullName: string } | null;
   assignees: Array<{ userId: string; user: { id: string; fullName: string } }>;
   meeting: { id: string; title: string } | null;
   projectId?: string | null;
@@ -509,7 +509,7 @@ export interface WorkTaskDetail extends Omit<
     id: string;
     body: string;
     createdAt: string;
-    author: { id: string; fullName: string };
+    author: { id: string; fullName: string } | null;
   }>;
   attachments: WorkAttachment[];
 }

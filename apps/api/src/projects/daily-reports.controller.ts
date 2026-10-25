@@ -20,6 +20,15 @@ export class DailyReportsController {
     return this.reports.list(user, projectId);
   }
 
+  @Get(':reportId/history')
+  history(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('projectId') projectId: string,
+    @Param('reportId') reportId: string,
+  ) {
+    return this.reports.history(user, projectId, reportId);
+  }
+
   @Post()
   @RequirePermissions(
     PERMISSION_KEYS.projectsRead,

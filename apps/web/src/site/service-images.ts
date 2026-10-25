@@ -8,4 +8,6 @@ export const SERVICE_IMAGES: Record<string, ImageKey> = {
   civil: "civil",
   architecture: "architecture",
   research: "research",
+  "software-it": "iot",
 };
+

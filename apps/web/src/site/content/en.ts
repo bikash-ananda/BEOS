@@ -5,7 +5,7 @@ export const en = {
     siteName: "Mitra",
     tagline: "Engineering and innovation from Nepal for the world",
     description:
-      "Multi-discipline engineering partner in Pokhara, Nepal: electrical, electronic, IoT, mechanical, civil, architecture and R&D, delivered remotely and on site.",
+      "Engineering and technology partner in Pokhara, Nepal: electrical, electronics, IoT, mechanical, civil, architecture, software and IT engineering, and R&D.",
   },
   nav: {
     home: "Home",
@@ -52,7 +52,7 @@ export const en = {
     ],
     servicesTitle: "Engineering services",
     servicesLead:
-      "Seven disciplines that work together on one project plan.",
+      "Eight disciplines that work together on one project plan.",
     whyTitle: "Why clients work with us",
     why: [
       {
@@ -229,6 +229,23 @@ export const en = {
           "Roadmap for the next stage",
         ],
       },
+      {
+        slug: "software-it",
+        title: "Software and IT engineering",
+        summary: "Web applications, internal tools and digital systems shaped around real organizational needs.",
+        capabilities: [
+          "Web application and responsive website development",
+          "Business tools and database-backed workflows",
+          "API development and system integration",
+          "Software architecture and technical planning",
+          "Testing, documentation and maintenance support",
+        ],
+        deliverables: [
+          "Working software and agreed source-code handover",
+          "API and integration documentation",
+          "Setup, user and maintenance guides",
+        ],
+      },
     ],
   },
   global: {
@@ -311,6 +328,7 @@ export const en = {
         "Civil and structural",
         "Architecture and design",
         "Research and development",
+        "Software and IT engineering",
         "Not sure yet",
       ],
       message: "Project details",
@@ -361,3 +379,4 @@ export const en = {
     home: "Back to home",
   },
 };
+

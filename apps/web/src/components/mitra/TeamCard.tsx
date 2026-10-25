@@ -41,11 +41,6 @@ export default function TeamCard({ member }: TeamCardProps) {
         {/* Gradient */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#102b45] via-transparent to-transparent opacity-80" />
 
-        {/* Professional ID */}
-        <div className="absolute left-4 top-4 rounded-full border border-white/20 bg-[#102b45]/80 px-3 py-1.5 text-[10px] font-bold tracking-[0.15em] text-white backdrop-blur">
-          {member.id}
-        </div>
-
         {/* Department */}
         <div className="absolute bottom-4 left-4 right-4">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-300">
@@ -88,3 +83,4 @@ export default function TeamCard({ member }: TeamCardProps) {
     </article>
   );
 }
+

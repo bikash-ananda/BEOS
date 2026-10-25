@@ -18,6 +18,11 @@ const statusStyles: Record<ProjectStatus, string> = {
   Upcoming: "bg-amber-50 text-amber-700 border-amber-200",
   Completed: "bg-blue-50 text-blue-700 border-blue-200",
 };
+const statusLabels: Record<ProjectStatus, string> = {
+  Running: "In progress",
+  Upcoming: "Upcoming",
+  Completed: "Completed",
+};
 
 export default function ProjectCard({ project, contactHref = "#contact" }: ProjectCardProps) {
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
@@ -63,16 +68,11 @@ export default function ProjectCard({ project, contactHref = "#contact" }: Proje
         {/* Image overlay */}
         <div className="absolute inset-0 bg-gradient-to-t from-[#102b45]/80 via-transparent to-transparent opacity-70" />
 
-        {/* Project ID */}
-        <div className="absolute left-4 top-4 rounded-full border border-white/20 bg-[#102b45]/80 px-3 py-1.5 text-[10px] font-bold tracking-[0.15em] text-white backdrop-blur">
-          {project.id}
-        </div>
-
         {/* Status */}
         <div
           className={`absolute right-4 top-4 rounded-full border px-3 py-1.5 text-xs font-bold backdrop-blur ${statusStyles[project.status]}`}
         >
-          {project.status}
+          {statusLabels[project.status]}
         </div>
         {images.length > 1 && (
           <button
@@ -121,9 +121,7 @@ export default function ProjectCard({ project, contactHref = "#contact" }: Proje
 
         {/* Footer */}
         <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-5">
-          <span className="text-xs font-semibold text-slate-400">
-            {project.client ? `Client: ${project.client}` : "MITRA Engineering"}
-          </span>
+          <span className="text-xs font-semibold text-slate-400">Mitra Engineering</span>
 
           <a
             href={project.linkUrl || contactHref}
@@ -166,3 +164,4 @@ export default function ProjectCard({ project, contactHref = "#contact" }: Proje
     </article>
   );
 }
+

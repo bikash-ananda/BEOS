@@ -16,9 +16,6 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: PUBLIC_SITE_URL,
-  alternates: {
-    canonical: "/",
-  },
   title: "Mitra | Engineering · Technology · Innovation",
   description:
     "Mitra brings engineering, connected systems, software and automation together to solve practical challenges.",
@@ -44,7 +41,6 @@ export const metadata: Metadata = {
     title: "Mitra | Engineering · Technology · Innovation",
     description:
       "Engineering, technology and innovation from Pokhara, Nepal.",
-    url: PUBLIC_SITE_URL,
     images: ["/opengraph-image"],
   },
   twitter: {
@@ -71,3 +67,4 @@ export default function RootLayout({
     </html>
   );
 }
+

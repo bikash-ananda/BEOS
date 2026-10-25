@@ -250,8 +250,11 @@ export default function MitraChat() {
         <div className="fixed inset-0 z-[60] flex items-end justify-end bg-black/35 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={t.title}>
           <section className="flex h-[min(760px,94vh)] w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl" style={{ fontSize: `${fontScale}em` }}>
             <header className="flex items-center justify-between bg-[#102b45] px-5 py-4 text-white">
-              <div><div className="font-black">{t.title}</div><div className="text-xs text-slate-300">{t.subtitle}</div></div>
-              <button type="button" onClick={() => setOpen(false)} className="grid min-h-11 min-w-11 place-items-center rounded-full bg-white/10 text-xl" aria-label={t.close}>×</button>
+              <div><div className="font-black">{t.title}</div><div className="text-xs text-slate-300">AI · {t.subtitle}</div></div>
+              <div className="flex items-center gap-2">
+                <a href={`/${language}/contact`} className="rounded-full border border-white/20 bg-white/10 px-3 py-2 text-xs font-semibold hover:bg-white/20">{publicMessages.nav.contact}</a>
+                <button type="button" onClick={() => setOpen(false)} className="grid min-h-11 min-w-11 place-items-center rounded-full bg-white/10 text-xl" aria-label={t.close}>×</button>
+              </div>
             </header>
 
             <div className="border-b border-slate-200 bg-white px-4 py-3">
@@ -322,3 +325,4 @@ export default function MitraChat() {
     </>
   );
 }
+

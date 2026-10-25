@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHmac, createHash } from 'node:crypto';
 import { Prisma } from '@prisma/client';
@@ -21,15 +21,38 @@ type KnowledgeRow = {
 
 type SearchDocument = Omit<PublicKnowledgeSource, 'score'>;
 
+const STOP_WORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'for', 'from', 'how',
+  'i', 'in', 'is', 'it', 'me', 'of', 'on', 'or', 'our', 'the', 'to', 'we',
+  'what', 'when', 'where', 'which', 'who', 'with', 'you', 'your',
+]);
+
 const CONTACT_SOURCE: SearchDocument = {
   id: 'website:contact',
   title: 'Mitra contact information',
   content:
-    'Mitra is based in Pokhara, Nepal. Contact the team at bikashengineering100@gmail.com or mitra.org.np@gmail.com. Call or WhatsApp +9779768004157. Website: https://bikashengineering.com.np.',
+    'Mitra is based in Pokhara, Nepal. Contact the team at bikashengineering100@gmail.com or mitra.org.np@gmail.com. Call or WhatsApp +9779768004157. Website: https://mitrasolution.com.np.',
+};
+
+const SERVICES_SOURCE: SearchDocument = {
+  id: 'website:services',
+  title: 'Mitra software, IT and engineering services',
+  content: [
+    'Mitra provides engineering and technology services from Pokhara, Nepal.',
+    'Software and IT engineering: web applications, responsive websites, internal business tools, database-backed workflows, APIs, system integrations, software planning, testing, documentation and maintenance support.',
+    'Electrical engineering: power systems, distribution, controls, solar and energy monitoring.',
+    'Electronics and embedded systems: circuit and PCB design, microcontroller firmware, sensor interfaces, prototyping and testing.',
+    'IoT and automation: connected devices, sensors, dashboards, alerts and monitoring systems.',
+    'Mechanical engineering: machine design, 3D models, technical drawings and fabrication planning.',
+    'Civil, structural and architecture services: design and documentation for buildings and infrastructure.',
+    'Research and development: feasibility studies, prototypes, testing and pilot work.',
+    'Each project scope, fee, availability and delivery schedule must be confirmed by the Mitra team. The assistant must not make these commitments.',
+  ].join('\n'),
 };
 
 @Injectable()
 export class PublicKnowledgeService {
+  private readonly logger = new Logger(PublicKnowledgeService.name);
   private readonly embeddingCache = new Map<string, number[]>();
   private readonly authSecret: string;
 
@@ -48,20 +71,25 @@ export class PublicKnowledgeService {
     const documents = await this.publicDocuments(language);
     if (!documents.length) return [];
 
-    const queryVector = (await this.ollama.embed([query]))[0];
-    const vectors = await this.embeddingsFor(documents);
     const feedback = await this.feedbackWeights(documents.map(({ id }) => id));
 
-    return documents
-      .map((document, index) => ({
-        ...document,
-        score:
-          this.cosineSimilarity(queryVector, vectors[index]) +
-          (feedback.get(document.id) ?? 0),
-      }))
-      .sort((first, second) => second.score - first.score)
-      .slice(0, 5)
-      .filter(({ score }) => score > 0.12);
+    try {
+      const queryVector = (await this.ollama.embed([query]))[0];
+      const vectors = await this.embeddingsFor(documents);
+      return documents
+        .map((document, index) => ({
+          ...document,
+          score:
+            this.cosineSimilarity(queryVector, vectors[index]) +
+            (feedback.get(document.id) ?? 0),
+        }))
+        .sort((first, second) => second.score - first.score)
+        .slice(0, 5)
+        .filter(({ score }) => score > 0.12);
+    } catch {
+      this.logger.warn('Semantic search is unavailable; using keyword retrieval.');
+      return this.keywordSearch(query, documents, feedback);
+    }
   }
 
   async recordFeedback(
@@ -145,6 +173,7 @@ export class PublicKnowledgeService {
     ];
     const documents: SearchDocument[] = [
       CONTACT_SOURCE,
+      SERVICES_SOURCE,
       ...websiteDocuments,
       ...knowledge.map((row) => ({
         id: `knowledge:${row.chunkId}`,
@@ -217,6 +246,46 @@ export class PublicKnowledgeService {
     return denominator > 0 ? dot / denominator : 0;
   }
 
+  private keywordSearch(
+    query: string,
+    documents: SearchDocument[],
+    feedback: Map<string, number>,
+  ): PublicKnowledgeSource[] {
+    const terms = new Set(this.searchTerms(query));
+    if (!terms.size) return [];
+    return documents
+      .map((document) => {
+        const documentTerms = new Set(
+          this.searchTerms(`${document.title}\n${document.content}`),
+        );
+        const matches = [...terms].filter((term) => documentTerms.has(term)).length;
+        return {
+          ...document,
+          score: matches / terms.size + (feedback.get(document.id) ?? 0),
+        };
+      })
+      .sort((first, second) => second.score - first.score)
+      .slice(0, 5)
+      .filter(({ score }) => score > 0.12);
+  }
+
+  private searchTerms(value: string): string[] {
+    const words: string[] = value
+      .normalize('NFKC')
+      .toLowerCase()
+      .match(/[\p{L}\p{N}]+/gu) ?? [];
+    return words.flatMap<string>((word) => {
+      if (STOP_WORDS.has(word)) return [];
+      if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(word)) {
+        const characters: string[] = Array.from(word);
+        return characters.length > 1
+          ? characters.slice(0, -1).map((character, index) => character + characters[index + 1])
+          : characters;
+      }
+      return [word];
+    });
+  }
+
   private asRecords(value: Prisma.JsonValue | null | undefined) {
     return Array.isArray(value)
       ? value.filter(
@@ -257,3 +326,4 @@ export class PublicKnowledgeService {
       : '';
   }
 }
+

@@ -52,6 +52,7 @@ function publicCopyFor(lang: SiteLang): DeepPartial<SiteContent> {
     mechanical: 3,
     iot: 5,
     research: 9,
+    "software-it": 6,
   };
   const serviceItems = en.services.items.map((service) => {
     const translated = messages.services.items[serviceIndexes[service.slug]];
@@ -233,3 +234,4 @@ export function getContent(lang: SiteLang): SiteContent {
 }
 
 export type { SiteContent };
+

@@ -20,6 +20,7 @@ const SERVICE_IMAGE: Record<string, ImageKey> = {
   civil: "civil",
   architecture: "architecture",
   research: "research",
+  "software-it": "iot",
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -195,3 +196,4 @@ export default async function HomePage({ params }: Props) {
     </WebsiteLandingProvider>
   );
 }
+

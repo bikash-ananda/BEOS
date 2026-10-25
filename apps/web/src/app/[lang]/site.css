@@ -260,9 +260,31 @@
 .s-footer-brand { font-family: var(--f-head); font-size: 1.35rem; font-weight: 700; margin-bottom: 0.5rem; color: #fff; }
 .s-footer-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.75rem; padding-block: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.18); font-size: 0.9rem; color: var(--on-dark-muted); }
 .s-footer-links { display: flex; flex-wrap: wrap; gap: 1.25rem; }
-.site .mitra-portfolio-grid > article, .site .mitra-people-grid > article { background: var(--white) !important; border-color: var(--line) !important; }
-.site .mitra-portfolio-grid > article h3, .site .mitra-people-grid > article h3 { color: var(--ink); }
-.site .mitra-portfolio-grid > article p, .site .mitra-people-grid > article p { color: var(--muted); }
+.site .mitra-portfolio-grid > article { background: var(--white) !important; border-color: var(--line) !important; }
+.site .mitra-portfolio-grid > article h3 { color: var(--ink); }
+.site .mitra-portfolio-grid > article p { color: var(--muted); }
+.site .mitra-people-grid > article {
+  color: #13283d;
+  background: #fff !important;
+  border-color: #dce4e8 !important;
+  box-shadow: 0 12px 30px rgb(16 43 69 / 9%);
+}
+.site .mitra-people-grid > article > div:first-child {
+  aspect-ratio: 4 / 5;
+  background: #e8eef1;
+}
+.site .mitra-people-grid > article h3 { color: #102b45; }
+.site .mitra-people-grid > article p { color: #52616d; }
+.site .mitra-people-grid > article > div:nth-child(2) > p:first-of-type,
+.site .mitra-people-grid > article > div:nth-child(2) > p:nth-of-type(2) {
+  color: #9c3f25;
+}
+.site .mitra-people-grid > article > div:nth-child(2) > p:nth-of-type(3) { color: #193b56; }
+.site .mitra-people-grid > article > div:nth-child(2) > p:nth-of-type(4) { color: #52616d; }
+.site .mitra-people-grid > article > div:nth-child(2) > div {
+  border-color: #e2e8ed;
+  color: #566b7a;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .s-hero-copy > *, .s-hero-orbit, .s-hero-cube, .s-hero-spark { animation: none !important; }

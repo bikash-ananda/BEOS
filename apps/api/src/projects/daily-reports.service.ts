@@ -29,6 +29,26 @@ export class DailyReportsService {
     });
   }
 
+  async history(user: AuthenticatedUser, projectId: string, reportId: string) {
+    await this.projects.assertAccess(user, projectId);
+    const report = await this.prisma.projectDailyReport.findFirst({
+      where: { id: reportId, projectId },
+      select: { id: true },
+    });
+    if (!report) throw new NotFoundException('Daily update not found');
+
+    return this.prisma.auditLog.findMany({
+      where: { entityType: 'ProjectDailyReport', entityId: report.id },
+      select: {
+        id: true,
+        action: true,
+        metadata: true,
+        createdAt: true,
+        user: { select: { id: true, fullName: true } },
+      },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
   async create(
     user: AuthenticatedUser,
     projectId: string,
@@ -67,11 +87,7 @@ export class DailyReportsService {
             entityId: report.id,
             userId: user.id,
             ipAddress,
-            metadata: {
-              projectId,
-              reportDate: input.reportDate,
-              progressPercent: input.progressPercent,
-            },
+            metadata: { projectId, report: reportSnapshot(report) },
           },
           tx,
         );
@@ -143,7 +159,12 @@ export class DailyReportsService {
           entityId: report.id,
           userId: user.id,
           ipAddress,
-          metadata: { projectId, fields: Object.keys(input) },
+          metadata: {
+            projectId,
+            fields: Object.keys(input),
+            before: reportSnapshot(existing),
+            after: reportSnapshot(report),
+          },
         },
         tx,
       );
@@ -153,6 +174,31 @@ export class DailyReportsService {
   }
 }
 
+type DailyReportSnapshotInput = {
+  reportDate: Date;
+  progressPercent: number;
+  workCompleted: string;
+  nextDayPlan: string;
+  laborCount: number | null;
+  materialsUsed: string | null;
+  blockers: string | null;
+  safetyNotes: string | null;
+  weather: string | null;
+};
+
+function reportSnapshot(report: DailyReportSnapshotInput) {
+  return {
+    reportDate: report.reportDate.toISOString(),
+    progressPercent: report.progressPercent,
+    workCompleted: report.workCompleted,
+    nextDayPlan: report.nextDayPlan,
+    laborCount: report.laborCount,
+    materialsUsed: report.materialsUsed,
+    blockers: report.blockers,
+    safetyNotes: report.safetyNotes,
+    weather: report.weather,
+  };
+}
 function parseReportDate(value: string) {
   const datePart = value.slice(0, 10);
   const date = new Date(`${datePart}T00:00:00.000Z`);
@@ -176,4 +222,3 @@ function isUniqueConflict(error: unknown) {
     error.code === 'P2002'
   );
 }
-

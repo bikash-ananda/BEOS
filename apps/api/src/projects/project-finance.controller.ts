@@ -186,4 +186,3 @@ export class ProjectFinanceController {
     return this.finance.removeRevenue(user, projectId, revenueId, request.ip);
   }
 }
-

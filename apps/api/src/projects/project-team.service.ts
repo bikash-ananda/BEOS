@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   ForbiddenException,
   Injectable,
@@ -208,4 +208,3 @@ export class ProjectTeamService {
     return { deleted: true };
   }
 }
-

@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   ForbiddenException,
   Injectable,
@@ -451,4 +451,3 @@ function revenueDates(
       : null;
   return { invoicedOn, receivedOn };
 }
-

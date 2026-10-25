@@ -104,7 +104,7 @@ function ProjectRegister() {
       if (status) params.set("status", status);
       if (type) params.set("type", type);
       if (deferredSearch) params.set("search", deferredSearch);
-      return apiFetch<ProjectPortfolio>("/projects/portfolio?" + params.toString());
+      return apiFetch<ProjectPortfolio>(`/projects/portfolio?${params.toString()}` as const);
     },
   });
   const create = useMutation({

@@ -237,7 +237,7 @@ export default function WorkspaceDashboardPage() {
               {projects.data.items.map((project) => (
                 <li key={project.id}>
                   <Link href={`/projects?project=${encodeURIComponent(project.id)}`}>
-                    <span><strong>{project.code}</strong><b>{project.name}</b><small>{project.customer?.name ?? "No customer linked"} · {project.manager.fullName}</small></span>
+                    <span><strong>{project.code}</strong><b>{project.name}</b><small>{project.customer?.name ?? "No customer linked"} · {project.manager?.fullName ?? "Private account"}</small></span>
                     <span className={`project-status status-${project.status.toLowerCase().replace("_", "-")}`}>{project.isLate ? "Past planned end" : `${project.progressPercent}% complete`}</span>
                     <ArrowUpRight aria-hidden="true" />
                   </Link>

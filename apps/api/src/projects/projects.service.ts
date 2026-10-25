@@ -206,8 +206,12 @@ export class ProjectsService {
         row.status === 'ACTIVE' &&
         row.plannedEnd !== null &&
         row.plannedEnd < now,
-      pendingCosts: row.expenses.filter((expense) => expense.status === 'PENDING').length,
-      approvedCosts: row.expenses.filter((expense) => expense.status === 'APPROVED').length,
+      pendingCosts: row.expenses.filter(
+        (expense) => expense.status === 'PENDING',
+      ).length,
+      approvedCosts: row.expenses.filter(
+        (expense) => expense.status === 'APPROVED',
+      ).length,
       ...(canSeeFinance
         ? {
             pendingCostAmount: row.expenses
@@ -222,17 +226,36 @@ export class ProjectsService {
     }));
     const summary = {
       totalProjects: projects.length,
-      activeProjects: projects.filter((project) => project.status === 'ACTIVE').length,
-      onHoldProjects: projects.filter((project) => project.status === 'ON_HOLD').length,
-      completedProjects: projects.filter((project) => project.status === 'COMPLETED').length,
+      activeProjects: projects.filter((project) => project.status === 'ACTIVE')
+        .length,
+      onHoldProjects: projects.filter((project) => project.status === 'ON_HOLD')
+        .length,
+      completedProjects: projects.filter(
+        (project) => project.status === 'COMPLETED',
+      ).length,
       overdueProjects: projects.filter((project) => project.isLate).length,
-      overdueTasks: projects.reduce((total, project) => total + project.overdueTasks, 0),
-      pendingCosts: projects.reduce((total, project) => total + project.pendingCosts, 0),
-      approvedCosts: projects.reduce((total, project) => total + project.approvedCosts, 0),
+      overdueTasks: projects.reduce(
+        (total, project) => total + project.overdueTasks,
+        0,
+      ),
+      pendingCosts: projects.reduce(
+        (total, project) => total + project.pendingCosts,
+        0,
+      ),
+      approvedCosts: projects.reduce(
+        (total, project) => total + project.approvedCosts,
+        0,
+      ),
       ...(canSeeFinance
         ? {
-            pendingCostAmount: projects.reduce((total, project) => total + (project.pendingCostAmount ?? 0), 0),
-            approvedCostAmount: projects.reduce((total, project) => total + (project.approvedCostAmount ?? 0), 0),
+            pendingCostAmount: projects.reduce(
+              (total, project) => total + (project.pendingCostAmount ?? 0),
+              0,
+            ),
+            approvedCostAmount: projects.reduce(
+              (total, project) => total + (project.approvedCostAmount ?? 0),
+              0,
+            ),
           }
         : {}),
     };
@@ -295,10 +318,11 @@ export class ProjectsService {
           orderBy: { joinedAt: 'asc' },
         },
         milestones: { orderBy: [{ sortOrder: 'asc' }, { dueDate: 'asc' }] },
+        tasks: { select: { status: true } },
         _count: { select: { tasks: true } },
       },
     });
-    const { contractValue, members, ...rest } = project;
+    const { contractValue, members, tasks, ...rest } = project;
     const showMoney = this.canSeeFinance(user);
     const canSeeSuperAdmin = user.roles.includes('Super Admin');
     const hiddenManager =
@@ -324,7 +348,7 @@ export class ProjectsService {
           ...member,
           ...(showMoney ? { hourlyCost: hourlyCost?.toNumber() ?? null } : {}),
         })),
-      progressPercent: milestoneProgress(project.milestones),
+      progressPercent: projectProgress(project.milestones, tasks),
     };
   }
 
@@ -603,7 +627,11 @@ export class ProjectsService {
   }) {
     if (input.managerId) {
       const manager = await this.prisma.user.findFirst({
-        where: { id: input.managerId, isActive: true, email: { not: SUPER_ADMIN_EMAIL } },
+        where: {
+          id: input.managerId,
+          isActive: true,
+          email: { not: SUPER_ADMIN_EMAIL },
+        },
         select: { id: true },
       });
       if (!manager) throw new BadRequestException('Project manager not found');
@@ -640,7 +668,9 @@ function projectProgress(
   milestones: { status: string; weight: number }[],
   tasks: { status: string }[],
 ): number {
-  const liveMilestones = milestones.filter((item) => item.status !== 'CANCELLED');
+  const liveMilestones = milestones.filter(
+    (item) => item.status !== 'CANCELLED',
+  );
   const weight = liveMilestones.reduce(
     (total, item) => total + Math.max(item.weight, 0),
     0,
@@ -652,8 +682,7 @@ function projectProgress(
   const completedTasks = liveTasks.filter(
     (item) => item.status === 'COMPLETED',
   ).length;
-  const milestonePercent =
-    weight > 0 ? (completedWeight / weight) * 100 : null;
+  const milestonePercent = weight > 0 ? (completedWeight / weight) * 100 : null;
   const taskPercent =
     liveTasks.length > 0 ? (completedTasks / liveTasks.length) * 100 : null;
   if (milestonePercent !== null && taskPercent !== null) {

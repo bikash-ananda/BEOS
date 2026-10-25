@@ -267,7 +267,9 @@ export default function MitraChat() {
       pointerId: event.pointerId, startX: event.clientX, startY: event.clientY,
       left: launcherPosition?.left ?? rect.left, top: launcherPosition?.top ?? rect.top, moved: false,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
+    if (typeof event.currentTarget.setPointerCapture === "function") {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
   }
 
   function moveLauncher(event: ReactPointerEvent<HTMLButtonElement>) {

@@ -455,6 +455,12 @@ export interface ProjectDailyReport {
   createdBy: { id: string; fullName: string } | null;
   createdAt: string;
   updatedAt: string;
+  reportedProgress: number;
+  calculatedProgress: number;
+  progressBasis: string;
+  riskLevel: "LOW" | "MEDIUM" | "HIGH";
+  riskFlags: string[];
+  analysisSummary: string;
 }
 
 export type WorkPerson = Pick<

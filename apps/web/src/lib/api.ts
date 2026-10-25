@@ -27,7 +27,11 @@ type ManagementApiPath =
   | "/people/leave"
   | `/people/leave/${string}/decision`
   | `/projects/${string}/daily-reports`
-  | `/projects/${string}/daily-reports/${string}`;
+  | `/projects/${string}/daily-reports/${string}`
+  | `/projects/portfolio${string}`
+  | `/notifications/${string}`
+  | `/notifications/${string}/read`
+  | "/notifications/read";
 export type ApiPath = ClientPath | `${ClientPath}?${string}` | ManagementApiPath;
 
 interface ApiErrorBody {

@@ -56,7 +56,7 @@ export function ProjectForm({
     project?.priority ?? "NORMAL",
   );
   const [managerId, setManagerId] = useState(
-    project?.managerId ?? currentUserId,
+    project ? (project.managerId ?? "") : currentUserId,
   );
   const [description, setDescription] = useState(project?.description ?? "");
   const [location, setLocation] = useState(project?.location ?? "");
@@ -191,12 +191,12 @@ export function ProjectForm({
             required
             onChange={(event) => setManagerId(event.target.value)}
           >
-            {project &&
+            {project?.managerId &&
               !people.data?.items.some(
                 ({ id }) => id === project.managerId,
               ) && (
                 <option value={project.managerId}>
-                  {project.manager.fullName}
+                  {project.manager?.fullName ?? "Current project manager"}
                 </option>
               )}
             {people.data?.items.map((person) => (

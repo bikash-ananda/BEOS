@@ -1,0 +1,16 @@
+CREATE TYPE "QuotationStatus" AS ENUM ('DRAFT','PENDING_APPROVAL','APPROVED','SENT','ACCEPTED','REJECTED','EXPIRED');
+CREATE SEQUENCE "quotation_number_seq" START WITH 1001 INCREMENT BY 1;
+CREATE TABLE "Quotation" ("id" TEXT NOT NULL,"quoteNo" TEXT NOT NULL,"customerId" TEXT NOT NULL,"enquiryId" TEXT,"createdById" TEXT NOT NULL,"approvedById" TEXT,"currency" TEXT NOT NULL DEFAULT 'NPR',"status" "QuotationStatus" NOT NULL DEFAULT 'DRAFT',"validUntil" TIMESTAMP(3),"terms" TEXT,"notes" TEXT,"subtotal" DECIMAL(14,2) NOT NULL,"discountTotal" DECIMAL(14,2) NOT NULL,"taxTotal" DECIMAL(14,2) NOT NULL,"total" DECIMAL(14,2) NOT NULL,"submittedAt" TIMESTAMP(3),"approvedAt" TIMESTAMP(3),"sentAt" TIMESTAMP(3),"acceptedAt" TIMESTAMP(3),"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,"updatedAt" TIMESTAMP(3) NOT NULL,CONSTRAINT "Quotation_pkey" PRIMARY KEY ("id"));
+CREATE TABLE "QuotationItem" ("id" TEXT NOT NULL,"quotationId" TEXT NOT NULL,"productId" TEXT,"sku" TEXT,"description" TEXT NOT NULL,"quantity" INTEGER NOT NULL,"unitPrice" DECIMAL(14,2) NOT NULL,"discountPercent" DECIMAL(5,2) NOT NULL DEFAULT 0,"taxPercent" DECIMAL(5,2) NOT NULL DEFAULT 0,"lineSubtotal" DECIMAL(14,2) NOT NULL,"discountAmount" DECIMAL(14,2) NOT NULL,"taxAmount" DECIMAL(14,2) NOT NULL,"lineTotal" DECIMAL(14,2) NOT NULL,"createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,CONSTRAINT "QuotationItem_pkey" PRIMARY KEY ("id"));
+CREATE UNIQUE INDEX "Quotation_quoteNo_key" ON "Quotation"("quoteNo");
+CREATE INDEX "Quotation_customerId_createdAt_idx" ON "Quotation"("customerId","createdAt");
+CREATE INDEX "Quotation_status_createdAt_idx" ON "Quotation"("status","createdAt");
+CREATE INDEX "Quotation_enquiryId_idx" ON "Quotation"("enquiryId");
+CREATE INDEX "QuotationItem_quotationId_idx" ON "QuotationItem"("quotationId");
+CREATE INDEX "QuotationItem_productId_idx" ON "QuotationItem"("productId");
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_customerId_fkey" FOREIGN KEY ("customerId") REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_enquiryId_fkey" FOREIGN KEY ("enquiryId") REFERENCES "PublicEnquiry"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Quotation" ADD CONSTRAINT "Quotation_approvedById_fkey" FOREIGN KEY ("approvedById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+ALTER TABLE "QuotationItem" ADD CONSTRAINT "QuotationItem_quotationId_fkey" FOREIGN KEY ("quotationId") REFERENCES "Quotation"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "QuotationItem" ADD CONSTRAINT "QuotationItem_productId_fkey" FOREIGN KEY ("productId") REFERENCES "Product"("id") ON DELETE SET NULL ON UPDATE CASCADE;

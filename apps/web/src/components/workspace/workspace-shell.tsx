@@ -102,8 +102,8 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
         <div className="brand-lockup side-brand">
           <span className="brand-mark">B</span>
           <span>
-            <strong>BEOS</strong>
-            <small>Bikash Engineering Operating System</small>
+            <strong>MITRA</strong>
+            <small>Bikash Engineering</small>
           </span>
         </div>
         <button
@@ -272,7 +272,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
             <Menu />
           </button>
           <span className="header-coordinate">
-            BEOS / OPS / {workspaceCoordinate(pathname)}
+            MITRA / OPS / {workspaceCoordinate(pathname)}
           </span>
           <button
             ref={notificationButton}

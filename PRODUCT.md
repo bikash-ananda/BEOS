@@ -1,124 +1,129 @@
-# Product
+# MITRA Product Definition
 
 <!-- impeccable:product-schema 1 -->
 
 ## Platform
 
-web
+Internal company operating platform with a responsive web application and planned native Android/iOS clients.
 
-## Users
+## Organization
 
-- Bikash Engineering employees use one authenticated workspace to reach the
-  company tools and records permitted for their role and organizational scope.
-- Company administrators provision employee access, issue invitations, manage
-  roles and permissions, organize branches and departments, reset access, and
-  disable accounts when required.
-- Customer-facing and public audiences are outside the current internal
-  workspace release. Their future workflows remain undecided.
+Bikash Engineering Pvt. Ltd.
 
 ## Product Purpose
 
-BEOS is the internal digital operating system for Bikash Engineering Pvt. Ltd.
-It brings company operations into a shared, permission-aware workspace instead
-of relying on disconnected tools, demo records, or static interface data.
+MITRA is the single connected digital workspace for Bikash Engineering's own
+business and engineering operations. It brings company identity, people,
+projects, finance, inventory, procurement, engineering, field work, IoT, and
+controlled AI assistance into one permission-aware platform.
 
-The current goal is a trustworthy Company Workspace with identity,
-administration, files, notifications, communication, meetings, and tasks.
-Success means employees can complete real work from persisted company records
-while administrators retain clear control over access and organizational scope.
+MITRA is for one organization: Bikash Engineering. It is not currently being
+developed as a multi-tenant SaaS platform, white-label product, or public
+third-party marketplace. The company operates in Nepal and internationally;
+MITRA must support those internal business operations without turning the
+product scope into a public marketplace.
+
+## Users and Access
+
+- Employees use one authenticated workspace for company tools and records
+  permitted by their role and organizational scope.
+- Administrators provision employee access, invitations, roles, permissions,
+  branches, departments, and account lifecycle.
+- Managers and authorized employees carry out business and engineering
+  workflows within their assigned responsibilities.
+- Customer or supplier access may be introduced only for specific, approved
+  workflows such as quotation review, order status, service requests, or
+  procurement coordination. Such access is restricted to the relevant records
+  and does not create a separate SaaS tenant.
+- There is no public self-registration.
 
 ## Positioning
 
-BEOS uses one shared identity, permission, and organization model as the spine
-for every business capability. New modules inherit the same employee, role,
-branch, department, audit, and access boundaries rather than becoming isolated
-tools with separate accounts or duplicated company data.
+MITRA uses one shared identity, permission, and organization model as the
+foundation for every business capability. New modules must reuse employee,
+role, branch, department, audit, notification, and workflow services rather
+than becoming disconnected applications with duplicated company data.
 
-## Operating Context
+## Operating Decisions
 
-- Employees access BEOS through a responsive web application.
-- The first administrator is created through a controlled bootstrap process.
-  Further employees join through administrator-generated, expiring invitation
-  links; there is no public signup or automatic email delivery in Phase 1.
-- Administrators maintain organization and access records. Other workspace
-  tools appear only when they are implemented and permitted for the current
-  user.
-- Phase 1 is English-only. A native mobile application and offline field work
-  follow only after the web/API workspace is stable.
+- **Platform model:** Internal platform for Bikash Engineering only.
+- **Market:** Support the company's own Nepal and international operations.
+- **AI automation:** High automation for permitted routine work. Financial,
+  security, personnel, external commitments, and destructive actions require
+  policy controls and approval appropriate to their risk.
+- **Mobile:** Responsive web/PWA and native Android/iOS applications. Reuse the
+  same authenticated API and business rules; do not duplicate domain logic.
+- **Architecture:** Continue the existing Next.js, NestJS, PostgreSQL, Prisma,
+  and pnpm modular monolith. Do not introduce microservices without a
+  demonstrated technical need.
+- **Delivery:** Extend existing modules; do not rebuild working capabilities.
 
-## Capabilities and Constraints
+## Current Product Baseline
 
-Current, verified capabilities:
+The existing repository contains implementation for:
 
-- Credential login, rotating access and refresh sessions, logout, logout-all,
-  invitation acceptance, password changes, and administrator password resets.
-- Revocable multi-device sessions, disabled-account enforcement, role-based
-  permissions, and audited identity and administration changes.
-- PostgreSQL-backed employee, role, permission, branch, and department
-  administration with bounded search and pagination where needed.
-- Authorized workspace files, persistent notifications, and a searchable audit
-  register backed by real company records.
-- Company discussions, scoped conversations, targeted announcements, read
-  state, and authenticated live updates with reconnect recovery.
-- Permission-scoped meetings with participants, RSVP, agendas, notes, minutes,
-  decisions, linked files, and meeting-sourced tasks.
-- Assigned task records with priority, status, due dates, comments, files,
-  notifications, audit history, and live updates. Workspace summaries are
-  calculated from these persisted records.
-- A protected, responsive workspace shell that shows authenticated company data
-  and recoverable loading, empty, error, and permission states.
+- Employee identity, credential login, sessions, invitations, and account
+  administration.
+- Roles, permissions, branches, and departments.
+- Authorized workspace files, notifications, and audit records.
+- Company discussions, scoped conversations, announcements, and live updates.
+- Meetings, participants, agendas, notes, minutes, decisions, and tasks.
+- Customer records and public enquiry intake.
+- Project registers, teams, milestones, task links, budgets, expenses, and
+  project reporting.
+- Knowledge ingestion/search and permission-scoped retrieval foundations.
+- Accounting and people-related foundations that require further completion.
 
-Committed delivery constraints:
-
-- Editable business records belong in PostgreSQL. Static data is limited to
-  source-managed configuration such as permission keys and status enums; mock
-  records must not appear as production fallbacks.
-- The system remains a TypeScript modular monolith: Next.js web application,
-  NestJS API, PostgreSQL, Prisma, and pnpm workspaces.
-- Attachments use local filesystem storage behind a replaceable storage
-  interface. Communication is persisted in PostgreSQL and uses authenticated
-  WebSockets for live delivery, with authoritative refetch after reconnect.
-- Features are released in verified iterations. Phase 1 production hardening is
-  the next planned slice; later business domains remain backlog items.
-- The exact company headcount, number of offices, and business-domain catalog
-  are deliberately not product facts. Those previous values were mock data and
-  must not be restored as static content.
-
-## Brand Commitments
-
-- Product name: **BEOS — Bikash Engineering Operating System**.
-- Organization: **Bikash Engineering Pvt. Ltd.**, based in Pokhara, Nepal and
-  established in 2023 AD.
-- Product language should be direct, calm, and operational. User-facing copy
-  describes work and outcomes rather than implementation or security mechanics.
-
-## Evidence on Hand
-
-- The running web and API applications, Prisma migrations, automated tests, and
-  `docs/IMPLEMENTATION_PLAN.md` demonstrate the currently verified product
-  capabilities and delivery sequence.
-- The repository contains no verified production company dataset, customer
-  proof, testimonials, pricing, benchmarks, or finalized product logo. Future
-  product and interface work must not fabricate them.
-- Generic framework SVG files under `apps/web/public` are not BEOS brand assets.
+The presence of code or database models is not, by itself, proof that a feature
+is production complete. Feature status must be based on implementation,
+authorization, tests, and documented evidence in the implementation plan.
 
 ## Product Principles
 
-1. **Real records, never demo fallbacks.** Empty and failure states must remain
-   truthful instead of substituting static company activity or metrics.
-2. **One organizational spine.** Employees, permissions, roles, branches, and
-   departments provide shared context for every module.
-3. **Access is explicit.** Server authorization is authoritative, sensitive
-   changes are auditable, and the interface exposes only usable capabilities.
-4. **Ship verified slices.** Each iteration must be usable, maintainable, and
-   production-oriented before the next operating domain is added.
-5. **Keep future options replaceable.** Storage, live delivery, and later mobile
-   clients integrate through clear boundaries rather than duplicated systems.
+1. **One company, one source of truth.** Shared company records must not be
+   duplicated across independent tools.
+2. **Real records, never demo fallbacks.** Empty and failure states must remain
+   truthful instead of substituting fabricated activity or metrics.
+3. **Access is explicit.** Backend authorization is authoritative. The UI must
+   expose only capabilities the current user can access.
+4. **Auditable operations.** Material business changes must record who did
+   what, when, and to which record.
+5. **Safe automation.** AI uses permission-controlled APIs and tools; it never
+   bypasses role permissions, approval rules, or audit requirements.
+6. **Ship verified slices.** Each iteration must be usable, maintainable, and
+   production-oriented before the next dependent capability is released.
+7. **Preserve working architecture.** Reuse current modules and contracts;
+   replace only when evidence demonstrates a real limitation.
+8. **International-ready company operations.** Design for relevant currencies,
+   time zones, addresses, units, and jurisdiction-specific configuration.
+   Regulatory compliance must be validated rather than assumed.
 
-## Accessibility & Inclusion
+## Delivery Sequence
 
-BEOS must remain usable with keyboard navigation and across supported desktop
-and mobile web sizes. Loading, empty, error, and denied states must be explicit
-and recoverable where possible. Controls require meaningful labels, visible
-focus, and readable contrast. English is the confirmed Phase 1 language;
-localization requirements after Phase 1 remain open.
+1. Audit and stabilize the existing repository and deployment.
+2. Complete the core internal platform: organization, permissions, workflows,
+   audit, notifications, documents, search, and dashboards.
+3. Complete company business operations: CRM, sales, projects, inventory,
+   procurement, finance, people, and service.
+4. Deliver the central MITRA AI coordinator and permission-controlled agents.
+5. Extend engineering, field, IoT, and device operations.
+6. Deliver native mobile clients and offline field workflows using shared APIs.
+7. Add advanced reporting, forecasting, and operational intelligence.
+
+## Brand Commitments
+
+- Product name: **MITRA**.
+- Organization: **Bikash Engineering Pvt. Ltd.**
+- User-facing product copy must use MITRA, not legacy repository identifiers.
+- Do not invent company headcount, office count, customer proof, testimonials,
+  pricing, benchmarks, or finalized logo assets.
+
+## Accessibility and Localization
+
+The web workspace must support keyboard navigation, readable contrast, visible
+focus, and responsive desktop/tablet/mobile layouts. Loading, empty, error,
+and denied states must be explicit and recoverable where possible.
+
+English remains the initial implementation language unless a later localization
+iteration is approved. The architecture should avoid hard-coded business logic
+that would prevent Nepali/English localization.

@@ -11,6 +11,7 @@ model Customer {
   updatedAt DateTime  @updatedAt
   orders    Order[]
   projects  Project[]
+  quotations Quotation[]
 }
 
 model Order {
@@ -54,3 +55,68 @@ model OrderPayment {
 }
 
 // ===== PHASE 6: AI AGENTS =====
+
+enum QuotationStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  SENT
+  ACCEPTED
+  REJECTED
+  EXPIRED
+}
+
+model Quotation {
+  id            String          @id @default(cuid())
+  quoteNo       String          @unique
+  customerId    String
+  customer      Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  enquiryId     String?
+  enquiry       PublicEnquiry?  @relation(fields: [enquiryId], references: [id], onDelete: SetNull)
+  createdById   String
+  createdBy     User            @relation("QuotationCreator", fields: [createdById], references: [id], onDelete: Restrict)
+  approvedById  String?
+  approvedBy    User?           @relation("QuotationApprover", fields: [approvedById], references: [id], onDelete: SetNull)
+  currency      String          @default("NPR")
+  status        QuotationStatus @default(DRAFT)
+  validUntil    DateTime?
+  terms         String?
+  notes         String?
+  subtotal      Decimal         @db.Decimal(14, 2)
+  discountTotal Decimal         @db.Decimal(14, 2)
+  taxTotal      Decimal         @db.Decimal(14, 2)
+  total         Decimal         @db.Decimal(14, 2)
+  submittedAt   DateTime?
+  approvedAt    DateTime?
+  sentAt        DateTime?
+  acceptedAt    DateTime?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  items         QuotationItem[]
+
+  @@index([customerId, createdAt])
+  @@index([status, createdAt])
+  @@index([enquiryId])
+}
+
+model QuotationItem {
+  id              String    @id @default(cuid())
+  quotationId     String
+  quotation       Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  productId       String?
+  product         Product?  @relation(fields: [productId], references: [id], onDelete: SetNull)
+  sku             String?
+  description     String
+  quantity        Int
+  unitPrice       Decimal   @db.Decimal(14, 2)
+  discountPercent Decimal   @default(0) @db.Decimal(5, 2)
+  taxPercent      Decimal   @default(0) @db.Decimal(5, 2)
+  lineSubtotal    Decimal   @db.Decimal(14, 2)
+  discountAmount  Decimal   @db.Decimal(14, 2)
+  taxAmount       Decimal   @db.Decimal(14, 2)
+  lineTotal       Decimal   @db.Decimal(14, 2)
+  createdAt       DateTime  @default(now())
+
+  @@index([quotationId])
+  @@index([productId])
+}

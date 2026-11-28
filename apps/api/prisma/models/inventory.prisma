@@ -2,16 +2,32 @@ model Product {
   id           String          @id @default(cuid())
   sku          String          @unique
   name         String
-  description  String?
-  category     String
-  unitPrice    Decimal
-  costPrice    Decimal
-  reorderLevel Int             @default(10)
-  isActive     Boolean         @default(true)
+  description    String?
+  slug           String?         @unique
+  category       String
+  productType    String          @default("Component")
+  brand          String?
+  manufacturer   String?
+  model          String?
+  mpn            String?
+  origin         String?
+  imageUrl       String?
+  specifications Json?
+  unitPrice      Decimal
+  costPrice      Decimal
+  currency       String          @default("NPR")
+  warrantyMonths Int?
+  reorderLevel   Int             @default(10)
+  isActive       Boolean         @default(true)
+  isPublished    Boolean         @default(false)
   createdAt    DateTime        @default(now())
   updatedAt    DateTime        @updatedAt
   stocks       Stock[]
   movements    StockMovement[]
+
+  @@index([category])
+  @@index([isActive, isPublished])
+  @@index([name])
 }
 
 model Warehouse {

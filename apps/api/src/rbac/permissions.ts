@@ -30,6 +30,10 @@ export const PERMISSION_KEYS = {
   projectsFinance: 'projects.finance',
   projectsApprove: 'projects.approve',
   enquiriesManage: 'enquiries.manage',
+  quotationsRead: 'quotations.read',
+  quotationsWrite: 'quotations.write',
+  quotationsApprove: 'quotations.approve',
+  quotationsManage: 'quotations.manage',
   websiteContentManage: 'website-content.manage',
   accountingRead: 'accounting.read',
   accountingWrite: 'accounting.write',
@@ -130,6 +134,10 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     key: PERMISSION_KEYS.enquiriesManage,
     description: 'View and triage website enquiries',
   },
+  { key: PERMISSION_KEYS.quotationsRead, description: 'Read customer quotations' },
+  { key: PERMISSION_KEYS.quotationsWrite, description: 'Create and edit draft quotations and submit them for approval' },
+  { key: PERMISSION_KEYS.quotationsApprove, description: 'Approve or reject quotations before they are sent' },
+  { key: PERMISSION_KEYS.quotationsManage, description: 'Record customer acceptance or decline of sent quotations' },
   {
     key: PERMISSION_KEYS.websiteContentManage,
     description: 'Manage public website team profiles, projects, and media',
@@ -216,6 +224,10 @@ export const SYSTEM_ROLES: ReadonlyArray<{
       PERMISSION_KEYS.knowledgeRead,
       PERMISSION_KEYS.knowledgeManage,
       PERMISSION_KEYS.enquiriesManage,
+      PERMISSION_KEYS.quotationsRead,
+      PERMISSION_KEYS.quotationsWrite,
+      PERMISSION_KEYS.quotationsApprove,
+      PERMISSION_KEYS.quotationsManage,
     ],
   },
   ...['Accountant', 'Engineer', 'Storekeeper', 'Technician', 'HR', 'Sales'].map(
@@ -241,6 +253,8 @@ export const SYSTEM_ROLES: ReadonlyArray<{
               PERMISSION_KEYS.accountingRead,
               PERMISSION_KEYS.accountingWrite,
               PERMISSION_KEYS.accountingApprove,
+              PERMISSION_KEYS.quotationsRead,
+              PERMISSION_KEYS.quotationsApprove,
             ]
           : []),
         ...(name === 'HR'
@@ -260,6 +274,8 @@ export const SYSTEM_ROLES: ReadonlyArray<{
               PERMISSION_KEYS.productsWrite,
               PERMISSION_KEYS.customersRead,
               PERMISSION_KEYS.customersWrite,
+              PERMISSION_KEYS.quotationsRead,
+              PERMISSION_KEYS.quotationsWrite,
               PERMISSION_KEYS.projectsRead,
               PERMISSION_KEYS.projectsWrite,
             ]

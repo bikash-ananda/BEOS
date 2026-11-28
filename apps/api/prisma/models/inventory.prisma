@@ -24,6 +24,7 @@ model Product {
   updatedAt      DateTime        @updatedAt
   stocks         Stock[]
   movements      StockMovement[]
+  quotationItems QuotationItem[]
 
   @@index([category])
   @@index([isActive, isPublished])

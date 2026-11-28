@@ -99,8 +99,10 @@ delivery. Projects provide a permission-scoped register, team and milestone
 tracking, task links, and finance views for authorized roles. These capabilities
 must continue to use persisted company records and server-enforced permissions.
 
-The implementation status, remaining work, and release sequence are tracked in
-[the MITRA implementation plan](docs/IMPLEMENTATION_PLAN.md).
+The phased scope, dependencies, priorities, and acceptance criteria are tracked in
+[the MITRA Master Development Backlog](docs/MITRA_MASTER_BACKLOG.md). The earlier
+[implementation plan](docs/IMPLEMENTATION_PLAN.md) is retained as the historical
+record of delivered iterations and their engineering notes.
 
 ## Development and recovery
 

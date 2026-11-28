@@ -20,6 +20,7 @@ model PublicEnquiry {
   userAgent String?
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
+  quotations Quotation[]
 
   @@index([status, createdAt])
   @@index([email])

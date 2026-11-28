@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Package, Search, ShieldCheck } from "lucide-react";
+import { ArrowRight, Package, Plus, Search, ShieldCheck } from "lucide-react";
+import { toast } from "sonner";
+import { useQuoteCart } from "./store-cart";
 import { apiFetch } from "@/lib/api";
 
 interface StoreProduct {
@@ -32,6 +34,7 @@ interface StoreProductPage {
 export default function Storefront({ lang }: { lang: string }) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const { addItem } = useQuoteCart();
   const deferredSearch = useDeferredValue(search);
   const catalogue = useQuery({
     queryKey: ["public-catalogue", deferredSearch, category],
@@ -83,15 +86,25 @@ export default function Storefront({ lang }: { lang: string }) {
           <>
             <div className="store-product-grid">
               {catalogue.data.items.map((product) => (
-                <Link className="store-product-card" href={`/${lang}/store/${product.slug}`} key={product.id}>
-                  <div className="store-product-image"><Package size={42} strokeWidth={1.2} /><span>{product.category}</span></div>
-                  <div className="store-product-body">
-                    <p className="store-product-brand">{product.brand || product.manufacturer || product.productType}</p>
-                    <h3>{product.name}</h3>
-                    <p className="store-product-model">{product.model || product.sku}</p>
-                    <div className="store-product-footer"><strong>{new Intl.NumberFormat("en-NP", { style: "currency", currency: product.currency, maximumFractionDigits: 2 }).format(Number(product.unitPrice))}</strong><span>View details <ArrowRight size={15} /></span></div>
-                  </div>
-                </Link>
+                <article className="store-product-card" key={product.id}>
+                  <Link className="store-product-card-link" href={`/${lang}/store/${product.slug}`}>
+                    <div className="store-product-image">
+                      {product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy" /> : <Package size={42} strokeWidth={1.2} />}
+                      <span>{product.category}</span>
+                    </div>
+                    <div className="store-product-body">
+                      <p className="store-product-brand">{product.brand || product.manufacturer || product.productType}</p>
+                      <h3>{product.name}</h3>
+                      <p className="store-product-model">{product.model || product.sku}</p>
+                      <div className="store-product-footer"><strong>{new Intl.NumberFormat("en-NP", { style: "currency", currency: product.currency, maximumFractionDigits: 2 }).format(Number(product.unitPrice))}</strong><span>View details <ArrowRight size={15} /></span></div>
+                    </div>
+                  </Link>
+                  <button type="button" className="store-add-to-quote" onClick={() => {
+                    const accepted = addItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
+                    if (accepted) toast.success(`${product.name} added to quote basket`);
+                    else toast.error("The quote basket can contain up to 12 different products");
+                  }}><Plus size={15} /> Add to quote</button>
+                </article>
               ))}
             </div>
             <p className="store-results-count">Showing {catalogue.data.items.length} of {catalogue.data.total} published products</p>

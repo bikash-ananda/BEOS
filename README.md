@@ -1,14 +1,17 @@
-# BEOS — Bikash Engineering Operating System
+# MITRA — Internal Operating Platform
 
-BEOS is the employee operating platform for **Bikash Engineering Pvt. Ltd.** in
-Pokhara, Nepal. Mitra remains the public engineering and technology brand.
+**MITRA** is the internal digital operating platform of **Bikash Engineering Pvt. Ltd.** It connects the company's people, business records, engineering projects, field operations, and technology systems through one permission-aware workspace.
 
-BEOS is a pnpm modular-monolith workspace:
+This repository is the existing pnpm modular-monolith codebase being extended to deliver MITRA. The GitHub repository name and historical package identifiers may retain legacy naming during a controlled migration; the product name shown to users and in current product documentation is MITRA.
+
+## Workspace architecture
 
 - `apps/api` — NestJS API on port 3001
 - `apps/web` — Next.js application on port 3000
 - `infra` — local PostgreSQL infrastructure
-- `docs` — product decisions and implementation progress
+- `docs` — product decisions, engineering rules, and implementation progress
+
+MITRA is currently an **internal platform for Bikash Engineering**, not a multi-tenant SaaS product or public marketplace. It must support the company's own work in Nepal and international markets. Customer and supplier access, where required, will be limited to explicitly authorized portal workflows.
 
 ## Requirements
 
@@ -65,14 +68,12 @@ pnpm --filter api rbac:seed
 ```
 
 Create the first administrator once by supplying credentials through temporary
-environment variables:
-
-In Windows PowerShell, enter the credentials at prompts rather than saving
-them in an environment file:
+environment variables. In Windows PowerShell, enter credentials at prompts
+rather than saving them in an environment file:
 
 ```powershell
 pnpm --filter api rbac:seed
-$env:BOOTSTRAP_ADMIN_EMAIL = "bikashengineering100@gmail.com"
+$env:BOOTSTRAP_ADMIN_EMAIL = "your-admin-email"
 $env:BOOTSTRAP_ADMIN_NAME = Read-Host "Administrator full name"
 $password = Read-Host "Initial administrator password (at least 11 characters)" -AsSecureString
 $env:BOOTSTRAP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $password).Password
@@ -81,79 +82,50 @@ Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL, Env:BOOTSTRAP_ADMIN_NAME, Env:BOOTSTRAP_A
 Remove-Variable password
 ```
 
-The bootstrap command refuses to overwrite an existing account. Do not place
-the administrator password in a tracked environment file. The seeded account
-has the Super Admin role and can sign in on `/login` with an emailed code or
-the initial password. Production email-code sign-in requires the SMTP settings
-described in [production deployment](docs/production-deployment.md). Change
-the initial password at `/account` after the first sign-in.
+The bootstrap command refuses to overwrite an existing account. Never put an
+administrator password in a tracked environment file. Change the initial
+password after the first sign-in.
 
-After signing in, administrators can create branches and departments, define
-custom roles, generate one-time invitation and password-reset links, update
-employee assignments, approve or remove employee access, and create password
-reset links from `/admin`. Account removal revokes sessions while preserving
-business records and audit history. Employees can change their own password at
-`/account`; new and reset passwords must be at least 12 characters.
+Administrators can manage employee access, branches, departments, roles,
+permissions, invitations, and password resets according to their permissions.
+Account removal revokes sessions while preserving business records and audit
+history.
 
-Users who forget their password can use Forgot password on /login to receive a
-one-time code at their registered email address, verify it, and set a new
-password. Production SMTP settings are required. The code expires after five
-minutes, and completing a reset revokes the account's active sessions and
-sends a password-change notice. Administrator-issued reset links remain
-available from /admin.
-
-
-Employees with the corresponding permissions can use `/communication` for
-company discussions, conversations, and announcements; `/work` for meetings,
-decisions, and assigned tasks; and `/files` for authorized company documents.
-These surfaces use persisted records and show truthful empty states rather than
-demo data.
-
-## Workspace operations
+## Existing workspace capabilities
 
 The protected workspace includes identity and administration, files,
-notifications, communication, meetings, tasks, customers, and project delivery.
-Projects provide a permission-scoped register, team and milestone tracking,
-task links, and finance views for authorized roles. Project health and financial
-figures come from persisted budgets, expenses, approvals, and revenue records.
-Progress and verification evidence live in
-[`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md).
+notifications, company communication, meetings, tasks, customers, and project
+delivery. Projects provide a permission-scoped register, team and milestone
+tracking, task links, and finance views for authorized roles. These capabilities
+must continue to use persisted company records and server-enforced permissions.
 
-VS Code users can run the repository build, API and web tests, OpenAPI type
+The implementation status, remaining work, and release sequence are tracked in
+[the MITRA implementation plan](docs/IMPLEMENTATION_PLAN.md).
+
+## Development and recovery
+
+VS Code users can run repository build, API and web tests, OpenAPI type
 generation, and Prisma validation from the tasks in `.vscode/tasks.json`.
 
-VS Code also has project-scoped MCP servers in `.vscode/mcp.json`. They provide
-workspace file tools, read-only GitHub tools, read-only PostgreSQL access, and
-BEOS project/task lookups. The BEOS MCP server exposes read-only tools allowed
-by the selected employee's permissions. On first use, VS Code prompts for a
-BEOS account email and a PostgreSQL DSN; the account must have
-`projects.read` or `tasks.read`. Project and task tools use the same visibility
-rules as the API, including project finance restrictions. The MCP server works
-without an AI provider key and can be used by compatible clients.
-The PostgreSQL DSN must belong to a read-only database role; create one for the
-local database before connecting:
-
-```sql
-CREATE ROLE beos_mcp_reader LOGIN PASSWORD 'replace-with-a-unique-password'
-  NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT;
-GRANT CONNECT ON DATABASE beos TO beos_mcp_reader;
-GRANT USAGE ON SCHEMA public TO beos_mcp_reader;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO beos_mcp_reader;
-ALTER DEFAULT PRIVILEGES IN SCHEMA public
-  GRANT SELECT ON TABLES TO beos_mcp_reader;
-```
-
-Enter a DSN such as
-`postgresql://beos_mcp_reader:<url-encoded-password>@127.0.0.1:5433/beos`.
-Do not grant this role write privileges or use the application's database
-credentials. Sign in to GitHub when VS Code prompts. MCP servers can be
-managed from the Command Palette with **MCP: List Servers**.
+Project-scoped MCP tools provide workspace file operations, read-only database
+access, and permission-scoped company project/task lookups. Any database reader
+must use a dedicated read-only database role; never expose application database
+credentials to an MCP client.
 
 Coordinated PostgreSQL and file recovery procedures live in
 [`docs/BACKUP_RESTORE.md`](docs/BACKUP_RESTORE.md). Production configuration,
 deployment, migration, bootstrap, and rollback procedures live in
-[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md); isolated migration testing is defined
-in [`docs/MIGRATION_REHEARSAL.md`](docs/MIGRATION_REHEARSAL.md).
+[`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md); isolated migration testing is
+defined in [`docs/MIGRATION_REHEARSAL.md`](docs/MIGRATION_REHEARSAL.md).
 
-For the current cPanel Node.js setup and Mitra domain, use
-[`docs/CPANEL_DEPLOYMENT.md`](docs/CPANEL_DEPLOYMENT.md).
+## Product decisions
+
+- Product name: **MITRA**.
+- Organization: **Bikash Engineering Pvt. Ltd.**
+- Platform model: internal company platform; no multi-tenant SaaS scope.
+- Operating market: the company's own Nepal and international operations.
+- AI: high automation for permitted routine work, with explicit controls for
+  financial, security, personnel, and destructive actions.
+- Clients: responsive web first, with native Android and iOS applications
+  planned on the shared API.
+- Architecture: preserve and extend the existing TypeScript modular monolith.

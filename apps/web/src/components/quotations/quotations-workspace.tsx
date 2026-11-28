@@ -26,7 +26,7 @@ const statusLabels: Record<Status, string> = {
 };
 const currencyFormat = (value: number | string, currency: Currency) =>
   new Intl.NumberFormat("en-NP", { style: "currency", currency, maximumFractionDigits: 2 }).format(Number(value));
-const blankLine: Line = { productId: "", quantity: 1, discountPercent: 0, taxPercent: 13 };
+const blankLine: Line = { productId: "", quantity: 1, discountPercent: 0, taxPercent: 0 };
 
 export default function QuotationsWorkspace() {
   const user = useSession();

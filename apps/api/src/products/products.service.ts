@@ -39,7 +39,14 @@ export class ProductsService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({
         where,
-        include: { stocks: { select: { quantity: true, warehouse: { select: { id: true, name: true } } } } },
+        include: {
+          stocks: {
+            select: {
+              quantity: true,
+              warehouse: { select: { id: true, name: true } },
+            },
+          },
+        },
         orderBy: { updatedAt: 'desc' },
         skip: (query.page - 1) * query.limit,
         take: query.limit,
@@ -52,7 +59,14 @@ export class ProductsService {
   async get(id: string) {
     const product = await this.prisma.product.findUnique({
       where: { id },
-      include: { stocks: { select: { quantity: true, warehouse: { select: { id: true, name: true } } } } },
+      include: {
+        stocks: {
+          select: {
+            quantity: true,
+            warehouse: { select: { id: true, name: true } },
+          },
+        },
+      },
     });
     if (!product) throw new NotFoundException('Product not found');
     return product;
@@ -69,7 +83,9 @@ export class ProductsService {
           slug: this.makeSlug(input.slug ?? input.name, input.sku),
           currency: input.currency ?? 'NPR',
           productType: input.productType ?? 'Component',
-          specifications: input.specifications as Prisma.InputJsonValue | undefined,
+          specifications: input.specifications as
+            | Prisma.InputJsonValue
+            | undefined,
         },
       });
       await this.audit.record({
@@ -86,7 +102,12 @@ export class ProductsService {
     }
   }
 
-  async update(user: AuthenticatedUser, id: string, input: UpdateProductDto, ip?: string) {
+  async update(
+    user: AuthenticatedUser,
+    id: string,
+    input: UpdateProductDto,
+    ip?: string,
+  ) {
     await this.get(id);
     try {
       const product = await this.prisma.product.update({
@@ -96,9 +117,13 @@ export class ProductsService {
           ...(input.sku ? { sku: input.sku.trim().toUpperCase() } : {}),
           ...(input.name ? { name: input.name.trim() } : {}),
           ...(input.category ? { category: input.category.trim() } : {}),
-          ...(input.slug ? { slug: this.makeSlug(input.slug, input.sku ?? id) } : {}),
+          ...(input.slug
+            ? { slug: this.makeSlug(input.slug, input.sku ?? id) }
+            : {}),
           ...(input.specifications !== undefined
-            ? { specifications: input.specifications as Prisma.InputJsonValue }
+            ? {
+                specifications: input.specifications as Prisma.InputJsonValue,
+              }
             : {}),
         },
       });
@@ -116,12 +141,23 @@ export class ProductsService {
     }
   }
 
-  async setPublished(user: AuthenticatedUser, id: string, isPublished: boolean, ip?: string) {
+  async setPublished(
+    user: AuthenticatedUser,
+    id: string,
+    isPublished: boolean,
+    ip?: string,
+  ) {
     await this.get(id);
-    const product = await this.prisma.product.update({ where: { id }, data: { isPublished } });
+    const product = await this.prisma.product.update({
+      where: { id },
+      data: { isPublished },
+    });
     await this.audit.record({
       action: isPublished ? 'product.published' : 'product.unpublished',
-      entityType: 'Product', entityId: id, userId: user.id, ipAddress: ip,
+      entityType: 'Product',
+      entityId: id,
+      userId: user.id,
+      ipAddress: ip,
     });
     return product;
   }
@@ -147,11 +183,24 @@ export class ProductsService {
       this.prisma.product.findMany({
         where,
         select: {
-          id: true, sku: true, name: true, slug: true, description: true,
-          category: true, productType: true, brand: true, manufacturer: true,
-          model: true, mpn: true, origin: true, imageUrl: true,
-          specifications: true, unitPrice: true, currency: true,
-          warrantyMonths: true, updatedAt: true,
+          id: true,
+          sku: true,
+          name: true,
+          slug: true,
+          description: true,
+          category: true,
+          productType: true,
+          brand: true,
+          manufacturer: true,
+          model: true,
+          mpn: true,
+          origin: true,
+          imageUrl: true,
+          specifications: true,
+          unitPrice: true,
+          currency: true,
+          warrantyMonths: true,
+          updatedAt: true,
         },
         orderBy: { updatedAt: 'desc' },
         skip: (query.page - 1) * query.limit,
@@ -166,11 +215,24 @@ export class ProductsService {
     const product = await this.prisma.product.findFirst({
       where: { slug, isActive: true, isPublished: true },
       select: {
-        id: true, sku: true, name: true, slug: true, description: true,
-        category: true, productType: true, brand: true, manufacturer: true,
-        model: true, mpn: true, origin: true, imageUrl: true,
-        specifications: true, unitPrice: true, currency: true,
-        warrantyMonths: true, updatedAt: true,
+        id: true,
+        sku: true,
+        name: true,
+        slug: true,
+        description: true,
+        category: true,
+        productType: true,
+        brand: true,
+        manufacturer: true,
+        model: true,
+        mpn: true,
+        origin: true,
+        imageUrl: true,
+        specifications: true,
+        unitPrice: true,
+        currency: true,
+        warrantyMonths: true,
+        updatedAt: true,
       },
     });
     if (!product) throw new NotFoundException('Product not found');
@@ -184,13 +246,21 @@ export class ProductsService {
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')
       .slice(0, 140);
-    const tail = suffix.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24);
+    const tail = suffix
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '')
+      .slice(0, 24);
     return [base || 'product', tail].filter(Boolean).join('-').slice(0, 180);
   }
 
   private rethrowConflict(error: unknown): never {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
-      throw new ConflictException('A product with this SKU or slug already exists');
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === 'P2002'
+    ) {
+      throw new ConflictException(
+        'A product with this SKU or slug already exists',
+      );
     }
     throw error;
   }

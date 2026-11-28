@@ -46,7 +46,10 @@ describe('ProductsService', () => {
         productType: 'Component',
       }),
     });
-    expect(create.mock.calls[0][0].data).not.toHaveProperty('isPublished');
+    const createInput = create.mock.calls[0]?.[0] as {
+      data: Record<string, unknown>;
+    };
+    expect(createInput.data).not.toHaveProperty('isPublished');
     expect(audit.record).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'product.created',

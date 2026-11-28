@@ -12,6 +12,7 @@ type Currency = "NPR" | "USD" | "EUR" | "INR";
 type Status = "DRAFT" | "PENDING_APPROVAL" | "APPROVED" | "SENT" | "ACCEPTED" | "REJECTED" | "EXPIRED";
 interface Customer { id: string; name: string; email: string; status: string }
 interface Product { id: string; sku: string; name: string; unitPrice: string | number; currency: Currency; isActive: boolean }
+interface Enquiry { id: string; name: string; email: string; company: string | null; need: string; status: string }
 interface Line { productId: string; quantity: number; discountPercent: number; taxPercent: number }
 interface Quotation {
   id: string; quoteNo: string; status: Status; currency: Currency; validUntil: string | null;
@@ -39,6 +40,7 @@ export default function QuotationsWorkspace() {
   const deferredSearch = useDeferredValue(search);
   const [showForm, setShowForm] = useState(false);
   const [customerId, setCustomerId] = useState("");
+  const [enquiryId, setEnquiryId] = useState("");
   const [currency, setCurrency] = useState<Currency>("NPR");
   const [validUntil, setValidUntil] = useState("");
   const [terms, setTerms] = useState("Prices are valid until the date stated above. Delivery and payment terms are subject to final confirmation.");
@@ -53,6 +55,11 @@ export default function QuotationsWorkspace() {
     queryKey: ["quotation-customers"],
     enabled: canWrite && showForm,
     queryFn: () => apiFetch<Page<Customer>>("/customers?page=1&limit=100"),
+  });
+  const enquiries = useQuery({
+    queryKey: ["quotation-enquiries"],
+    enabled: canWrite && showForm,
+    queryFn: () => apiFetch<Page<Enquiry>>("/enquiries?page=1&limit=100"),
   });
   const products = useQuery({
     queryKey: ["quotation-products"],
@@ -71,7 +78,7 @@ export default function QuotationsWorkspace() {
       return apiFetch<Quotation>("/quotations", {
         method: "POST",
         ...jsonBody({
-          customerId, currency, validUntil: validUntil || undefined, terms: terms.trim() || undefined,
+          customerId, enquiryId: enquiryId || undefined, currency, validUntil: validUntil || undefined, terms: terms.trim() || undefined,
           items: lines.map((line) => ({
             productId: line.productId,
             description: products.data?.items.find((product) => product.id === line.productId)?.name ?? "Product",
@@ -84,7 +91,7 @@ export default function QuotationsWorkspace() {
     },
     onSuccess: async (quotation) => {
       toast.success(`Draft ${quotation.quoteNo} created`);
-      setShowForm(false); setCustomerId(""); setLines([{ ...blankLine }]); setValidUntil("");
+      setShowForm(false); setCustomerId(""); setEnquiryId(""); setLines([{ ...blankLine }]); setValidUntil("");
       await client.invalidateQueries({ queryKey: ["quotations"] });
     },
     onError: (error: Error) => toast.error(error.message),
@@ -148,9 +155,10 @@ export default function QuotationsWorkspace() {
         <div className="customer-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setShowForm(false); }}>
           <section className="customer-modal quotation-modal" role="dialog" aria-modal="true" aria-labelledby="quotation-form-title">
             <header><div><span className="customer-modal-icon"><Plus /></span><div><h2 id="quotation-form-title">Create quotation</h2><p>Prices for catalogue products are read from the server.</p></div></div><button type="button" className="customer-modal-close" aria-label="Close" onClick={() => setShowForm(false)}>×</button></header>
-            <QueryGate queries={[customers, products]} label="Customer and product data">
+            <QueryGate queries={[customers, products, enquiries]} label="Customer, enquiry and product data">
               <form onSubmit={submit}>
                 <div className="customer-form-grid">
+                  <label>Enquiry (optional)<select value={enquiryId} onChange={(event) => { const selected = event.target.value; setEnquiryId(selected); const enquiry = enquiries.data?.items.find((item) => item.id === selected); const match = enquiry && customers.data?.items.find((customer) => customer.email.toLowerCase() === enquiry.email.toLowerCase()); if (match) setCustomerId(match.id); }}><option value="">No linked enquiry</option>{(enquiries.data?.items ?? []).filter((item) => item.status !== "SPAM").map((item) => <option key={item.id} value={item.id}>{item.name} · {item.need} · {item.email}</option>)}</select></label>
                   <label>Customer *<select required value={customerId} onChange={(event) => setCustomerId(event.target.value)}><option value="">Select customer</option>{(customers.data?.items ?? []).filter((customer) => customer.status === "Active").map((customer) => <option key={customer.id} value={customer.id}>{customer.name} · {customer.email}</option>)}</select></label>
                   <label>Currency<select value={currency} onChange={(event) => { setCurrency(event.target.value as Currency); setLines((current) => current.map((line) => ({ ...line, productId: "" }))); }}><option>NPR</option><option>USD</option><option>INR</option><option>EUR</option></select></label>
                   <label>Valid until<input type="date" value={validUntil} onChange={(event) => setValidUntil(event.target.value)} /></label>

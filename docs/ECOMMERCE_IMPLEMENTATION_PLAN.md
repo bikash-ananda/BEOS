@@ -140,3 +140,49 @@ A phase is complete only when its real user workflow is implemented across UI an
 ## 7. Execution order
 
 Start with Phase 0 audit. Record what already works and preserve it. Fix confirmed blockers first. Then deliver Phase 1 catalogue foundations and proceed in dependency order. Update this document with evidence as phases are completed. All commits go directly to `main`; production deployment and destructive database operations require explicit authorization.
+
+
+## 8. Initial repository audit — 2026-11-28
+
+The following findings were verified against the current `main` source. They are a starting audit, not a claim that every commerce workflow has been exhaustively tested.
+
+### Existing foundations to reuse
+
+- Prisma multi-file schema already defines a basic `Product`, `Warehouse`, `Stock`, and `StockMovement` in `apps/api/prisma/models/inventory.prisma`.
+- `apps/api/prisma/models/commerce.prisma` already defines basic `Customer`, `Order`, `OrderItem`, and `OrderPayment` records.
+- `apps/api/prisma/models/finance.prisma` already defines invoices, invoice items, payments, accounts, expenses, and ledger entries.
+- The API registers working module foundations for customers, enquiries, accounting, files, notifications, RBAC, and audit in `apps/api/src/app.module.ts`.
+- A customer API exists under `apps/api/src/customers`; public enquiries exist under `apps/api/src/enquiries`.
+- The public website already has engineering/company pages under `apps/web/src/app/[lang]`; preserve these and extend them with a store rather than replacing the company site.
+
+### Confirmed gaps
+
+- The current Prisma product record is minimal (SKU, name, description, category, unit/cost prices, reorder level, active flag). It does not yet express manufacturer/brand, model/MPN, detailed electronics specifications, variants, datasheets, origin, warranty, publication state, or currency/tax policy.
+- Inventory schema has a simple per-product/per-warehouse quantity and movement type, but no verified reservation/available/incoming ledger workflow, receiving/purchase-order workflow, batch/serial tracking, or concurrency-safe allocation service was found in the registered API modules.
+- Commerce schema has order header/items/payment rows, but no verified registered Commerce API module or end-to-end order/cart/checkout/payment workflow was found in `apps/api/src/app.module.ts`.
+- No dedicated Inventory or Commerce API module appears in the current `apps/api/src` module directory listing.
+- No customer-facing catalogue, product detail, cart, checkout, or customer order-history route appears in the current workspace routes or public `[lang]` route listing.
+- No supplier/procurement API module appears in the registered API modules.
+- Existing customer, enquiry, accounting, and website foundations should be integrated; do not create duplicate customer or financial ledgers.
+
+### Historical build-error audit
+
+The uploaded `api-build-error.txt` is not evidence of a current failure. Current `apps/api/src/accounting/accounting.service.ts` already supplies default invoice/expense statuses and converts Prisma Decimal values to numbers before arithmetic. Current `apps/api/src/prisma/prisma.service.ts` contains no self-import or duplicate PrismaService declaration. The historical six TypeScript errors therefore appear addressed in the current source; confirm with the current CI build before changing these files.
+
+The uploaded pnpm warning is also stale relative to current `main`: `package.json` no longer contains the deprecated `pnpm.onlyBuiltDependencies` key, and `pnpm-workspace.yaml` already contains the supported `onlyBuiltDependencies` setting. Do not repeat this fix.
+
+### Current CI / deployment evidence
+
+- Commit `58354755a3c619d97b25122211ccfb398c175c5b` (this plan) triggered workflow run [#46](https://github.com/bikash-ananda/BEOS/actions/runs/46102632870).
+- The workflow's `validate` job concluded `failure`; `build` and `deploy` were skipped. The available GitHub job response did not expose step-level logs, so the failing validation step/root cause remains unconfirmed.
+- The commit status also reported a Vercel context with description `Deployment was blocked`. This is separate from the GitHub Actions workflow and needs provider-side diagnostics if the public-site deployment is intended to remain active.
+- No production deployment or database migration was initiated by this work.
+
+### Branch / PR housekeeping
+
+- Draft PRs #1 and #2 were closed because their proposed scope/branding did not reflect the confirmed direction and all future work is to go directly to `main`.
+- Several pre-existing non-main branches were already present in the repository. No new branch was created for this work. Existing branches are left untouched pending an explicit cleanup decision; future work will target `main` only.
+
+### Audit-driven next implementation slice
+
+Before adding new schema, inspect the migration history and current RBAC permission definitions, then build the catalogue foundation around the existing Product model. Reuse the existing Customer and Accounting records. Do not build cart/payment integrations until product publication, stock semantics, order state transitions, and server-side permissions have been defined and tested.

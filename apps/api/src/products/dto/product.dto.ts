@@ -3,6 +3,7 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
+  IsObject,
   IsNumber,
   IsOptional,
   IsString,
@@ -76,6 +77,7 @@ export class CreateProductDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsObject()
   specifications?: Record<string, unknown>;
 
   @Type(() => Number)
@@ -107,13 +109,6 @@ export class CreateProductDto {
   @Max(100000000)
   reorderLevel?: number;
 
-  @IsOptional()
-  @IsBoolean()
-  isActive?: boolean;
-
-  @IsOptional()
-  @IsBoolean()
-  isPublished?: boolean;
 }
 
 export class UpdateProductDto {

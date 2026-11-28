@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { SiteLang } from "../languages";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SiteLogo from "./SiteLogo";
+import { StoreQuoteCartLink } from "@/components/storefront/store-cart";
 
 export interface SiteHeaderProps {
   lang: SiteLang;
@@ -71,6 +72,7 @@ export default function SiteHeader({
             ))}
           </ul>
           <div className="s-nav-actions">
+            <StoreQuoteCartLink lang={lang} />
             <LanguageSwitcher lang={lang} label={labels.language} />
             <Link
               href={cta.href}

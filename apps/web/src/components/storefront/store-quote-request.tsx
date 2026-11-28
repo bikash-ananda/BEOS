@@ -123,7 +123,7 @@ export default function StoreQuoteRequest({ lang }: { lang: string }) {
               <label>Business email *<input required type="email" maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
               <label>Company / organisation<input maxLength={160} value={form.company} onChange={(event) => setForm({ ...form, company: event.target.value })} /></label>
               <label>Country *<input required minLength={2} maxLength={100} value={form.country} onChange={(event) => setForm({ ...form, country: event.target.value })} /></label>
-              <label>Quantity details, use case or technical requirements *<textarea required minLength={20} maxLength={3500} rows={5} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Tell us about your project, required specifications, delivery location or target date." /></label>
+              <label>Quantity details, use case or technical requirements *<textarea required minLength={20} maxLength={1200} rows={5} value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Tell us about your project, required specifications, delivery location or target date." /></label>
               {request.isError && <p className="store-enquiry-error" role="alert">{request.error.message || "Could not submit your request. Please try again."}</p>}
               <button className="store-enquiry-button store-quote-submit" type="submit" disabled={request.isPending}>
                 {request.isPending ? "Sending request…" : "Send quotation request"} <ArrowRight size={17} />

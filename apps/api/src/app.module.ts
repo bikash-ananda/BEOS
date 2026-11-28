@@ -23,6 +23,7 @@ import { WebsiteContentModule } from './website-content/website-content.module';
 import { PublicChatModule } from './public-chat/public-chat.module';
 import { AccountingModule } from './accounting/accounting.module';
 import { PeopleModule } from './people/people.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -79,6 +80,7 @@ import { PeopleModule } from './people/people.module';
     PublicChatModule,
     AccountingModule,
     PeopleModule,
+    ProductsModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

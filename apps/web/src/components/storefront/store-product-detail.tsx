@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Package, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Package, Plus, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiFetch, jsonBody } from "@/lib/api";
+import { toast } from "sonner";
+import { useQuoteCart } from "./store-cart";
 
 interface StoreProduct {
   id: string;
@@ -52,6 +54,7 @@ export default function StoreProductDetail({
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState<EnquiryForm>(emptyForm);
+  const { addItem } = useQuoteCart();
   const product = useQuery({
     queryKey: ["public-catalogue-product", slug],
     queryFn: () =>
@@ -152,17 +155,37 @@ export default function StoreProductDetail({
             )}
             {item.origin && <span>Country of origin: {item.origin}</span>}
           </div>
-          <button
-            className="store-enquiry-button"
-            type="button"
-            onClick={() => {
-              setEnquiryOpen((value) => !value);
-              setSubmitted(false);
-              enquiry.reset();
-            }}
-          >
-            Request a quotation <ArrowRight size={17} />
-          </button>
+          <div className="store-detail-actions">
+            <button
+              className="store-enquiry-button"
+              type="button"
+              onClick={() => {
+                const accepted = addItem({
+                  id: item.id,
+                  sku: item.sku,
+                  name: item.name,
+                  slug: item.slug,
+                  unitPrice: Number(item.unitPrice),
+                  currency: item.currency,
+                });
+                if (accepted) toast.success("Product added to quote basket");
+                else toast.error("The quote basket can contain up to 12 different products");
+              }}
+            >
+              <Plus size={17} /> Add to quote basket
+            </button>
+            <button
+              className="store-secondary-enquiry-button"
+              type="button"
+              onClick={() => {
+                setEnquiryOpen((value) => !value);
+                setSubmitted(false);
+                enquiry.reset();
+              }}
+            >
+              Request product details <ArrowRight size={17} />
+            </button>
+          </div>
           <p className="store-detail-note">
             Ask about availability, bulk pricing and delivery details.
           </p>

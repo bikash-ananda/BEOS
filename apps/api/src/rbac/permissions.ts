@@ -95,6 +95,18 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     description: 'Deactivate and block customers',
   },
   {
+    key: PERMISSION_KEYS.productsRead,
+    description: 'Read product catalogue and inventory details',
+  },
+  {
+    key: PERMISSION_KEYS.productsWrite,
+    description: 'Create and edit product catalogue records',
+  },
+  {
+    key: PERMISSION_KEYS.productsManage,
+    description: 'Publish and unpublish products on the public storefront',
+  },
+  {
     key: PERMISSION_KEYS.projectsRead,
     description: 'Read projects you belong to',
   },

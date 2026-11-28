@@ -116,6 +116,16 @@ export class ProductsService {
     }
   }
 
+  async setPublished(user: AuthenticatedUser, id: string, isPublished: boolean, ip?: string) {
+    await this.get(id);
+    const product = await this.prisma.product.update({ where: { id }, data: { isPublished } });
+    await this.audit.record({
+      action: isPublished ? 'product.published' : 'product.unpublished',
+      entityType: 'Product', entityId: id, userId: user.id, ipAddress: ip,
+    });
+    return product;
+  }
+
   async publicList(query: ProductListQueryDto) {
     const search = query.search?.trim();
     const where: Prisma.ProductWhereInput = {

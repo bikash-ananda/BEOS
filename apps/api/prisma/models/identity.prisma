@@ -93,6 +93,8 @@ model User {
   projectExpensesSubmitted ProjectExpense[]            @relation("ProjectExpenseSubmitter")
   projectExpensesApproved  ProjectExpense[]            @relation("ProjectExpenseApprover")
   projectDailyReports      ProjectDailyReport[]        @relation("ProjectDailyReportAuthor")
+  quotationsCreated        Quotation[]                 @relation("QuotationCreator")
+  quotationsApproved       Quotation[]                 @relation("QuotationApprover")
 }
 
 model Role {

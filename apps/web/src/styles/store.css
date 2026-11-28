@@ -107,3 +107,25 @@
   .store-specifications { padding: 1.2rem; }
   .store-specifications dl > div { grid-template-columns: 1fr; gap: .3rem; }
 }
+
+
+.store-enquiry-panel { margin-top: 2rem; padding: 2rem; border: 1px solid #dfe8ed; border-radius: 1.2rem; background: #fff; box-shadow: 0 14px 36px rgb(21 45 67 / 6%); }
+.store-enquiry-panel h2 { margin: 0; color: #17334c; font-size: 1.55rem; letter-spacing: -.035em; }
+.store-enquiry-panel > p:not(.store-eyebrow) { margin: .55rem 0 1.3rem; color: #687f91; font-size: .86rem; }
+.store-enquiry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.store-enquiry-grid label { display: grid; gap: .4rem; color: #41596d; font-size: .78rem; font-weight: 700; }
+.store-enquiry-grid input, .store-enquiry-grid textarea { width: 100%; min-height: 2.8rem; border: 1px solid #d8e2e9; border-radius: .7rem; padding: .7rem .8rem; color: #18364f; background: #fff; font: inherit; font-weight: 400; }
+.store-enquiry-grid textarea { resize: vertical; }
+.store-enquiry-message { grid-column: 1 / -1; }
+.store-enquiry-actions { display: flex; justify-content: flex-end; align-items: center; gap: .8rem; margin-top: 1.2rem; }
+.store-enquiry-cancel, .store-enquiry-success button { border: 0; background: transparent; color: #536d80; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.store-enquiry-button:disabled { cursor: wait; opacity: .65; transform: none; }
+.store-enquiry-error { margin: .9rem 0 0; color: #a43f32; font-size: .82rem; }
+.store-enquiry-success { display: grid; justify-items: center; gap: .7rem; padding: 1.5rem; text-align: center; }
+.store-enquiry-success svg { color: #23816c; }
+.store-enquiry-success p { margin: 0; color: #647b8d; font-size: .86rem; }
+@media (max-width: 720px) {
+  .store-enquiry-panel { padding: 1.2rem; }
+  .store-enquiry-grid { grid-template-columns: 1fr; }
+  .store-enquiry-message { grid-column: auto; }
+}

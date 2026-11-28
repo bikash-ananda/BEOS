@@ -1,4 +1,11 @@
-# BEOS Implementation Plan
+> **MITRA roadmap note (2026-11-28):** This file preserves the historical
+> implementation iterations and their recorded evidence. The active product
+> decisions, phased dependencies, priorities, and acceptance criteria now live
+> in [docs/MITRA_MASTER_BACKLOG.md](MITRA_MASTER_BACKLOG.md). MITRA is the
+> internal platform for Bikash Engineering; this is not a multi-tenant SaaS
+> roadmap. Continue existing modules rather than rebuilding them.
+
+# MITRA Implementation History
 
 Last updated: 2026-08-27
 

@@ -33,7 +33,8 @@ type ManagementApiPath =
   | `/notifications/${string}/read`
   | "/notifications/read"
   | `/products${string}`
-  | `/catalogue/products${string}`;
+  | `/catalogue/products${string}`
+  | `/quotations${string}`;
 export type ApiPath = ClientPath | `${ClientPath}?${string}` | ManagementApiPath;
 
 interface ApiErrorBody {

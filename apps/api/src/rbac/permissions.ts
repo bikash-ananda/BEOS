@@ -274,6 +274,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
               PERMISSION_KEYS.productsWrite,
               PERMISSION_KEYS.customersRead,
               PERMISSION_KEYS.customersWrite,
+              PERMISSION_KEYS.enquiriesManage,
               PERMISSION_KEYS.quotationsRead,
               PERMISSION_KEYS.quotationsWrite,
               PERMISSION_KEYS.projectsRead,

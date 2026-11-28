@@ -209,7 +209,7 @@ export default function StoreProductDetail({
                   </label>
                   <label className="store-enquiry-message">
                     Requirements / quantity *
-                    <textarea required minLength={20} maxLength={3700} rows={4}
+                    <textarea required minLength={20} maxLength={3500} rows={4}
                       placeholder="Tell us the quantity, intended use or technical requirements."
                       value={form.message}
                       onChange={(event) => setForm({ ...form, message: event.target.value })} />

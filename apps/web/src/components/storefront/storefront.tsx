@@ -102,7 +102,7 @@ export default function Storefront({ lang }: { lang: string }) {
                   <button type="button" className="store-add-to-quote" onClick={() => {
                     const accepted = addItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
                     if (accepted) toast.success(`${product.name} added to quote basket`);
-                    else toast.error("The quote basket can contain up to 12 different products");
+                    else toast.error("The quote basket can contain up to 8 different products");
                   }}><Plus size={15} /> Add to quote</button>
                 </article>
               ))}

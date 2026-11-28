@@ -13,6 +13,7 @@ import {
   LogOut,
   Menu,
   MessagesSquare,
+  Package,
   ShieldCheck,
   UserRoundCog,
   UsersRound,
@@ -44,6 +45,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const canReadAccounting = user.permissions.includes("accounting.read");
   const canReadPeople = user.permissions.includes("hr.read");
   const canReadCustomers = user.permissions.includes("customers.read");
+  const canReadProducts = user.permissions.includes("products.read");
   const canReadEnquiries = user.permissions.includes("enquiries.manage");
   const canAdmin = [
     "users.manage",
@@ -189,6 +191,16 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               People & HR
             </Link>
           )}
+          {canReadProducts && (
+            <Link
+              className={pathname.startsWith("/products") ? "active" : ""}
+              href="/products"
+              onClick={() => setOpen(false)}
+            >
+              <Package />
+              Products
+            </Link>
+          )}
           {canReadCustomers && (
             <Link
               className={pathname.startsWith("/customers") ? "active" : ""}
@@ -308,6 +320,7 @@ function workspaceCoordinate(pathname: string) {
   if (pathname.startsWith("/people")) return "PEOPLE";
   if (pathname.startsWith("/projects")) return "PROJECTS";
   if (pathname.startsWith("/customers")) return "CUSTOMERS";
+  if (pathname.startsWith("/products")) return "PRODUCTS";
   if (pathname.startsWith("/admin")) return "ADMIN";
   if (pathname.startsWith("/files")) return "FILES";
   if (pathname.startsWith("/notifications")) return "NOTIFICATIONS";

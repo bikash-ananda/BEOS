@@ -3,8 +3,8 @@ import {
   IsBoolean,
   IsIn,
   IsInt,
-  IsObject,
   IsNumber,
+  IsObject,
   IsOptional,
   IsString,
   Max,
@@ -13,7 +13,14 @@ import {
   MinLength,
 } from 'class-validator';
 
-export const PRODUCT_TYPES = ['Component', 'Device', 'Equipment', 'Accessory', 'Software', 'Service'] as const;
+export const PRODUCT_TYPES = [
+  'Component',
+  'Device',
+  'Equipment',
+  'Accessory',
+  'Software',
+  'Service',
+] as const;
 export type ProductType = (typeof PRODUCT_TYPES)[number];
 
 export class CreateProductDto {
@@ -108,7 +115,6 @@ export class CreateProductDto {
   @Min(0)
   @Max(100000000)
   reorderLevel?: number;
-
 }
 
 export class UpdateProductDto {
@@ -212,7 +218,6 @@ export class UpdateProductDto {
   @IsOptional()
   @IsBoolean()
   isActive?: boolean;
-
 }
 
 export class ProductListQueryDto {

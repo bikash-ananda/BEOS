@@ -21,6 +21,9 @@ export const PERMISSION_KEYS = {
   customersRead: 'customers.read',
   customersWrite: 'customers.write',
   customersManage: 'customers.manage',
+  productsRead: 'products.read',
+  productsWrite: 'products.write',
+  productsManage: 'products.manage',
   projectsRead: 'projects.read',
   projectsWrite: 'projects.write',
   projectsManage: 'projects.manage',
@@ -191,6 +194,9 @@ export const SYSTEM_ROLES: ReadonlyArray<{
       PERMISSION_KEYS.tasksManage,
       PERMISSION_KEYS.customersRead,
       PERMISSION_KEYS.customersWrite,
+      PERMISSION_KEYS.productsRead,
+      PERMISSION_KEYS.productsWrite,
+      PERMISSION_KEYS.productsManage,
       PERMISSION_KEYS.projectsRead,
       PERMISSION_KEYS.projectsWrite,
       PERMISSION_KEYS.projectsFinance,
@@ -233,8 +239,13 @@ export const SYSTEM_ROLES: ReadonlyArray<{
         name === 'Technician'
           ? [PERMISSION_KEYS.projectsRead]
           : []),
+        ...(name === 'Storekeeper'
+          ? [PERMISSION_KEYS.productsRead, PERMISSION_KEYS.productsWrite]
+          : []),
         ...(name === 'Sales'
           ? [
+              PERMISSION_KEYS.productsRead,
+              PERMISSION_KEYS.productsWrite,
               PERMISSION_KEYS.customersRead,
               PERMISSION_KEYS.customersWrite,
               PERMISSION_KEYS.projectsRead,

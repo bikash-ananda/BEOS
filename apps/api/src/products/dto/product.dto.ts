@@ -175,6 +175,7 @@ export class UpdateProductDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsObject()
   specifications?: Record<string, unknown>;
 
   @IsOptional()
@@ -212,9 +213,6 @@ export class UpdateProductDto {
   @IsBoolean()
   isActive?: boolean;
 
-  @IsOptional()
-  @IsBoolean()
-  isPublished?: boolean;
 }
 
 export class ProductListQueryDto {

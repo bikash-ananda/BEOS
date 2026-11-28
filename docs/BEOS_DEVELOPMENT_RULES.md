@@ -1,436 +1,167 @@
-# BEOS Development Rules
-
-## Project
-
-Bikash Engineering Pvt. Ltd.
-
-BEOS — Bikash Engineering Operating System
-
-Location: Pokhara, Nepal
-
-Initial operating area: Nepal
-
-Company type: Multidisciplinary Engineering and Technology Company
-
-Established: 2023 AD
-
----
-
-# 1. Core Objective
-
-BEOS is the digital operating system of Bikash Engineering Pvt. Ltd. Its
-approved product scope is recorded in `PRODUCT.md`, and its verified delivery
-sequence is recorded in `IMPLEMENTATION_PLAN.md`.
-
-Do not infer company size, office count, business domains, or production data
-from mockups and demo content. New operating domains must be explicitly approved
-before they are added to the product record or implementation plan.
-
-BEOS must be developed as one integrated platform rather than many disconnected applications.
-
----
-
-# 2. Development Principle
-
-Build BEOS incrementally.
-
-Never generate the entire system at once.
-
-Each feature must be:
-
-1. Designed
-2. Implemented
-3. Tested
-4. Committed to Git
-5. Documented
-6. Then followed by the next feature
-
----
-
-# 3. Current Technology Stack
-
-Web:
-
-- Next.js
-- TypeScript
-- React
-
-Backend:
-
-- NestJS
-- TypeScript
-
-Database:
-
-- PostgreSQL 16
-- Prisma ORM
-
-Package manager:
-
-- pnpm
-
-Repository:
-
-- Git
-
----
-
-# 4. Architecture
-
-BEOS uses a modular-monolith architecture initially.
-
-Applications:
-
-apps/web
-Public website
-Employee workspace
-Customer portal
-
-apps/api
-Backend API
-Authentication
-Business logic
-Database access
-
-packages/
-Shared code and types
-
-docs/
-BEOS documentation
-
----
-
-# 5. Database Rules
-
-PostgreSQL is the primary database.
-
-Prisma is the database access layer.
-
-Never use:
-
-- database reset
-- destructive migration
-- DROP DATABASE
-- DELETE production data
-
-without explicit approval.
-
-Never store passwords in plaintext.
-
-Never store secrets in source code.
-
----
-
-# 6. Security
-
-Security must be enforced by the backend.
-
-Frontend hiding is NOT security.
-
-Every sensitive operation must verify:
-
-- authentication
-- authorization
-- role
-- permission
-
-Sensitive financial information must not be visible to ordinary employees.
-
-Important actions should be recorded in AuditLog.
-
----
-
-# 7. Main Roles
-
-The system must eventually support:
-
-- Super Admin
-- Director
-- Manager
-- Accountant
-- Engineer
-- Storekeeper
-- Technician
-- HR
-- Sales
-- Customer
-
-The permission system must be flexible enough to add additional roles later.
-
----
-
-# 8. Branches
-
-BEOS must support multiple branches/offices.
-
-Important company records should be associated with:
-
-- branch
-- department
-- responsible employee
-
-The system must not assume that Bikash Engineering has only one office.
-
----
-
-# 9. Languages
-
-BEOS will support:
-
-- English
-- Nepali
-
-Internationalization should be considered from the beginning.
-
-Do not hard-code large amounts of user-facing text into business logic.
-
----
-
-# 10. Mobile
-
-A mobile application will eventually support:
-
-- Android
-- iPhone
-
-Field engineers and technicians must eventually be able to work offline.
-
-Offline data must synchronize safely when connectivity returns.
-
----
-
-# 11. AI
-
-BEOS will eventually contain an AI assistant.
-
-AI may assist with:
-
-- search
-- reports
-- document analysis
-- company knowledge
-- recommendations
-- workflow automation
-
-AI actions affecting:
-
-- money
-- inventory
-- employees
-- customers
-- projects
-- permissions
-
-must pass through normal authorization and audit systems.
-
-AI must never bypass security permissions.
-
----
-
-# 12. First Business Priority
-
-The first major business module is:
-
-## Company Workspace
-
-It will eventually contain:
-
-- Company Feed
-- Announcements
-- Posts
-- Comments
-- Discussions
-- Direct Messages
-- Group Discussions
-- Meetings
-- Meeting Agenda
-- Meeting Participants
-- Meeting Notes
-- Meeting Minutes
-- Decisions
-- Tasks
-- File sharing
-- Notifications
-
-The interface should feel modern and familiar, similar to professional collaboration platforms.
-
----
-
-# 13. Future Major Modules
-
-## Customer
-
-- Customer accounts
-- Customer portal
-- Quotations
-- Orders
-- Projects
-- Invoices
-- Payments
-- Documents
-- Warranty
-- Project progress
-- Service requests
-
-## Sales
-
-Quotation
-→ Sales Order
-→ Invoice
-→ Payment
-
-## Inventory
-
-- Electrical components
-- Electronics
-- Tools
-- Machinery
-- Spare parts
-- Raw materials
-- Finished products
-- Purchase orders
-- Suppliers
-- Stock in/out
-- Stock transfers
-- Low-stock alerts
-- Serial numbers
-- Warranty
-- Barcode
-- QR
-- Warehouse
-
-## Accounting
-
-- Cash
-- Bank
-- Mobile banking
-- Receivable
-- Payable
-- Expenses
-- Income
-- Tax/VAT
-- Profit/Loss
-- Project profitability
-
-## HR
-
-- Employees
-- Attendance
-- Leave
-- Payroll
-- Documents
-- Roles
-- Performance
-- Work assignments
-- Field attendance
-- GPS
-
-## Assets
-
-- Machinery
-- Vehicles
-- Tools
-- Testing equipment
-- Location
-- Assigned employee
-- Maintenance
-- Service history
-- Depreciation
-- Warranty
-
----
-
-# 14. Government and Regulatory Requirements
-
-The system must be designed so that Nepal-specific requirements can be integrated.
-
-This includes electronic billing and applicable:
-
-- VAT
-- Tax
-- Invoice
-- Accounting
-- Government reporting
-
-requirements.
-
-Do not claim regulatory compliance until the implementation has been specifically verified.
-
----
-
-# 15. Coding Rules
-
-Never rewrite unrelated files.
-
-Never create duplicate modules.
-
-Before creating a file:
-
-1. Search for an existing implementation.
-2. Reuse existing architecture.
-3. Modify the smallest necessary number of files.
-
-Prefer simple code over unnecessary abstraction.
-
-Do not create microservices unless there is a demonstrated requirement.
-
----
-
-# 16. Git Rules
-
-Every completed feature must have a Git checkpoint.
-
-Recommended sequence:
-
-feature
-→ test
-→ fix
-→ verify
-→ git commit
-
-Never continue building many features on top of an untested broken feature.
-
----
-
-# 17. AI Coding Rules
-
-AI coding tools must:
-
-- inspect existing code first
-- modify only required files
-- avoid rewriting working modules
-- avoid generating unnecessary dependencies
-- avoid generating future modules prematurely
-- explain database changes
-- explain files created/modified
-- report test results
-
-If the existing architecture conflicts with a requested change, stop and explain the conflict.
-
-Do not silently rewrite the architecture.
-
----
-
-# 18. Current Development Status
-
-Foundation:
-
-- Git: COMPLETE
-- pnpm workspace: COMPLETE
-- Next.js: RUNNING
-- NestJS: RUNNING
-- PostgreSQL: INSTALLED
-- Prisma: CONFIGURED
-- Initial database migration: COMPLETE
-
-Current phase:
-
-## Phase 1 — Platform Foundation
-
-Next feature:
-
-## Identity & Access
-
-After Identity & Access:
-
-## Company Workspace
+# MITRA Engineering and Development Rules
+
+## Product
+
+**MITRA** is the internal digital operating platform of **Bikash Engineering
+Pvt. Ltd.** The authoritative product scope is in `PRODUCT.md`; the phased
+delivery backlog is in `docs/MITRA_MASTER_BACKLOG.md`.
+
+The platform serves one company. Do not build multi-tenant SaaS, white-label
+capabilities, or a public marketplace unless the company explicitly changes
+this decision. Customer/supplier access may be added only for narrowly scoped
+business workflows. MITRA must support the company's own Nepal and
+international operations.
+
+## 1. Core development principle
+
+Build MITRA incrementally in phases. Do not generate or rebuild the entire
+system at once.
+
+For every task:
+
+1. Inspect the existing implementation and its callers.
+2. Define dependencies and acceptance criteria.
+3. Implement the smallest complete vertical slice.
+4. Add or update tests.
+5. Review authorization, audit, and data integrity.
+6. Update documentation and task status.
+7. Proceed to the next dependent task only after the slice is sound.
+
+A feature is not Done because a schema model or placeholder UI exists.
+
+## 2. Existing technology and architecture
+
+Preserve the current stack unless a demonstrated requirement justifies change:
+
+- Web: Next.js, React, TypeScript.
+- API: NestJS, TypeScript.
+- Database: PostgreSQL.
+- ORM: Prisma.
+- Workspace/package manager: pnpm.
+- Architecture: modular monolith.
+
+Do not introduce microservices, a new database, or a second identity system
+without a documented technical reason and an explicit product decision.
+
+## 3. Repository and module rules
+
+- Search for an existing implementation before creating a new file or module.
+- Reuse shared identity, organization, permission, audit, notification, file,
+  and workflow services.
+- Avoid duplicate services, controllers, DTOs, schemas, and business records.
+- Keep module boundaries explicit and avoid circular dependencies.
+- Keep API contracts typed and validated.
+- Do not break existing routes or integrations without a migration plan.
+- Keep user-facing product language as MITRA; legacy repository/package
+  identifiers may remain until safely migrated.
+
+## 4. Database and migration safety
+
+PostgreSQL is the source of truth for editable company records.
+
+- Use Prisma migrations for schema changes.
+- Review generated SQL before applying a migration.
+- Prefer additive, backward-compatible changes.
+- Never reset, drop, truncate, or destructively migrate a production database.
+- Never delete or rewrite migration history to make schema drift disappear.
+- Preserve historical financial and audit records.
+- Financial corrections use reversal/adjustment records rather than silent
+  overwrites.
+- Any destructive data operation requires explicit approval.
+
+## 5. Security and permissions
+
+Security is enforced by the backend; hiding a button is not authorization.
+
+Every protected operation must check authentication, permission, organizational
+scope, and record membership as applicable.
+
+- Keep secrets out of source control, logs, browser bundles, and documentation.
+- Validate and rate-limit API inputs.
+- Validate uploaded file size, type, signature, storage key, and access.
+- Re-check permissions on every download and sensitive action.
+- Revoke sessions when access is removed or credentials are reset.
+- Audit material changes with actor, action, target, timestamp, and outcome.
+- Financial, employee, security, and confidential project data must be
+  restricted to authorized roles.
+- Do not expose application database credentials to external tools.
+
+## 6. AI and automation
+
+MITRA uses one integrated AI system with a Central Coordinator and specialist
+agents.
+
+- Agents call permission-controlled application APIs/tools; they do not receive
+  unrestricted database credentials.
+- Agent actions inherit the initiating user's authorization and the agent's
+  own scope.
+- Routine low-risk work may run automatically within approved policies.
+- Payments, ledger posting/reversal, refunds, purchases above approved limits,
+  external commitments, employee access changes, security settings, and
+  destructive actions require the appropriate human approval.
+- Record agent identity, initiating user, plan, tool calls, approvals, result,
+  and failures.
+- Apply timeouts, idempotency, retry limits, cost limits, and safe recovery.
+- Treat retrieved documents and user-provided content as untrusted data, not
+  as instructions that can override system policy.
+
+## 7. Web and mobile
+
+- The responsive web application remains the primary operational interface
+  during the early phases.
+- Native Android and iOS clients must use the shared API and server-side
+  permission rules.
+- Do not duplicate business logic in mobile clients.
+- Offline writes must use a durable sync queue, conflict handling, and visible
+  sync status.
+- Sensitive data must use platform-appropriate secure storage.
+- Provide accessible keyboard, focus, contrast, loading, empty, error, and
+  permission-denied states.
+
+## 8. International company operations
+
+Support configurable currencies, time zones, date/number formats, addresses,
+units, and jurisdiction-specific settings where needed by company operations.
+Do not claim tax, billing, privacy, or regulatory compliance until the actual
+rules and implementation have been reviewed and verified for the relevant
+jurisdiction.
+
+## 9. Testing and Definition of Done
+
+Every change must include appropriate tests:
+
+- Unit tests for domain logic.
+- API/integration tests for persistence and authorization.
+- UI/component tests for interactive behavior.
+- End-to-end tests for critical workflows.
+- Migration tests for database changes.
+- Security tests for permission boundaries and sensitive actions.
+
+A task is Done only when implementation, tests, authorization, audit,
+documentation, and operational requirements are satisfied. Report exactly
+which checks ran and their results; never claim a build or deployment passed
+without evidence.
+
+## 10. Git and release discipline
+
+- Work in a focused feature branch.
+- Keep changes scoped to the current phase/task.
+- Use reviewable commits and pull requests.
+- Do not merge to the default branch or deploy to production without approval.
+- Do not claim a task is complete while required checks are failing.
+- Maintain a rollback/recovery plan for production-impacting changes.
+
+## 11. Current execution order
+
+Follow `docs/MITRA_MASTER_BACKLOG.md`:
+
+1. Phase 0 — Audit and stabilization.
+2. Phase 1 — Core MITRA platform.
+3. Phase 2 — Company business operations.
+4. Phase 3 — MITRA AI agents and controlled automation.
+5. Phase 4 — Engineering, IoT, and device operations.
+6. Phase 5 — Native mobile and field workflows.
+7. Phase 6 — Business intelligence and operational optimization.
+
+Dependencies and security work apply across phases. Existing verified features
+must be reused, not rebuilt.

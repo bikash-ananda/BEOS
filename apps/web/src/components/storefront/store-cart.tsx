@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   createContext,
   useCallback,
@@ -43,10 +44,10 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
           typeof item.sku === "string" &&
           typeof item.name === "string" &&
           typeof item.slug === "string" &&
-          typeof item.unitPrice === "number" &&
-          typeof item.currency === "string" &&
+          typeof item.unitPrice === "number" && Number.isFinite(item.unitPrice) &&
+          ["NPR", "USD", "EUR", "INR"].includes(item.currency) &&
           Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 100000
-        ).slice(0, 12));
+        ).slice(0, 8));
       }
     } catch {
       localStorage.removeItem(STORAGE_KEY);
@@ -59,69 +60,16 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
   }, [hydrated, items]);
 
   const addItem = useCallback((item: Omit<QuoteCartItem, "quantity">) => {
-    let accepted = true;
-    setItems((current) => {
-      const existing = current.find((entry) => entry.id === item.id);
-      if (existing) {
-        return current.map((entry) =>
-          entry.id === item.id
-            ? { ...entry, quantity: Math.min(100000, entry.quantity + 1) }
-            : entry,
-        );
-      }
-      if (current.length >= 12) {
-        accepted = false;
-        return current;
-      }
-      return [...current, { ...item, quantity: 1 }];
-    });
-    return accepted;
-  }, []);
-
-  const setQuantity = useCallback((id: string, quantity: number) => {
-    if (!Number.isInteger(quantity) || quantity < 1) return;
-    setItems((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, quantity: Math.min(quantity, 100000) } : item,
-      ),
+    const existing = items.find((entry) => entry.id === item.id);
+    if (!existing && items.length >= 8) return false;
+    setItems(
+      existing
+        ? items.map((entry) =>
+            entry.id === item.id
+              ? { ...entry, quantity: Math.min(100000, entry.quantity + 1) }
+              : entry,
+          )
+        : [...items, { ...item, quantity: 1 }],
     );
-  }, []);
-
-  const removeItem = useCallback((id: string) => {
-    setItems((current) => current.filter((item) => item.id !== id));
-  }, []);
-  const clear = useCallback(() => setItems([]), []);
-  const value = useMemo(
-    () => ({
-      items,
-      itemCount: items.reduce((total, item) => total + item.quantity, 0),
-      addItem,
-      setQuantity,
-      removeItem,
-      clear,
-    }),
-    [items, addItem, setQuantity, removeItem, clear],
-  );
-
-  return (
-    <QuoteCartContext.Provider value={value}>
-      {children}
-    </QuoteCartContext.Provider>
-  );
-}
-
-export function useQuoteCart() {
-  const value = useContext(QuoteCartContext);
-  if (!value) throw new Error("useQuoteCart must be used within QuoteCartProvider");
-  return value;
-}
-
-export function StoreQuoteCartLink({ lang }: { lang: string }) {
-  const { itemCount } = useQuoteCart();
-  return (
-    <a className="store-cart-link" href={`/${lang}/store/quote`} aria-label={`Quotation basket, ${itemCount} items`}>
-      <span>Quote basket</span>
-      <strong>{itemCount}</strong>
-    </a>
-  );
-}
+    return true;
+  }, [items]);

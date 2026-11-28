@@ -16,6 +16,7 @@ import { PublicLanguageProvider } from "@/components/mitra/PublicLanguageProvide
 import { getContent } from "@/site/content";
 import { LANG_META, SITE_LANGS, isSiteLang } from "@/site/languages";
 import "./site.css";
+import "./store.css";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -79,6 +80,7 @@ export default async function LangLayout({ children, params }: LayoutProps) {
   const base = `/${lang}`;
 
   const nav = [
+    { href: `${base}/store`, label: "Products" },
     { href: `${base}/services`, label: c.nav.services },
     { href: `${base}/global-services`, label: c.nav.global },
     { href: `${base}/industries`, label: c.nav.industries },

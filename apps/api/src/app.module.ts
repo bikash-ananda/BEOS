@@ -24,6 +24,7 @@ import { PublicChatModule } from './public-chat/public-chat.module';
 import { AccountingModule } from './accounting/accounting.module';
 import { PeopleModule } from './people/people.module';
 import { ProductsModule } from './products/products.module';
+import { QuotationsModule } from './quotations/quotations.module';
 
 @Module({
   imports: [
@@ -81,6 +82,7 @@ import { ProductsModule } from './products/products.module';
     AccountingModule,
     PeopleModule,
     ProductsModule,
+    QuotationsModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

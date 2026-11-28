@@ -169,7 +169,7 @@ export default function StoreProductDetail({
                   currency: item.currency,
                 });
                 if (accepted) toast.success("Product added to quote basket");
-                else toast.error("The quote basket can contain up to 12 different products");
+                else toast.error("The quote basket can contain up to 8 different products");
               }}
             >
               <Plus size={17} /> Add to quote basket

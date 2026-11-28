@@ -33,4 +33,16 @@ export class ProductsController {
   update(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() input: UpdateProductDto, @Req() request: Request) {
     return this.products.update(user, id, input, request.ip);
   }
+
+  @Post(':id/publish')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  publish(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() request: Request) {
+    return this.products.setPublished(user, id, true, request.ip);
+  }
+
+  @Post(':id/unpublish')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  unpublish(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() request: Request) {
+    return this.products.setPublished(user, id, false, request.ip);
+  }
 }

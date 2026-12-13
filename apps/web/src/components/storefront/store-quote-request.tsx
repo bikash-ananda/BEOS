@@ -105,11 +105,11 @@ export default function StoreQuoteRequest({ lang }: { lang: string }) {
                 </div>
                 <div className="store-quote-item-actions">
                   <div className="store-quantity-control">
-                    <button type="button" aria-label={`Decrease ${item.name} quantity`} disabled={item.quantity <= 1} onClick={() => setQuantity(item.id, item.quantity - 1)}><Minus size={14} /></button>
-                    <input aria-label={`${item.name} quantity`} type="number" min="1" max="100000" value={item.quantity} onChange={(event) => setQuantity(item.id, Number(event.target.value))} />
-                    <button type="button" aria-label={`Increase ${item.name} quantity`} disabled={item.quantity >= 100000} onClick={() => setQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
+                    <button type="button" aria-label={t(`Decrease ${item.name} quantity`, `${item.name} को परिमाण घटाउनुहोस्`)} disabled={item.quantity <= 1} onClick={() => setQuantity(item.id, item.quantity - 1)}><Minus size={14} /></button>
+                    <input aria-label={t(`${item.name} quantity`, `${item.name} को परिमाण`)} type="number" min="1" max="100000" value={item.quantity} onChange={(event) => setQuantity(item.id, Number(event.target.value))} />
+                    <button type="button" aria-label={t(`Increase ${item.name} quantity`, `${item.name} को परिमाण बढाउनुहोस्`)} disabled={item.quantity >= 100000} onClick={() => setQuantity(item.id, item.quantity + 1)}><Plus size={14} /></button>
                   </div>
-                  <button type="button" className="store-quote-remove" onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name}`}><Trash2 size={16} /> {t("Remove", "हटाउनुहोस्")}</button>
+                  <button type="button" className="store-quote-remove" onClick={() => removeItem(item.id)} aria-label={t(`Remove ${item.name}`, `${item.name} हटाउनुहोस्`)}><Trash2 size={16} /> {t("Remove", "हटाउनुहोस्")}</button>
                 </div>
               </article>
             ))}

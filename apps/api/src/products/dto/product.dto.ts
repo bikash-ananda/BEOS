@@ -164,7 +164,6 @@ export class UpdateProductDto {
 
   @IsOptional()
   @IsString()
-  @MinLength(2)
   @MaxLength(180)
   nameNe?: string;
 

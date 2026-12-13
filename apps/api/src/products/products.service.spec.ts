@@ -133,4 +133,43 @@ describe('ProductsService', () => {
       }),
     );
   });
+
+  it('trims optional Nepali catalogue fields when creating products', async () => {
+    const create = jest.fn().mockResolvedValue({
+      id: 'product-3',
+      sku: 'BE-ESP32-01',
+      name: 'ESP32 Development Board',
+    });
+    const prisma = {
+      product: { create },
+    } as unknown as PrismaService;
+    const audit = {
+      record: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService;
+    const service = new ProductsService(prisma, audit);
+
+    await service.create(writer, {
+      sku: 'be-esp32-01',
+      name: 'ESP32 Development Board',
+      nameNe: ' ईएसपी३२ विकास बोर्ड ',
+      descriptionNe: '  विकास बोर्ड  ',
+      category: 'Microcontrollers',
+      categoryNe: 'माइक्रोकन्ट्रोलर',
+      productSource: 'IMPORTED',
+      productType: 'Module',
+      unitPrice: 1000,
+      costPrice: 700,
+    });
+
+    expect(create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
+        nameNe: 'ईएसपी३२ विकास बोर्ड',
+        descriptionNe: 'विकास बोर्ड',
+        categoryNe: 'माइक्रोकन्ट्रोलर',
+        productSource: 'IMPORTED',
+        productType: 'Module',
+      }),
+    });
+  });
+
 });

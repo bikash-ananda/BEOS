@@ -228,3 +228,5 @@ Next Phase 1 tasks:
 - Extended the staff product editor to capture Nepali name, description, category, product type, and product source.
 - Expanded product types to cover modules, assemblies, projects, and kits, in addition to components, devices, equipment, accessories, software, and services.
 - Public category filtering and search now accept the displayed Nepali category label as well as the canonical English category.
+
+- The staff catalogue now captures optional Nepali product and category labels, descriptions, product type, and source classification. API create/update paths trim the optional Nepali text, and internal product search also matches Nepali catalogue text.

@@ -29,6 +29,10 @@ export class ProductsService {
             OR: [
               { sku: { contains: search, mode: 'insensitive' } },
               { name: { contains: search, mode: 'insensitive' } },
+              { nameNe: { contains: search, mode: 'insensitive' } },
+              { description: { contains: search, mode: 'insensitive' } },
+              { descriptionNe: { contains: search, mode: 'insensitive' } },
+              { categoryNe: { contains: search, mode: 'insensitive' } },
               { brand: { contains: search, mode: 'insensitive' } },
               { manufacturer: { contains: search, mode: 'insensitive' } },
               { model: { contains: search, mode: 'insensitive' } },
@@ -79,7 +83,10 @@ export class ProductsService {
           ...input,
           sku: input.sku.trim().toUpperCase(),
           name: input.name.trim(),
+          nameNe: input.nameNe?.trim() || undefined,
+          descriptionNe: input.descriptionNe?.trim() || undefined,
           category: input.category.trim(),
+          categoryNe: input.categoryNe?.trim() || undefined,
           slug: this.makeSlug(input.slug ?? input.name, input.sku),
           currency: input.currency ?? 'NPR',
           productType: input.productType ?? 'Component',
@@ -116,7 +123,16 @@ export class ProductsService {
           ...input,
           ...(input.sku ? { sku: input.sku.trim().toUpperCase() } : {}),
           ...(input.name ? { name: input.name.trim() } : {}),
+          ...(input.nameNe !== undefined
+            ? { nameNe: input.nameNe.trim() || null }
+            : {}),
+          ...(input.descriptionNe !== undefined
+            ? { descriptionNe: input.descriptionNe.trim() || null }
+            : {}),
           ...(input.category ? { category: input.category.trim() } : {}),
+          ...(input.categoryNe !== undefined
+            ? { categoryNe: input.categoryNe.trim() || null }
+            : {}),
           ...(input.slug
             ? { slug: this.makeSlug(input.slug, input.sku ?? id) }
             : {}),

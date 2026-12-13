@@ -58,7 +58,7 @@ export default function StoreProductDetail({
   const [form, setForm] = useState<EnquiryForm>(emptyForm);
   const { addItem } = useQuoteCart();
   const product = useQuery({
-    queryKey: ["public-catalogue-product", slug],
+    queryKey: ["public-catalogue-product", slug, lang],
     queryFn: () =>
       apiFetch<StoreProduct>(
         `/catalogue/products/${encodeURIComponent(slug)}?lang=${lang === "ne" ? "ne" : "en"}`,

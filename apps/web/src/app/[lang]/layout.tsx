@@ -16,7 +16,7 @@ import { PublicLanguageProvider } from "@/components/mitra/PublicLanguageProvide
 import { getContent } from "@/site/content";
 import { LANG_META, SITE_LANGS, isSiteLang } from "@/site/languages";
 import "./site.css";
-import "./store.css";
+import "@/styles/store.css";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],

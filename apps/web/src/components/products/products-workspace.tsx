@@ -136,11 +136,11 @@ export default function ProductsWorkspace() {
       }
       const body = {
         sku: value.sku.trim(), name: value.name.trim(),
-        nameNe: value.nameNe.trim() || undefined,
+        nameNe: value.nameNe.trim(),
         description: value.description.trim() || undefined,
-        descriptionNe: value.descriptionNe.trim() || undefined,
+        descriptionNe: value.descriptionNe.trim(),
         category: value.category.trim(),
-        categoryNe: value.categoryNe.trim() || undefined,
+        categoryNe: value.categoryNe.trim(),
         productSource: value.productSource || undefined,
         productType: value.productType,
         brand: value.brand.trim() || undefined,

@@ -8,14 +8,19 @@ import { useSession } from "@/components/session-boundary";
 import { Button, EmptyState, PermissionState, QueryGate } from "@/components/ui";
 import { apiFetch, jsonBody } from "@/lib/api";
 
-type ProductType = "Component" | "Device" | "Equipment" | "Accessory" | "Software" | "Service";
+type ProductType = "Component" | "Module" | "Assembly" | "Device" | "Equipment" | "Accessory" | "Project" | "Kit" | "Software" | "Service";
+type ProductSource = "COMPANY_MANUFACTURED" | "IN_HOUSE_ASSEMBLED" | "IMPORTED" | "AUTHORIZED_BRAND" | "SERVICE";
 interface Product {
   id: string;
   sku: string;
   name: string;
+  nameNe: string | null;
   slug: string | null;
   description: string | null;
+  descriptionNe: string | null;
   category: string;
+  categoryNe: string | null;
+  productSource: ProductSource | null;
   productType: ProductType;
   brand: string | null;
   manufacturer: string | null;
@@ -42,8 +47,12 @@ interface ProductPage {
 interface ProductForm {
   sku: string;
   name: string;
+  nameNe: string;
   description: string;
+  descriptionNe: string;
   category: string;
+  categoryNe: string;
+  productSource: ProductSource | "";
   productType: ProductType;
   brand: string;
   manufacturer: string;
@@ -59,17 +68,26 @@ interface ProductForm {
   reorderLevel: string;
 }
 const blank: ProductForm = {
-  sku: "", name: "", description: "", category: "", productType: "Component",
+  sku: "", name: "", nameNe: "", description: "", descriptionNe: "", category: "", categoryNe: "", productSource: "", productType: "Component",
   brand: "", manufacturer: "", model: "", mpn: "", origin: "Nepal",
   imageUrl: "", specifications: "{}", unitPrice: "", costPrice: "",
   currency: "NPR", warrantyMonths: "", reorderLevel: "10",
 };
-const productTypes: ProductType[] = ["Component", "Device", "Equipment", "Accessory", "Software", "Service"];
+const productTypes: ProductType[] = ["Component", "Module", "Assembly", "Device", "Equipment", "Accessory", "Project", "Kit", "Software", "Service"];
+const productSources: { value: ProductSource; label: string }[] = [
+  { value: "COMPANY_MANUFACTURED", label: "Company manufactured" },
+  { value: "IN_HOUSE_ASSEMBLED", label: "Assembled in-house" },
+  { value: "IMPORTED", label: "Imported" },
+  { value: "AUTHORIZED_BRAND", label: "Authorized brand" },
+  { value: "SERVICE", label: "Engineering service" },
+];
 
 function toForm(product: Product): ProductForm {
   return {
-    sku: product.sku, name: product.name, description: product.description ?? "",
-    category: product.category, productType: product.productType,
+    sku: product.sku, name: product.name, nameNe: product.nameNe ?? "",
+    description: product.description ?? "", descriptionNe: product.descriptionNe ?? "",
+    category: product.category, categoryNe: product.categoryNe ?? "",
+    productSource: product.productSource ?? "", productType: product.productType,
     brand: product.brand ?? "", manufacturer: product.manufacturer ?? "",
     model: product.model ?? "", mpn: product.mpn ?? "", origin: product.origin ?? "",
     imageUrl: product.imageUrl ?? "",
@@ -118,8 +136,13 @@ export default function ProductsWorkspace() {
       }
       const body = {
         sku: value.sku.trim(), name: value.name.trim(),
+        nameNe: value.nameNe.trim() || undefined,
         description: value.description.trim() || undefined,
-        category: value.category.trim(), productType: value.productType,
+        descriptionNe: value.descriptionNe.trim() || undefined,
+        category: value.category.trim(),
+        categoryNe: value.categoryNe.trim() || undefined,
+        productSource: value.productSource || undefined,
+        productType: value.productType,
         brand: value.brand.trim() || undefined,
         manufacturer: value.manufacturer.trim() || undefined,
         model: value.model.trim() || undefined, mpn: value.mpn.trim() || undefined,
@@ -232,9 +255,12 @@ export default function ProductsWorkspace() {
             <form onSubmit={submit}>
               <div className="customer-form-grid products-form-grid">
                 <label>SKU *<input required maxLength={80} value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} /></label>
-                <label>Product name *<input required minLength={2} maxLength={180} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
-                <label>Category *<input required maxLength={100} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Sensors, controllers, tools…" /></label>
+                <label>Product name (English) *<input required minLength={2} maxLength={180} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} /></label>
+                <label>Product name (Nepali)<input minLength={2} maxLength={180} value={form.nameNe} onChange={(e) => setForm({ ...form, nameNe: e.target.value })} /></label>
+                <label>Category (English) *<input required maxLength={100} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} placeholder="Sensors, controllers, tools…" /></label>
+                <label>Category (Nepali)<input maxLength={100} value={form.categoryNe} onChange={(e) => setForm({ ...form, categoryNe: e.target.value })} placeholder="सेन्सर, कन्ट्रोलर, उपकरण…" /></label>
                 <label>Product type<select value={form.productType} onChange={(e) => setForm({ ...form, productType: e.target.value as ProductType })}>{productTypes.map((type) => <option key={type}>{type}</option>)}</select></label>
+                <label>Product source<select value={form.productSource} onChange={(e) => setForm({ ...form, productSource: e.target.value as ProductSource | "" })}><option value="">Not classified</option>{productSources.map((source) => <option key={source.value} value={source.value}>{source.label}</option>)}</select></label>
                 <label>Brand<input maxLength={120} value={form.brand} onChange={(e) => setForm({ ...form, brand: e.target.value })} /></label>
                 <label>Manufacturer<input maxLength={120} value={form.manufacturer} onChange={(e) => setForm({ ...form, manufacturer: e.target.value })} /></label>
                 <label>Model<input maxLength={120} value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></label>
@@ -246,7 +272,8 @@ export default function ProductsWorkspace() {
                 <label>Currency<select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as ProductForm["currency"] })}><option value="NPR">NPR</option><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option></select></label>
                 <label>Warranty (months)<input type="number" min="0" max="600" value={form.warrantyMonths} onChange={(e) => setForm({ ...form, warrantyMonths: e.target.value })} /></label>
                 <label>Reorder level<input type="number" min="0" value={form.reorderLevel} onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })} /></label>
-                <label className="customer-address">Description<textarea rows={3} maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+                <label className="customer-address">Description (English)<textarea rows={3} maxLength={5000} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></label>
+                <label className="customer-address">Description (Nepali)<textarea rows={3} maxLength={5000} value={form.descriptionNe} onChange={(e) => setForm({ ...form, descriptionNe: e.target.value })} /></label>
                 <label className="customer-address">Technical specifications (JSON)<textarea rows={4} value={form.specifications} onChange={(e) => setForm({ ...form, specifications: e.target.value })} spellCheck={false} /></label>
               </div>
               <footer>

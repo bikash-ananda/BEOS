@@ -5,6 +5,8 @@ model Product {
   nameNe         String?
   description    String?
   descriptionNe  String?
+  categoryNe     String?
+  productSource  String?
   slug           String?         @unique
   category       String
   productType    String          @default("Component")

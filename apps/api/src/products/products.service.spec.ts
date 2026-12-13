@@ -94,6 +94,8 @@ describe('ProductsService', () => {
         nameNe: 'तापक्रम सेन्सर',
         description: 'Digital temperature sensor',
         descriptionNe: null,
+        category: 'Sensors',
+        categoryNe: 'सेन्सर',
         costPrice: 125,
       },
     ]);
@@ -115,10 +117,12 @@ describe('ProductsService', () => {
       expect.objectContaining({
         name: 'तापक्रम सेन्सर',
         description: 'Digital temperature sensor',
+        category: 'सेन्सर',
       }),
     );
     expect(result.items[0]).not.toHaveProperty('nameNe');
     expect(result.items[0]).not.toHaveProperty('descriptionNe');
+    expect(result.items[0]).not.toHaveProperty('categoryNe');
     expect(result.items[0]).not.toHaveProperty('costPrice');
     expect(findMany).toHaveBeenCalledWith(
       expect.objectContaining({

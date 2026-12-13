@@ -164,22 +164,34 @@ export class ProductsService {
 
   async publicList(query: ProductListQueryDto) {
     const search = query.search?.trim();
+    const filters: Prisma.ProductWhereInput[] = [];
+    if (query.category) {
+      filters.push({
+        OR: [
+          { category: query.category },
+          { categoryNe: query.category },
+        ],
+      });
+    }
+    if (search) {
+      filters.push({
+        OR: [
+          { sku: { contains: search, mode: 'insensitive' } },
+          { name: { contains: search, mode: 'insensitive' } },
+          { nameNe: { contains: search, mode: 'insensitive' } },
+          { description: { contains: search, mode: 'insensitive' } },
+          { descriptionNe: { contains: search, mode: 'insensitive' } },
+          { category: { contains: search, mode: 'insensitive' } },
+          { categoryNe: { contains: search, mode: 'insensitive' } },
+          { brand: { contains: search, mode: 'insensitive' } },
+          { model: { contains: search, mode: 'insensitive' } },
+        ],
+      });
+    }
     const where: Prisma.ProductWhereInput = {
       isActive: true,
       isPublished: true,
-      ...(query.category ? { category: query.category } : {}),
-      ...(search
-        ? {
-            OR: [
-              { name: { contains: search, mode: 'insensitive' } },
-              { nameNe: { contains: search, mode: 'insensitive' } },
-              { description: { contains: search, mode: 'insensitive' } },
-              { descriptionNe: { contains: search, mode: 'insensitive' } },
-              { brand: { contains: search, mode: 'insensitive' } },
-              { model: { contains: search, mode: 'insensitive' } },
-            ],
-          }
-        : {}),
+      ...(filters.length ? { AND: filters } : {}),
     };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({
@@ -212,14 +224,18 @@ export class ProductsService {
       }),
       this.prisma.product.count({ where }),
     ]);
-    const localizedItems = items.map(({ nameNe, descriptionNe, ...product }) => ({
-      ...product,
-      name: query.lang === 'ne' ? nameNe || product.name : product.name,
-      description:
-        query.lang === 'ne'
-          ? descriptionNe || product.description
-          : product.description,
-    }));
+    const localizedItems = items.map(
+      ({ nameNe, descriptionNe, categoryNe, ...product }) => ({
+        ...product,
+        name: query.lang === 'ne' ? nameNe || product.name : product.name,
+        description:
+          query.lang === 'ne'
+            ? descriptionNe || product.description
+            : product.description,
+        category:
+          query.lang === 'ne' ? categoryNe || product.category : product.category,
+      }),
+    );
     return {
       items: localizedItems,
       total,
@@ -240,6 +256,8 @@ export class ProductsService {
         description: true,
         descriptionNe: true,
         category: true,
+        categoryNe: true,
+        categoryNe: true,
         productType: true,
         brand: true,
         manufacturer: true,
@@ -255,7 +273,7 @@ export class ProductsService {
       },
     });
     if (!product) throw new NotFoundException('Product not found');
-    const { nameNe, descriptionNe, ...publicProduct } = product;
+    const { nameNe, descriptionNe, categoryNe, ...publicProduct } = product;
     return {
       ...publicProduct,
       name: lang === 'ne' ? nameNe || publicProduct.name : publicProduct.name,
@@ -263,6 +281,10 @@ export class ProductsService {
         lang === 'ne'
           ? descriptionNe || publicProduct.description
           : publicProduct.description,
+      category:
+        lang === 'ne'
+          ? categoryNe || publicProduct.category
+          : publicProduct.category,
     };
   }
 

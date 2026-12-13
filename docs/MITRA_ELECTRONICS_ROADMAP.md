@@ -222,3 +222,9 @@ Next Phase 1 tasks:
 - Added an additive SQL migration; existing Product rows are not rewritten or deleted.
 - The production workflow now validates on pushes to `main`, while container publishing and production deployment require a separate manual dispatch with `deploy=true`. This prevents ordinary development commits from implicitly deploying production.
 - This slice still requires the GitHub Actions validation run to pass before being considered complete.
+
+
+- Extended the catalogue content model with optional Nepali category labels and an internal product-source classification (company manufactured, in-house assembled, imported, authorized brand, engineering service). Existing records remain unclassified rather than being assigned a guessed origin.
+- Extended the staff product editor to capture Nepali name, description, category, product type, and product source.
+- Expanded product types to cover modules, assemblies, projects, and kits, in addition to components, devices, equipment, accessories, software, and services.
+- Public category filtering and search now accept the displayed Nepali category label as well as the canonical English category.

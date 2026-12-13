@@ -15,13 +15,26 @@ import {
 
 export const PRODUCT_TYPES = [
   'Component',
+  'Module',
+  'Assembly',
   'Device',
   'Equipment',
   'Accessory',
+  'Project',
+  'Kit',
   'Software',
   'Service',
 ] as const;
 export type ProductType = (typeof PRODUCT_TYPES)[number];
+
+export const PRODUCT_SOURCES = [
+  'COMPANY_MANUFACTURED',
+  'IN_HOUSE_ASSEMBLED',
+  'IMPORTED',
+  'AUTHORIZED_BRAND',
+  'SERVICE',
+] as const;
+export type ProductSource = (typeof PRODUCT_SOURCES)[number];
 
 export class CreateProductDto {
   @IsString()
@@ -59,6 +72,15 @@ export class CreateProductDto {
   @MinLength(2)
   @MaxLength(100)
   category!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  categoryNe?: string;
+
+  @IsOptional()
+  @IsIn(PRODUCT_SOURCES)
+  productSource?: ProductSource;
 
   @IsOptional()
   @IsIn(PRODUCT_TYPES)
@@ -167,6 +189,15 @@ export class UpdateProductDto {
   @MinLength(2)
   @MaxLength(100)
   category?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  categoryNe?: string;
+
+  @IsOptional()
+  @IsIn(PRODUCT_SOURCES)
+  productSource?: ProductSource;
 
   @IsOptional()
   @IsIn(PRODUCT_TYPES)

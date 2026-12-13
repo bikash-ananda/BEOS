@@ -76,8 +76,8 @@ export default function Storefront({ lang }: { lang: string }) {
         <header className="store-catalogue-heading">
           <div><p className="store-eyebrow">{t("OUR CATALOGUE", "हाम्रो क्याटलग")}</p><h2>{t("Find the right component", "आवश्यक कम्पोनेन्ट खोज्नुहोस्")}</h2><p>{t("Browse products available from Bikash Engineering.", "बिकाश इन्जिनियरिङमा उपलब्ध उत्पादनहरू खोज्नुहोस्।")}</p></div>
           <div className="store-filters">
-            <label className="store-search"><Search size={18} /><span className="sr-only">Search products</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search products, brands or models", "उत्पादन, ब्रान्ड वा मोडेल खोज्नुहोस्")} /></label>
-            <label className="sr-only" htmlFor="store-category">Filter category</label>
+            <label className="store-search"><Search size={18} /><span className="sr-only">{t("Search products", "उत्पादन खोज्नुहोस्")}</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search products, brands or models", "उत्पादन, ब्रान्ड वा मोडेल खोज्नुहोस्")} /></label>
+            <label className="sr-only" htmlFor="store-category">{t("Filter category", "वर्ग छान्नुहोस्")}</label>
             <select id="store-category" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">{t("All categories", "सबै वर्ग")}</option>{categories.map((item) => <option key={item}>{item}</option>)}</select>
           </div>
         </header>
@@ -105,7 +105,7 @@ export default function Storefront({ lang }: { lang: string }) {
                     const accepted = addItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
                     if (accepted) toast.success(`${product.name} ${t("added to quote basket", "कोटेसन सूचीमा थपियो")}`);
                     else toast.error(t("The quote basket can contain up to 8 different products", "कोटेसन सूचीमा बढीमा ८ फरक उत्पादन राख्न सकिन्छ"));
-                  }}><Plus size={15} /> Add to quote</button>
+                  }}><Plus size={15} />{t("Add to quote", "कोटेसनमा थप्नुहोस्")}</button>
                 </article>
               ))}
             </div>

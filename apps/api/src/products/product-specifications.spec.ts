@@ -31,6 +31,14 @@ describe('validateProductSpecifications', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('rejects non-finite numeric strings', () => {
+    expect(() =>
+      validateProductSpecifications('Resistor', {
+        resistance: 'Infinity Ω',
+      }),
+    ).toThrow(BadRequestException);
+  });
+
   it('validates interface lists without blocking unknown categories', () => {
     expect(() =>
       validateProductSpecifications('Sensors', {

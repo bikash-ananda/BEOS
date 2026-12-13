@@ -116,11 +116,12 @@ export class ProductsService {
     ip?: string,
   ) {
     await this.get(id);
+    const { specifications, ...fields } = input;
     try {
       const product = await this.prisma.product.update({
         where: { id },
         data: {
-          ...input,
+          ...fields,
           ...(input.sku ? { sku: input.sku.trim().toUpperCase() } : {}),
           ...(input.name ? { name: input.name.trim() } : {}),
           ...(input.nameNe !== undefined
@@ -136,10 +137,8 @@ export class ProductsService {
           ...(input.slug
             ? { slug: this.makeSlug(input.slug, input.sku ?? id) }
             : {}),
-          ...(input.specifications !== undefined
-            ? {
-                specifications: input.specifications as Prisma.InputJsonValue,
-              }
+          ...(specifications !== undefined
+            ? { specifications: specifications as Prisma.InputJsonValue }
             : {}),
         },
       });
@@ -183,10 +182,7 @@ export class ProductsService {
     const filters: Prisma.ProductWhereInput[] = [];
     if (query.category) {
       filters.push({
-        OR: [
-          { category: query.category },
-          { categoryNe: query.category },
-        ],
+        OR: [{ category: query.category }, { categoryNe: query.category }],
       });
     }
     if (search) {
@@ -250,7 +246,9 @@ export class ProductsService {
             ? descriptionNe || product.description
             : product.description,
         category:
-          query.lang === 'ne' ? categoryNe || product.category : product.category,
+          query.lang === 'ne'
+            ? categoryNe || product.category
+            : product.category,
       }),
     );
     return {

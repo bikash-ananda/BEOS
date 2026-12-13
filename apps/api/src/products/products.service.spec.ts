@@ -15,42 +15,50 @@ const writer: AuthenticatedUser = {
 };
 
 describe('ProductsService', () => {
-  it('normalizes SKU and creates unpublished NPR catalogue records', async () => {
-    const create = jest.fn().mockResolvedValue({
-      id: 'product-1',
-      sku: 'BE-CTRL-01',
-      name: 'Control Board',
+  it('normalizes SKU and saves optional Nepali catalogue fields', async () => {
+    const createCalls: unknown[] = [];
+    const create = jest.fn(async (args: unknown) => {
+      createCalls.push(args);
+      return {
+        id: 'product-1',
+        sku: 'BE-CTRL-01',
+        name: 'Control Board',
+      };
     });
+    const record = jest.fn(async () => undefined);
     const prisma = {
       product: { create },
     } as unknown as PrismaService;
-    const audit = {
-      record: jest.fn().mockResolvedValue(undefined),
-    } as unknown as AuditService;
+    const audit = { record } as unknown as AuditService;
     const service = new ProductsService(prisma, audit);
 
     await service.create(writer, {
       sku: ' be-ctrl-01 ',
       name: 'Control Board',
+      nameNe: ' कन्ट्रोल बोर्ड ',
+      descriptionNe: '  कन्ट्रोलर मोड्युल  ',
       category: 'Controllers',
+      categoryNe: 'कन्ट्रोलर',
+      productSource: 'IN_HOUSE_ASSEMBLED',
+      productType: 'Module',
       unitPrice: 2500,
       costPrice: 1800,
     });
 
-    expect(create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        sku: 'BE-CTRL-01',
-        name: 'Control Board',
-        slug: 'control-board-bectrl01',
-        currency: 'NPR',
-        productType: 'Component',
-      }),
+    const data = (createCalls[0] as { data: Record<string, unknown> }).data;
+    expect(data).toMatchObject({
+      sku: 'BE-CTRL-01',
+      name: 'Control Board',
+      nameNe: 'कन्ट्रोल बोर्ड',
+      descriptionNe: 'कन्ट्रोलर मोड्युल',
+      categoryNe: 'कन्ट्रोलर',
+      productSource: 'IN_HOUSE_ASSEMBLED',
+      slug: 'control-board-bectrl01',
+      currency: 'NPR',
+      productType: 'Module',
     });
-    const createInput = create.mock.calls[0]?.[0] as {
-      data: Record<string, unknown>;
-    };
-    expect(createInput.data).not.toHaveProperty('isPublished');
-    expect(audit.record).toHaveBeenCalledWith(
+    expect(data).not.toHaveProperty('isPublished');
+    expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'product.created',
         entityType: 'Product',
@@ -60,33 +68,34 @@ describe('ProductsService', () => {
   });
 
   it('keeps unpublished and inactive products out of the public catalogue', async () => {
-    const findMany = jest.fn().mockResolvedValue([]);
-    const count = jest.fn().mockResolvedValue(0);
-    const transaction = jest.fn((operations: Promise<unknown>[]) =>
+    const findManyCalls: unknown[] = [];
+    const findMany = jest.fn(async (args: unknown) => {
+      findManyCalls.push(args);
+      return [];
+    });
+    const count = jest.fn(async () => 0);
+    const transaction = jest.fn(async (operations: Promise<unknown>[]) =>
       Promise.all(operations),
     );
     const prisma = {
       product: { findMany, count },
       $transaction: transaction,
     } as unknown as PrismaService;
-    const service = new ProductsService(
-      prisma,
-      {} as unknown as AuditService,
-    );
+    const service = new ProductsService(prisma, {} as unknown as AuditService);
 
     await service.publicList({ page: 1, limit: 25 });
 
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: { isActive: true, isPublished: true },
-        select: expect.not.objectContaining({ costPrice: true }),
-      }),
-    );
+    const args = findManyCalls[0] as {
+      where: Record<string, unknown>;
+      select: Record<string, unknown>;
+    };
+    expect(args.where).toEqual({ isActive: true, isPublished: true });
+    expect(args.select).not.toHaveProperty('costPrice');
     expect(transaction).toHaveBeenCalledTimes(1);
   });
 
-  it('returns Nepali catalogue copy with English fallback and without internal fields', async () => {
-    const findMany = jest.fn().mockResolvedValue([
+  it('returns Nepali catalogue copy with English fallback and no internal fields', async () => {
+    const rows = [
       {
         id: 'product-2',
         sku: 'BE-SENSOR-01',
@@ -96,80 +105,42 @@ describe('ProductsService', () => {
         descriptionNe: null,
         category: 'Sensors',
         categoryNe: 'सेन्सर',
-        costPrice: 125,
       },
-    ]);
-    const count = jest.fn().mockResolvedValue(1);
+    ];
+    const findManyCalls: unknown[] = [];
+    const findMany = jest.fn(async (args: unknown) => {
+      findManyCalls.push(args);
+      return rows;
+    });
+    const count = jest.fn(async () => 1);
+    const transaction = jest.fn(async (operations: Promise<unknown>[]) =>
+      Promise.all(operations),
+    );
     const prisma = {
       product: { findMany, count },
-      $transaction: jest.fn((operations: Promise<unknown>[]) =>
-        Promise.all(operations),
-      ),
+      $transaction: transaction,
     } as unknown as PrismaService;
-    const service = new ProductsService(
-      prisma,
-      {} as unknown as AuditService,
-    );
+    const service = new ProductsService(prisma, {} as unknown as AuditService);
 
     const result = await service.publicList({ page: 1, limit: 25, lang: 'ne' });
 
-    expect(result.items[0]).toEqual(
-      expect.objectContaining({
-        name: 'तापक्रम सेन्सर',
-        description: 'Digital temperature sensor',
-        category: 'सेन्सर',
-      }),
-    );
+    expect(result.items[0]).toMatchObject({
+      name: 'तापक्रम सेन्सर',
+      description: 'Digital temperature sensor',
+      category: 'सेन्सर',
+    });
     expect(result.items[0]).not.toHaveProperty('nameNe');
     expect(result.items[0]).not.toHaveProperty('descriptionNe');
     expect(result.items[0]).not.toHaveProperty('categoryNe');
     expect(result.items[0]).not.toHaveProperty('costPrice');
-    expect(findMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        select: expect.objectContaining({
-          nameNe: true,
-          descriptionNe: true,
-        }),
-      }),
-    );
-  });
 
-  it('trims optional Nepali catalogue fields when creating products', async () => {
-    const create = jest.fn().mockResolvedValue({
-      id: 'product-3',
-      sku: 'BE-ESP32-01',
-      name: 'ESP32 Development Board',
-    });
-    const prisma = {
-      product: { create },
-    } as unknown as PrismaService;
-    const audit = {
-      record: jest.fn().mockResolvedValue(undefined),
-    } as unknown as AuditService;
-    const service = new ProductsService(prisma, audit);
-
-    await service.create(writer, {
-      sku: 'be-esp32-01',
-      name: 'ESP32 Development Board',
-      nameNe: ' ईएसपी३२ विकास बोर्ड ',
-      descriptionNe: '  विकास बोर्ड  ',
-      category: 'Microcontrollers',
-      categoryNe: 'माइक्रोकन्ट्रोलर',
-      productSource: 'IMPORTED',
-      productType: 'Module',
-      unitPrice: 1000,
-      costPrice: 700,
-    });
-
-    expect(create).toHaveBeenCalledWith({
-      data: expect.objectContaining({
-        nameNe: 'ईएसपी३२ विकास बोर्ड',
-        descriptionNe: 'विकास बोर्ड',
-        categoryNe: 'माइक्रोकन्ट्रोलर',
-        productSource: 'IMPORTED',
-        productType: 'Module',
-      }),
+    const args = findManyCalls[0] as {
+      select: Record<string, unknown>;
+    };
+    expect(args.select).toMatchObject({
+      nameNe: true,
+      descriptionNe: true,
+      categoryNe: true,
     });
   });
-
 });

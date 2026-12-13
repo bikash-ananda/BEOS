@@ -17,15 +17,15 @@ const writer: AuthenticatedUser = {
 describe('ProductsService', () => {
   it('normalizes SKU and saves optional Nepali catalogue fields', async () => {
     const createCalls: unknown[] = [];
-    const create = jest.fn(async (args: unknown) => {
+    const create = jest.fn((args: unknown) => {
       createCalls.push(args);
-      return {
+      return Promise.resolve({
         id: 'product-1',
         sku: 'BE-CTRL-01',
         name: 'Control Board',
-      };
+      });
     });
-    const record = jest.fn(async () => undefined);
+    const record = jest.fn(() => Promise.resolve(undefined));
     const prisma = {
       product: { create },
     } as unknown as PrismaService;
@@ -69,12 +69,12 @@ describe('ProductsService', () => {
 
   it('keeps unpublished and inactive products out of the public catalogue', async () => {
     const findManyCalls: unknown[] = [];
-    const findMany = jest.fn(async (args: unknown) => {
+    const findMany = jest.fn((args: unknown) => {
       findManyCalls.push(args);
-      return [];
+      return Promise.resolve([]);
     });
-    const count = jest.fn(async () => 0);
-    const transaction = jest.fn(async (operations: Promise<unknown>[]) =>
+    const count = jest.fn(() => Promise.resolve(0));
+    const transaction = jest.fn((operations: Promise<unknown>[]) =>
       Promise.all(operations),
     );
     const prisma = {
@@ -108,12 +108,12 @@ describe('ProductsService', () => {
       },
     ];
     const findManyCalls: unknown[] = [];
-    const findMany = jest.fn(async (args: unknown) => {
+    const findMany = jest.fn((args: unknown) => {
       findManyCalls.push(args);
-      return rows;
+      return Promise.resolve(rows);
     });
-    const count = jest.fn(async () => 1);
-    const transaction = jest.fn(async (operations: Promise<unknown>[]) =>
+    const count = jest.fn(() => Promise.resolve(1));
+    const transaction = jest.fn((operations: Promise<unknown>[]) =>
       Promise.all(operations),
     );
     const prisma = {

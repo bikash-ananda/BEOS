@@ -181,10 +181,7 @@ function calculateLine(i: {
     .div(100)
     .toDecimalPlaces(2);
   const taxable = lineSubtotal.sub(discountAmount);
-  const taxAmount = taxable
-    .mul(i.taxPercent)
-    .div(100)
-    .toDecimalPlaces(2);
+  const taxAmount = taxable.mul(i.taxPercent).div(100).toDecimalPlaces(2);
   return {
     lineSubtotal,
     discountAmount,
@@ -236,7 +233,11 @@ class QuotationsService {
             OR: [
               { quoteNo: { contains: search, mode: 'insensitive' } },
               { customer: { name: { contains: search, mode: 'insensitive' } } },
-              { customer: { email: { contains: search, mode: 'insensitive' } } },
+              {
+                customer: {
+                  email: { contains: search, mode: 'insensitive' },
+                },
+              },
             ],
           }
         : {}),
@@ -299,7 +300,9 @@ class QuotationsService {
             total: new Prisma.Decimal(0),
           },
         );
-        const seq = await tx.$queryRaw<Array<{ sequence: bigint }>>`SELECT nextval('quotation_number_seq') AS sequence`;
+        const seq = await tx.$queryRaw<
+          Array<{ sequence: bigint }>
+        >`SELECT nextval('quotation_number_seq') AS sequence`;
         const quoteNo =
           'BEOS-Q-' +
           new Date().getFullYear() +
@@ -486,15 +489,7 @@ class QuotationsService {
   }
 
   decline(u: AuthenticatedUser, id: string, ip?: string) {
-    return this.move(
-      u,
-      id,
-      'SENT',
-      'REJECTED',
-      {},
-      'quotation.declined',
-      ip,
-    );
+    return this.move(u, id, 'SENT', 'REJECTED', {}, 'quotation.declined', ip);
   }
 
   private async move(

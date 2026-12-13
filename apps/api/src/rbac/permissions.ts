@@ -140,7 +140,8 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
   },
   {
     key: PERMISSION_KEYS.quotationsWrite,
-    description: 'Create and edit draft quotations and submit them for approval',
+    description:
+      'Create and edit draft quotations and submit them for approval',
   },
   {
     key: PERMISSION_KEYS.quotationsApprove,

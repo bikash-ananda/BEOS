@@ -242,7 +242,7 @@ export default function StoreProductDetail({
                 </div>
                 {enquiry.isError && (
                   <p className="store-enquiry-error" role="alert">
-                    {enquiry.error.message || "{t("Could not submit your enquiry. Please try again.", "सोधपुछ पठाउन सकिएन। पुनः प्रयास गर्नुहोस्।")}"}
+                    {enquiry.error.message || t("Could not submit your enquiry. Please try again.", "सोधपुछ पठाउन सकिएन। पुनः प्रयास गर्नुहोस्।")}
                   </p>
                 )}
                 <div className="store-enquiry-actions">

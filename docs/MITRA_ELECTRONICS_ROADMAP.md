@@ -175,3 +175,37 @@ Customer authentication and customer-owned data must be separated from employee 
 ## 7. Definition of Done
 
 A phase is complete only when its real user workflow works across UI and API, persists correctly, is protected by server-side authorization, avoids public data leakage, is audited where appropriate, has automated tests, passes required build checks, and has documented migration/recovery evidence. A schema, API stub, mock page, or unchecked roadmap item is not completion.
+
+
+## 8. Execution log
+
+### 2026-12-13 — Phase 1 kickoff
+
+Repository review confirmed:
+- The repository is `bikash-ananda/BEOS`, with `main` as its default branch.
+- The existing public storefront is already routed under `/[lang]/store`; product detail pages and public catalogue API endpoints exist.
+- The public website language registry already includes both `en` and `ne`.
+- Existing product schema and API already contain SKU, slug, category, product type, brand, manufacturer, model, MPN, origin, image URL, JSON specifications, unit/cost price, currency, warranty, active and published flags.
+- The existing Product service already has a public response selection that omits `costPrice`, and a test asserts this redaction.
+- Existing product/customer/quotation/accounting foundations should be extended, not duplicated.
+
+Initial implementation delivered to `main`:
+- Added a bilingual (Nepali/English) product-store landing and catalogue UI.
+- Added bilingual product-detail, quote-basket and product-enquiry UI copy.
+- Preserved existing public API routes and quote-enquiry workflow; no payment or order-creation claim is introduced.
+
+Commits:
+- Roadmap and approved decisions: `494309f963b942a6a027074b2565423a308508a0`
+- Initial localization implementation and follow-up corrections: `f28e506130e2aec880d2cd8c57f1fa4974146c53`, `7658427a38f558eeda443e04ed478ff360813e31`, `383a55218eafca19542e7f3a08cfd8ddd6940bc1`, `81902d0c3809d9a097be1d333a12fe80f4b82f7d`, `8c350fb596f7bb9795e68f3569c4c6e1d711c040`, `821f9c964f54b86043dfc3d931a2652814336c20`, `54397d035695cffad4e9d13c738888ea3150fc9a`.
+
+Verification status:
+- Source changes were committed to `main`.
+- The GitHub commit status currently exposes a Vercel deployment-blocked/invitation status, not a successful application build result. A passing TypeScript/lint/test/production-build result has **not** yet been established for these commits.
+- Therefore the bilingual UI slice is implemented but **not yet verified or Phase 1 complete**. Run the repository CI/build checks and fix any failures before continuing to product data/schema work.
+
+Next Phase 1 tasks:
+1. Verify and complete bilingual UI tests and the current production build.
+2. Add localized product name/description/category content with safe English/Nepali fallback; preserve technical identifiers and ratings verbatim.
+3. Define category-specific technical specification validation and searchable filters.
+4. Add secure datasheet/manual relations with explicit public-vs-staff visibility; do not expose workspace-only files.
+5. Review staff catalogue management UI and add product lifecycle controls/audit evidence only where missing.

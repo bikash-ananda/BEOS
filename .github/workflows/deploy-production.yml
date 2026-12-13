@@ -181,7 +181,7 @@ jobs:
           done
 
   build:
-    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy == true)
+    if: github.event_name == 'workflow_dispatch' && vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && inputs.deploy == true
     needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -218,7 +218,7 @@ jobs:
           --push .
 
   deploy:
-    if: vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy == true)
+    if: github.event_name == 'workflow_dispatch' && vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && inputs.deploy == true
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 20

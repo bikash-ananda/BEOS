@@ -7,6 +7,7 @@ import { Prisma } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
+import { validateProductSpecifications } from './product-specifications';
 import {
   CreateProductDto,
   ProductListQueryDto,
@@ -77,6 +78,9 @@ export class ProductsService {
   }
 
   async create(user: AuthenticatedUser, input: CreateProductDto, ip?: string) {
+    if (input.specifications) {
+      validateProductSpecifications(input.category, input.specifications);
+    }
     try {
       const product = await this.prisma.product.create({
         data: {
@@ -113,7 +117,13 @@ export class ProductsService {
     input: UpdateProductDto,
     ip?: string,
   ) {
-    await this.get(id);
+    const existing = await this.get(id);
+    if (input.specifications) {
+      validateProductSpecifications(
+        input.category ?? existing.category,
+        input.specifications,
+      );
+    }
     const { specifications, ...fields } = input;
     try {
       const product = await this.prisma.product.update({

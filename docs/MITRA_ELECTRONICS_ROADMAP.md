@@ -242,3 +242,6 @@ Next Phase 1 tasks:
 - The additive migrations are `20261213164000_add_bilingual_product_content` and `20261213170000_add_product_category_and_source`.
 - Current main implementation head before this checkpoint: `0d3cbb19d79ad825f99fdad53e10cb85b2bbe39a`.
 - CI validation is pending; the run currently visible was created for an earlier Phase 1 commit and does not validate the latest fixes.
+
+
+- Added a category-aware specification validator for common resistor, capacitor, diode, MOSFET, sensor, microcontroller/ESP32, motor, power-supply, and battery fields. It validates known field shapes and positive numeric values while preserving manufacturer-specific extension keys; missing fields remain allowed for drafts and engineering review is still required.

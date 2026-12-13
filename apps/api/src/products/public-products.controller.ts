@@ -14,7 +14,7 @@ export class PublicProductsController {
   }
 
   @Get(':slug')
-  get(@Param('slug') slug: string) {
-    return this.products.publicGet(slug);
+  get(@Param('slug') slug: string, @Query() query: ProductListQueryDto) {
+    return this.products.publicGet(slug, query.lang ?? 'en');
   }
 }

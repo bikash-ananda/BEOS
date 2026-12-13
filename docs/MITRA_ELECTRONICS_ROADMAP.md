@@ -209,3 +209,16 @@ Next Phase 1 tasks:
 3. Define category-specific technical specification validation and searchable filters.
 4. Add secure datasheet/manual relations with explicit public-vs-staff visibility; do not expose workspace-only files.
 5. Review staff catalogue management UI and add product lifecycle controls/audit evidence only where missing.
+
+
+### 2026-12-13 — Bilingual catalogue data foundation
+
+- Added optional Nepali product name and description fields to the existing Product model; existing English records remain valid and act as the fallback.
+- Added DTO validation for the new Nepali fields and a constrained `lang=en|ne` catalogue query.
+- Public list/detail endpoints now return the selected language while preserving deterministic English fallback.
+- Public response mapping explicitly removes the internal translation storage fields and continues selecting no cost-price or stock-location fields.
+- Storefront list and detail requests now send the selected locale to the API.
+- Added a service test for Nepali selection, English fallback, and public-field redaction.
+- Added an additive SQL migration; existing Product rows are not rewritten or deleted.
+- The production workflow now validates on pushes to `main`, while container publishing and production deployment require a separate manual dispatch with `deploy=true`. This prevents ordinary development commits from implicitly deploying production.
+- This slice still requires the GitHub Actions validation run to pass before being considered complete.

@@ -36,6 +36,12 @@ export class CreateProductDto {
 
   @IsOptional()
   @IsString()
+  @MinLength(2)
+  @MaxLength(180)
+  nameNe?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(180)
   slug?: string;
 
@@ -43,6 +49,11 @@ export class CreateProductDto {
   @IsString()
   @MaxLength(5000)
   description?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  descriptionNe?: string;
 
   @IsString()
   @MinLength(2)
@@ -132,6 +143,12 @@ export class UpdateProductDto {
 
   @IsOptional()
   @IsString()
+  @MinLength(2)
+  @MaxLength(180)
+  nameNe?: string;
+
+  @IsOptional()
+  @IsString()
   @MaxLength(180)
   slug?: string;
 
@@ -139,6 +156,11 @@ export class UpdateProductDto {
   @IsString()
   @MaxLength(5000)
   description?: string;
+  
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
+  descriptionNe?: string;
 
   @IsOptional()
   @IsString()
@@ -221,6 +243,10 @@ export class UpdateProductDto {
 }
 
 export class ProductListQueryDto {
+  @IsOptional()
+  @IsIn(['en', 'ne'])
+  lang?: 'en' | 'ne';
+
   @IsOptional()
   @IsString()
   @MaxLength(120)

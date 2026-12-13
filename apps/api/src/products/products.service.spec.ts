@@ -84,4 +84,50 @@ describe('ProductsService', () => {
     );
     expect(transaction).toHaveBeenCalledTimes(1);
   });
+
+  it('returns Nepali catalogue copy with English fallback and without internal fields', async () => {
+    const findMany = jest.fn().mockResolvedValue([
+      {
+        id: 'product-2',
+        sku: 'BE-SENSOR-01',
+        name: 'Temperature Sensor',
+        nameNe: 'तापक्रम सेन्सर',
+        description: 'Digital temperature sensor',
+        descriptionNe: null,
+        costPrice: 125,
+      },
+    ]);
+    const count = jest.fn().mockResolvedValue(1);
+    const prisma = {
+      product: { findMany, count },
+      $transaction: jest.fn((operations: Promise<unknown>[]) =>
+        Promise.all(operations),
+      ),
+    } as unknown as PrismaService;
+    const service = new ProductsService(
+      prisma,
+      {} as unknown as AuditService,
+    );
+
+    const result = await service.publicList({ page: 1, limit: 25, lang: 'ne' });
+
+    expect(result.items[0]).toEqual(
+      expect.objectContaining({
+        name: 'तापक्रम सेन्सर',
+        description: 'Digital temperature sensor',
+      }),
+    );
+    expect(result.items[0]).not.toHaveProperty('nameNe');
+    expect(result.items[0]).not.toHaveProperty('descriptionNe');
+    expect(result.items[0]).not.toHaveProperty('costPrice');
+    expect(findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        select: expect.objectContaining({
+          nameNe: true,
+          descriptionNe: true,
+        }),
+      }),
+    );
+  });
+
 });

@@ -61,7 +61,7 @@ export default function StoreProductDetail({
     queryKey: ["public-catalogue-product", slug],
     queryFn: () =>
       apiFetch<StoreProduct>(
-        `/catalogue/products/${encodeURIComponent(slug)}`,
+        `/catalogue/products/${encodeURIComponent(slug)}?lang=${lang === "ne" ? "ne" : "en"}`,
       ),
   });
 
@@ -202,7 +202,7 @@ export default function StoreProductDetail({
               <h2 id="store-enquiry-title">{t("Your enquiry has been received", "तपाईंको सोधपुछ प्राप्त भयो")}</h2>
               <p>{t("Our team will review your product request and contact you.", "हाम्रो टोलीले तपाईंको अनुरोध समीक्षा गरी सम्पर्क गर्नेछ।")}</p>
               <button type="button" onClick={() => setEnquiryOpen(false)}>
-                Close
+                {t("Close", "बन्द गर्नुहोस्")}
               </button>
             </div>
           ) : (

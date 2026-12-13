@@ -39,9 +39,9 @@ export default function Storefront({ lang }: { lang: string }) {
   const { addItem } = useQuoteCart();
   const deferredSearch = useDeferredValue(search);
   const catalogue = useQuery({
-    queryKey: ["public-catalogue", deferredSearch, category],
+    queryKey: ["public-catalogue", lang, deferredSearch, category],
     queryFn: () => {
-      const params = new URLSearchParams({ page: "1", limit: "48" });
+      const params = new URLSearchParams({ page: "1", limit: "48", lang: ne ? "ne" : "en" });
       if (deferredSearch.trim()) params.set("search", deferredSearch.trim());
       if (category) params.set("category", category);
       return apiFetch<StoreProductPage>(`/catalogue/products?${params.toString()}`);

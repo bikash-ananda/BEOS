@@ -2,7 +2,9 @@ model Product {
   id             String          @id @default(cuid())
   sku            String          @unique
   name           String
+  nameNe         String?
   description    String?
+  descriptionNe  String?
   slug           String?         @unique
   category       String
   productType    String          @default("Component")

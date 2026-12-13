@@ -172,7 +172,9 @@ export class ProductsService {
         ? {
             OR: [
               { name: { contains: search, mode: 'insensitive' } },
+              { nameNe: { contains: search, mode: 'insensitive' } },
               { description: { contains: search, mode: 'insensitive' } },
+              { descriptionNe: { contains: search, mode: 'insensitive' } },
               { brand: { contains: search, mode: 'insensitive' } },
               { model: { contains: search, mode: 'insensitive' } },
             ],
@@ -186,8 +188,10 @@ export class ProductsService {
           id: true,
           sku: true,
           name: true,
+          nameNe: true,
           slug: true,
           description: true,
+          descriptionNe: true,
           category: true,
           productType: true,
           brand: true,
@@ -208,18 +212,33 @@ export class ProductsService {
       }),
       this.prisma.product.count({ where }),
     ]);
-    return { items, total, page: query.page, limit: query.limit };
+    const localizedItems = items.map(({ nameNe, descriptionNe, ...product }) => ({
+      ...product,
+      name: query.lang === 'ne' ? nameNe || product.name : product.name,
+      description:
+        query.lang === 'ne'
+          ? descriptionNe || product.description
+          : product.description,
+    }));
+    return {
+      items: localizedItems,
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
   }
 
-  async publicGet(slug: string) {
+  async publicGet(slug: string, lang: 'en' | 'ne' = 'en') {
     const product = await this.prisma.product.findFirst({
       where: { slug, isActive: true, isPublished: true },
       select: {
         id: true,
         sku: true,
         name: true,
+        nameNe: true,
         slug: true,
         description: true,
+        descriptionNe: true,
         category: true,
         productType: true,
         brand: true,
@@ -236,7 +255,15 @@ export class ProductsService {
       },
     });
     if (!product) throw new NotFoundException('Product not found');
-    return product;
+    const { nameNe, descriptionNe, ...publicProduct } = product;
+    return {
+      ...publicProduct,
+      name: lang === 'ne' ? nameNe || publicProduct.name : publicProduct.name,
+      description:
+        lang === 'ne'
+          ? descriptionNe || publicProduct.description
+          : publicProduct.description,
+    };
   }
 
   private makeSlug(value: string, suffix: string) {

@@ -134,10 +134,22 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     key: PERMISSION_KEYS.enquiriesManage,
     description: 'View and triage website enquiries',
   },
-  { key: PERMISSION_KEYS.quotationsRead, description: 'Read customer quotations' },
-  { key: PERMISSION_KEYS.quotationsWrite, description: 'Create and edit draft quotations and submit them for approval' },
-  { key: PERMISSION_KEYS.quotationsApprove, description: 'Approve or reject quotations before they are sent' },
-  { key: PERMISSION_KEYS.quotationsManage, description: 'Record customer acceptance or decline of sent quotations' },
+  {
+    key: PERMISSION_KEYS.quotationsRead,
+    description: 'Read customer quotations',
+  },
+  {
+    key: PERMISSION_KEYS.quotationsWrite,
+    description: 'Create and edit draft quotations and submit them for approval',
+  },
+  {
+    key: PERMISSION_KEYS.quotationsApprove,
+    description: 'Approve or reject quotations before they are sent',
+  },
+  {
+    key: PERMISSION_KEYS.quotationsManage,
+    description: 'Record customer acceptance or decline of sent quotations',
+  },
   {
     key: PERMISSION_KEYS.websiteContentManage,
     description: 'Manage public website team profiles, projects, and media',

@@ -230,3 +230,15 @@ Next Phase 1 tasks:
 - Public category filtering and search now accept the displayed Nepali category label as well as the canonical English category.
 
 - The staff catalogue now captures optional Nepali product and category labels, descriptions, product type, and source classification. API create/update paths trim the optional Nepali text, and internal product search also matches Nepali catalogue text.
+
+
+#### Current Phase 1 implementation checkpoint
+
+- Bilingual fields now include product name, description, and category; English remains the canonical fallback.
+- Staff catalogue editor captures the bilingual content and product source classification.
+- Product types include components, modules, assemblies, devices, equipment, accessories, projects, kits, software, and services.
+- Public catalogue search and category filtering match both English and Nepali values.
+- Product source classification remains internal and is not included in public product response selection.
+- The additive migrations are `20261213164000_add_bilingual_product_content` and `20261213170000_add_product_category_and_source`.
+- Current main implementation head before this checkpoint: `0d3cbb19d79ad825f99fdad53e10cb85b2bbe39a`.
+- CI validation is pending; the run currently visible was created for an earlier Phase 1 commit and does not validate the latest fixes.

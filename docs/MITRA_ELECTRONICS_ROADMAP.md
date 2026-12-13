@@ -1,0 +1,177 @@
+# Mitra Electronics E-commerce — Approved Product Decisions and Delivery Roadmap
+
+**Repository:** `bikash-ananda/BEOS`  
+**Target branch:** `main`  
+**Product:** Mitra Electronics, operated by Bikash Engineering Pvt. Ltd.  
+**Decision date:** 2026-12-13  
+**Status:** Approved scope; Phase 1 execution baseline
+
+## 1. Approved decisions
+
+- **Store model:** company-owned, single-vendor store. Only Bikash Engineering manages and publishes products. Supplier records are internal procurement data, not seller accounts.
+- **Languages:** Nepali and English. English (`en`) and Nepali (`ne`) are the initial supported customer-facing languages. Existing site language infrastructure already supports both.
+- **Approved service lines:**
+  1. Ready-made Electronics Projects
+  2. Idea to Real Hardware / Custom Development
+  3. Company Manufacturing Products
+  4. PCB Design and Assembly
+  5. Education and Research Kits
+  6. Industrial Automation Solutions
+- **Customer segments:** hobbyists, students, engineering colleges, robotics clubs, research institutions, businesses, and industrial customers.
+- **Geographic rollout:** Nepal-first. International sales, currency, export, customs, and tax workflows remain disabled until separately reviewed.
+- **Architecture:** extend the existing BEOS Next.js + NestJS + PostgreSQL + Prisma modular monolith. No separate storefront backend, microservices, or new database.
+- **Repository workflow:** work directly on `main`; do not create branches or PRs. Do not deploy to production or perform destructive database actions without explicit authorization.
+
+## 2. Product scope
+
+### 2.1 Electronics catalogue
+
+The catalogue must support:
+- Components: resistors, capacitors, diodes, transistors, MOSFETs, ICs, microcontrollers, ESP32/Arduino/Raspberry Pi boards, sensors, motors, motor drivers, relays, power supplies, batteries, connectors, tools, and test instruments.
+- Modules and assemblies: sensor modules, controller boards, IoT gateways, power-electronics modules, assembled PCBs, and company-built modules.
+- Ready-made projects and kits: robotics, IoT, smart agriculture, home automation, educational kits, and R&D kits.
+- Company-manufactured devices: IoT controllers, industrial electronics, smart-agriculture devices, and custom hardware.
+- Service listings: PCB design/assembly, custom development, prototyping, engineering consultation, and industrial automation.
+
+Each product should support a suitable subset of SKU, category, product type, brand, manufacturer, model, MPN, origin, technical specifications, unit, currency, warranty, images, datasheets, manuals, compatibility, lifecycle status, and publication state. Do not force irrelevant fields onto every category.
+
+### 2.2 Technical data quality
+
+Technical specifications must be structured and category-aware, not merely marketing text. Examples:
+- Resistor: resistance, tolerance, power rating, package.
+- MOSFET: channel type, drain-source voltage, continuous current, RDS(on), package.
+- Sensor: measurement range, accuracy, supply voltage, interface.
+- ESP32 board: module/chip, flash, RAM where applicable, Wi-Fi/Bluetooth capability, board revision, connector/pinout references.
+
+Datasheets, pinouts, wiring diagrams, manuals, firmware, libraries, sample code, and compatibility notes must use controlled file access. Never expose internal cost, supplier terms, or margin in public responses.
+
+### 2.3 Idea-to-real-hardware workflow
+
+Customer journey:
+1. Submit idea and intended use.
+2. Capture requirements, constraints, quantity, budget range, and timeline.
+3. Engineering review and clarification.
+4. Prepare estimate/quotation and delivery milestones.
+5. Obtain customer approval.
+6. Design circuit/PCB/mechanical integration and firmware.
+7. Prototype, test, and record engineering validation.
+8. Manufacture/assemble, quality-check, and deliver.
+9. Provide documentation, warranty, and support.
+
+A customer project workspace should expose only that customer's approved project records, milestones, messages, quotations, and deliverables. Internal engineering notes, costs, supplier records, and company tasks remain staff-only.
+
+## 3. Architecture and domain boundaries
+
+Reuse existing BEOS capabilities where verified:
+- Employee identity, RBAC, audit, notifications, files, customers, enquiries, products, quotations, accounting, and public website.
+- Existing Product, Stock, StockMovement, Customer, Order, OrderItem, OrderPayment, Quotation, and QuotationItem schema records must be audited before extension. Do not create duplicate customer or accounting ledgers.
+- Existing public product endpoints under `/api/v1/catalogue/products` and internal product endpoints under `/api/v1/products` are the starting point; inspect their DTOs, response exposure, authorization, and tests before adding fields.
+
+New or expanded bounded domains, introduced incrementally:
+- Catalogue: product identity, localized content, specifications, categories, variants, media/documents, lifecycle, price visibility.
+- Inventory/procurement: supplier records, purchase orders, receiving, stock ledger, reservations, warehouses, serial/batch tracking.
+- Commerce: cart, checkout, order lifecycle, payment attempts, refunds, invoices, fulfilment.
+- Customer engineering: idea requests, requirements, engineering review, quotations, project milestones, customer deliverables.
+- Manufacturing: BOM versions, work orders, material consumption, assembly, QC, finished goods, costing.
+- Support: warranty, returns, repair, and technical support.
+- AI assistance: retrieval over approved product/datasheet content, BOM guidance, enquiry triage, and internal recommendations with human validation.
+
+Customer authentication and customer-owned data must be separated from employee workspace access. Reuse shared security primitives only where safe; never grant customers employee workspace permissions. Server authorization is authoritative.
+
+## 4. Delivery roadmap
+
+### Phase 0 — Audit and safe baseline
+- Inspect current product, customer, quotation, accounting, files, RBAC, website language, routes, migrations, and test coverage.
+- Classify every capability as working, partial, schema-only, orphaned, or missing.
+- Verify public catalogue fields cannot leak cost price, internal stock location, supplier data, or staff-only files.
+- Reproduce CI/build/test baseline and document migration safety.
+- **Exit:** evidence-based gap register; no duplicate Product/Customer/Accounting implementation.
+
+### Phase 1 — Catalogue foundations (current phase)
+- Confirm canonical product types and category taxonomy for the six approved service lines.
+- Extend the existing Product model only where a real gap is proven: localized Nepali/English title and description, category-aware technical specification validation, product origin/source classification, lifecycle/publication controls, tax classification, unit of measure, and product document/media relations.
+- Preserve current SKU, slug, brand, manufacturer, model, MPN, price, currency, warranty, and specification data.
+- Define public-safe DTOs separately from staff DTOs; public API must never return cost price or internal fields.
+- Add category/specification metadata so users can filter by electrical and mechanical properties.
+- Provide staff catalogue workflows for draft, review, publish, unpublish, deactivate, and discontinue with audit history.
+- Provide public bilingual catalogue browsing, search, category filters, product detail, datasheet/manual access, and accurate empty/error states.
+- **Exit:** staff can manage real bilingual products; public visitors can discover only active/published products; API/UI tests prove access and data redaction.
+
+### Phase 2 — Inventory and supplier procurement
+- Internal supplier profiles and supplier-product references; no seller portal.
+- Warehouses/locations, stock ledger, reservations, available/incoming/damaged quantities, receiving, transfers, adjustments, reorder alerts, and concurrency-safe allocation.
+- Batch/serial tracking where the product requires it.
+- **Exit:** stock is traceable from immutable movements; overselling is prevented; procurement receiving reconciles.
+
+### Phase 3 — Customer, RFQ, and quotation workflow
+- Customer contacts, organization details, addresses, B2B segments, enquiry history.
+- Bulk RFQ, technical enquiry, custom project request, quotation versions, approvals, validity, alternatives, lead time, terms, and attachments.
+- Convert accepted quotations into orders without re-entry.
+- **Exit:** enquiry-to-approved-quotation workflow is complete and audited.
+
+### Phase 4 — Storefront, customer account, cart, and checkout
+- Responsive bilingual storefront, product comparison, saved items, cart, customer account, addresses, order history.
+- Server-side price, tax, discount, shipping, and stock calculation; support guest checkout only after abuse and privacy review.
+- Distinguish in-stock, backorder, made-to-order, RFQ-only, and discontinued items.
+- **Exit:** real customer can submit a valid order or RFQ end-to-end.
+
+### Phase 5 — Nepal payments, invoicing, and delivery
+- Provider adapter design for bank transfer, cash on delivery where operationally supported, and eligible Nepal payment gateways (eSewa, Khalti, Fonepay only after merchant onboarding and technical verification).
+- Verify provider callbacks server-side; idempotency, reconciliation, failure handling, refunds, and audit.
+- Reuse existing accounting/invoice records; do not create parallel ledgers.
+- Shipping zones, courier tracking, pickup, dispatch, partial fulfilment, and delivery confirmation.
+- **Exit:** order, payment, invoice, stock, and fulfilment states reconcile.
+
+### Phase 6 — Idea-to-real-hardware customer workspace
+- Customer idea submission, requirements capture, engineering triage, clarification, quotation, approval, project workspace, milestones, deliverables, and customer-visible status.
+- Reuse BEOS projects/tasks/files/notifications where access boundaries support customer isolation; otherwise add explicit customer-safe project relations.
+- **Exit:** customer can track an approved custom hardware engagement without seeing internal records.
+
+### Phase 7 — Manufacturing and PCB operations
+- Versioned BOMs, approved substitutions, work orders, material reservation/consumption, PCB assembly steps, labour/overhead costing, quality checks, rework, and finished-goods stock.
+- Link production output to catalogue SKUs and customer projects.
+- **Exit:** manufacturing traceability from BOM to finished item and QC result.
+
+### Phase 8 — Returns, warranty, and support
+- Return authorization, inspection, exchange/refund approvals, warranty registration/claims, repair/service cases, and support task routing.
+- Link cases to customer, product, serial/batch, order, and project.
+- **Exit:** complete after-sales traceability.
+
+### Phase 9 — AI electronics assistant and operations
+- Customer product search, datasheet Q&A, comparison, compatibility hints, BOM assistance, and custom project intake support.
+- Internal supplier research, stock/procurement insights, enquiry triage, quotation drafts, and production planning.
+- AI outputs are advisory; electrical safety, ratings, substitutions, design sign-off, pricing commitments, and external communications require qualified human review/approval.
+- **Exit:** permission-scoped, source-grounded AI assistance with audit, confidence, and escalation.
+
+### Phase 10 — Reporting and launch readiness
+- Sales, margin, inventory ageing, procurement, supplier lead time, order fulfilment, returns, warranty, manufacturing yield, and service reports.
+- Nepal VAT/accounting review, privacy, accessibility, SEO, performance, security testing, backups/restore rehearsal, monitoring, training, UAT, and rollback.
+- International sales remain a separate approval gate.
+- **Exit:** owner-approved UAT and operational readiness; production launch separately authorized.
+
+## 5. Phase 1 implementation sequence
+
+1. Re-read current Product schema, migrations, DTOs, service, public controller, staff UI, public routes, language content, permissions, and tests from the same `main` commit.
+2. Produce a field-by-field gap matrix. Do not add columns already present or duplicate existing files/records.
+3. Define bilingual product content strategy. Prefer explicit `en`/`ne` content with a deterministic fallback; do not machine-translate technical ratings or part numbers.
+4. Define structured specification schemas by category and validation rules. Preserve unknown manufacturer fields without treating them as verified engineering facts.
+5. Define document attachment access and public publishing rules. Reuse the existing secure file storage only after checking its scope model; never expose workspace-only files through public product endpoints.
+6. Add additive Prisma migration(s) only for approved gaps. Test migration against empty and populated isolated databases; never reset or mutate production data.
+7. Implement API DTO/service/controller changes, public-safe response selection, permissions, audit, and unit/integration tests.
+8. Implement bilingual staff catalogue editing and public catalogue/detail UX, with responsive/accessible loading, empty, denied, and error states.
+9. Run frozen-lockfile install, Prisma validate/generate, formatting, lint, type checks, API tests, web tests, production builds, and migration rehearsal.
+10. Update this roadmap with exact files, migration name, test commands/results, and remaining gaps. Phase 1 is not complete until the end-to-end workflow is verified.
+
+## 6. Nepal-first commercial and safety rules
+
+- Currency defaults to NPR. Do not imply gateway support until merchant onboarding, callback verification, and settlement testing are complete.
+- Product availability and delivery estimates must come from persisted operational data, never fabricated static values.
+- Keep public selling price separate from internal cost, supplier price, margin, and approval thresholds.
+- Electrical specifications and compatibility advice must cite manufacturer datasheets or validated company engineering records. AI must not invent voltage/current ratings or recommend unsafe substitutions.
+- Customer-facing content is bilingual where practical; SKUs, MPNs, units, electrical symbols, and manufacturer model strings remain exact.
+- Public customer records and internal employee workspace records have distinct authorization scopes.
+- Do not deploy, send customer communications, charge/refund money, or alter production data as part of repository implementation without explicit approval.
+
+## 7. Definition of Done
+
+A phase is complete only when its real user workflow works across UI and API, persists correctly, is protected by server-side authorization, avoids public data leakage, is audited where appropriate, has automated tests, passes required build checks, and has documented migration/recovery evidence. A schema, API stub, mock page, or unchecked roadmap item is not completion.

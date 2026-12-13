@@ -51,6 +51,8 @@ export default function StoreProductDetail({
   slug: string;
   lang: string;
 }) {
+  const ne = lang === "ne";
+  const t = (en: string, np: string) => (ne ? np : en);
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState<EnquiryForm>(emptyForm);
@@ -101,7 +103,7 @@ export default function StoreProductDetail({
   if (product.isPending) {
     return (
       <main className="store-page">
-        <div className="store-state">Loading product details…</div>
+        <div className="store-state">{t("Loading product details…", "उत्पादन विवरण लोड हुँदैछ…")}</div>
       </main>
     );
   }
@@ -109,8 +111,8 @@ export default function StoreProductDetail({
     return (
       <main className="store-page">
         <div className="store-state store-state-error">
-          <p>This product is not available.</p>
-          <Link href={`/${lang}/store`}>Back to products</Link>
+          <p>{t("This product is not available.", "यो उत्पादन हाल उपलब्ध छैन।")}</p>
+          <Link href={`/${lang}/store`}>{t("Back to products", "उत्पादन सूचीमा फर्कनुहोस्")}</Link>
         </div>
       </main>
     );
@@ -134,7 +136,7 @@ export default function StoreProductDetail({
           </p>
           <h1>{item.name}</h1>
           <p className="store-detail-model">
-            {item.model ? `Model: ${item.model}` : `SKU: ${item.sku}`}
+            {item.model ? `मोडेल: ${item.model}` : `SKU: ${item.sku}`}
             {item.mpn ? ` · MPN: ${item.mpn}` : ""}
           </p>
           <strong className="store-detail-price">
@@ -168,8 +170,8 @@ export default function StoreProductDetail({
                   unitPrice: Number(item.unitPrice),
                   currency: item.currency,
                 });
-                if (accepted) toast.success("Product added to quote basket");
-                else toast.error("The quote basket can contain up to 8 different products");
+                if (accepted) toast.success(t("Product added to quote basket", "उत्पादन कोटेसन सूचीमा थपियो"));
+                else toast.error(t("The quote basket can contain up to 8 different products", "कोटेसन सूचीमा बढीमा ८ फरक उत्पादन राख्न सकिन्छ"));
               }}
             >
               <Plus size={17} /> Add to quote basket
@@ -187,7 +189,7 @@ export default function StoreProductDetail({
             </button>
           </div>
           <p className="store-detail-note">
-            Ask about availability, bulk pricing and delivery details.
+            {t("Ask about availability, bulk pricing and delivery details.", "उपलब्धता, थोक मूल्य र डेलिभरीबारे सोध्नुहोस्।")}
           </p>
         </div>
       </div>
@@ -197,21 +199,21 @@ export default function StoreProductDetail({
           {submitted ? (
             <div className="store-enquiry-success" role="status">
               <ShieldCheck size={30} />
-              <h2 id="store-enquiry-title">Your enquiry has been received</h2>
-              <p>Our team will review your product request and contact you.</p>
+              <h2 id="store-enquiry-title">{t("Your enquiry has been received", "तपाईंको सोधपुछ प्राप्त भयो")}</h2>
+              <p>{t("Our team will review your product request and contact you.", "हाम्रो टोलीले तपाईंको अनुरोध समीक्षा गरी सम्पर्क गर्नेछ।")}</p>
               <button type="button" onClick={() => setEnquiryOpen(false)}>
                 Close
               </button>
             </div>
           ) : (
             <>
-              <p className="store-eyebrow">PRODUCT ENQUIRY</p>
-              <h2 id="store-enquiry-title">Request pricing and availability</h2>
-              <p>Tell us how to reach you and what you need for this product.</p>
+              <p className="store-eyebrow">{t("PRODUCT ENQUIRY", "उत्पादन सोधपुछ")}</p>
+              <h2 id="store-enquiry-title">{t("Request pricing and availability", "मूल्य र उपलब्धता माग्नुहोस्")}</h2>
+              <p>{t("Tell us how to reach you and what you need for this product.", "तपाईंलाई कसरी सम्पर्क गर्ने र यो उत्पादनका लागि के चाहिन्छ बताउनुहोस्।")}</p>
               <form onSubmit={submitEnquiry}>
                 <div className="store-enquiry-grid">
                   <label>
-                    Full name *
+                    {t("Full name *", "पूरा नाम *")}
                     <input required minLength={2} maxLength={120} value={form.name}
                       onChange={(event) => setForm({ ...form, name: event.target.value })} />
                   </label>
@@ -221,32 +223,32 @@ export default function StoreProductDetail({
                       onChange={(event) => setForm({ ...form, email: event.target.value })} />
                   </label>
                   <label>
-                    Company
+                    {t("Company", "कम्पनी")}
                     <input maxLength={160} value={form.company}
                       onChange={(event) => setForm({ ...form, company: event.target.value })} />
                   </label>
                   <label>
-                    Country *
+                    {t("Country *", "देश *")}
                     <input required minLength={2} maxLength={100} value={form.country}
                       onChange={(event) => setForm({ ...form, country: event.target.value })} />
                   </label>
                   <label className="store-enquiry-message">
-                    Requirements / quantity *
+                    {t("Requirements / quantity *", "आवश्यकता / परिमाण *")}
                     <textarea required minLength={20} maxLength={3500} rows={4}
-                      placeholder="Tell us the quantity, intended use or technical requirements."
+                      placeholder="{t("Tell us the quantity, intended use or technical requirements.", "परिमाण, प्रयोगको उद्देश्य वा प्राविधिक आवश्यकता लेख्नुहोस्।")}"
                       value={form.message}
                       onChange={(event) => setForm({ ...form, message: event.target.value })} />
                   </label>
                 </div>
                 {enquiry.isError && (
                   <p className="store-enquiry-error" role="alert">
-                    {enquiry.error.message || "Could not submit your enquiry. Please try again."}
+                    {enquiry.error.message || "{t("Could not submit your enquiry. Please try again.", "सोधपुछ पठाउन सकिएन। पुनः प्रयास गर्नुहोस्।")}"}
                   </p>
                 )}
                 <div className="store-enquiry-actions">
-                  <button type="button" className="store-enquiry-cancel" onClick={() => setEnquiryOpen(false)}>Cancel</button>
+                  <button type="button" className="store-enquiry-cancel" onClick={() => setEnquiryOpen(false)}>{t("Cancel", "रद्द गर्नुहोस्")}</button>
                   <button type="submit" className="store-enquiry-button" disabled={enquiry.isPending}>
-                    {enquiry.isPending ? "Sending…" : "Send product enquiry"} <ArrowRight size={17} />
+                    {enquiry.isPending ? t("Sending…", "पठाउँदै…") : t("Send product enquiry", "उत्पादन सोधपुछ पठाउनुहोस्")} <ArrowRight size={17} />
                   </button>
                 </div>
               </form>
@@ -257,8 +259,8 @@ export default function StoreProductDetail({
 
       {specs.length > 0 && (
         <section className="store-specifications">
-          <p className="store-eyebrow">TECHNICAL DATA</p>
-          <h2>Specifications</h2>
+          <p className="store-eyebrow">{t("TECHNICAL DATA", "प्राविधिक विवरण")}</p>
+          <h2>{t("Specifications", "विशिष्टताहरू")}</h2>
           <dl>
             {specs.map(([key, value]) => (
               <div key={key}>

@@ -123,7 +123,7 @@ export default function StoreProductDetail({
   return (
     <main className="store-page store-detail-page">
       <Link className="store-back-link" href={`/${lang}/store`}>
-        <ArrowLeft size={16} /> Back to products
+        <ArrowLeft size={16} /> {t("Back to products", "उत्पादन सूचीमा फर्कनुहोस्")}
       </Link>
       <div className="store-detail-grid">
         <div className="store-detail-image">
@@ -136,7 +136,7 @@ export default function StoreProductDetail({
           </p>
           <h1>{item.name}</h1>
           <p className="store-detail-model">
-            {item.model ? `मोडेल: ${item.model}` : `SKU: ${item.sku}`}
+            {item.model ? t(`Model: ${item.model}`, `मोडेल: ${item.model}`) : `SKU: ${item.sku}`}
             {item.mpn ? ` · MPN: ${item.mpn}` : ""}
           </p>
           <strong className="store-detail-price">
@@ -152,10 +152,10 @@ export default function StoreProductDetail({
           <div className="store-detail-meta">
             {item.warrantyMonths != null && (
               <span>
-                <ShieldCheck size={17} /> {item.warrantyMonths} month warranty
+                <ShieldCheck size={17} /> {t(`${item.warrantyMonths} month warranty`, `${item.warrantyMonths} महिनाको वारेन्टी`)}
               </span>
             )}
-            {item.origin && <span>Country of origin: {item.origin}</span>}
+            {item.origin && <span>{t("Country of origin", "उत्पत्तिको देश")}: {item.origin}</span>}
           </div>
           <div className="store-detail-actions">
             <button
@@ -174,7 +174,7 @@ export default function StoreProductDetail({
                 else toast.error(t("The quote basket can contain up to 8 different products", "कोटेसन सूचीमा बढीमा ८ फरक उत्पादन राख्न सकिन्छ"));
               }}
             >
-              <Plus size={17} /> Add to quote basket
+              <Plus size={17} /> {t("Add to quote basket", "कोटेसन सूचीमा थप्नुहोस्")}
             </button>
             <button
               className="store-secondary-enquiry-button"
@@ -185,7 +185,7 @@ export default function StoreProductDetail({
                 enquiry.reset();
               }}
             >
-              Request product details <ArrowRight size={17} />
+              {t("Request product details", "उत्पादन विवरण माग्नुहोस्")} <ArrowRight size={17} />
             </button>
           </div>
           <p className="store-detail-note">
@@ -218,7 +218,7 @@ export default function StoreProductDetail({
                       onChange={(event) => setForm({ ...form, name: event.target.value })} />
                   </label>
                   <label>
-                    Email *
+                    {t("Email *", "इमेल *")}
                     <input required type="email" maxLength={254} value={form.email}
                       onChange={(event) => setForm({ ...form, email: event.target.value })} />
                   </label>
@@ -235,7 +235,7 @@ export default function StoreProductDetail({
                   <label className="store-enquiry-message">
                     {t("Requirements / quantity *", "आवश्यकता / परिमाण *")}
                     <textarea required minLength={20} maxLength={3500} rows={4}
-                      placeholder="{t("Tell us the quantity, intended use or technical requirements.", "परिमाण, प्रयोगको उद्देश्य वा प्राविधिक आवश्यकता लेख्नुहोस्।")}"
+                      placeholder={t("Tell us the quantity, intended use or technical requirements.", "परिमाण, प्रयोगको उद्देश्य वा प्राविधिक आवश्यकता लेख्नुहोस्।")}
                       value={form.message}
                       onChange={(event) => setForm({ ...form, message: event.target.value })} />
                   </label>

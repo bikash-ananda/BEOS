@@ -133,13 +133,18 @@ export function useQuoteCart() {
 
 export function StoreQuoteCartLink({ lang }: { lang: string }) {
   const { itemCount } = useQuoteCart();
+  const label = lang === "ne" ? "कोटेसन सूची" : "Quote basket";
+  const ariaLabel =
+    lang === "ne"
+      ? `कोटेसन सूची, ${itemCount} थान`
+      : `Quotation basket, ${itemCount} units`;
   return (
     <Link
       className="store-cart-link"
       href={`/${lang}/store/quote`}
-      aria-label={`Quotation basket, ${itemCount} units`}
+      aria-label={ariaLabel}
     >
-      <span>Quote basket</span>
+      <span>{label}</span>
       <strong>{itemCount}</strong>
     </Link>
   );

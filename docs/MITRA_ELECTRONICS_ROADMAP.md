@@ -245,3 +245,6 @@ Next Phase 1 tasks:
 
 
 - Added a category-aware specification validator for common resistor, capacitor, diode, MOSFET, sensor, microcontroller/ESP32, motor, power-supply, and battery fields. It validates known field shapes and positive numeric values while preserving manufacturer-specific extension keys; missing fields remain allowed for drafts and engineering review is still required.
+
+
+- Extended Nepali/English localization to the quotation basket and quote-request journey, including empty/success/error states, quantity controls, contact form, and customer-facing explanations.

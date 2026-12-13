@@ -90,9 +90,7 @@ export class ProductsService {
           slug: this.makeSlug(input.slug ?? input.name, input.sku),
           currency: input.currency ?? 'NPR',
           productType: input.productType ?? 'Component',
-          specifications: input.specifications as
-            | Prisma.InputJsonValue
-            | undefined,
+          specifications: input.specifications as Prisma.InputJsonValue | undefined,
         },
       });
       await this.audit.record({

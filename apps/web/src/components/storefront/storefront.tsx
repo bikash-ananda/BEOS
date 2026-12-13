@@ -89,7 +89,7 @@ export default function Storefront({ lang }: { lang: string }) {
             <div className="store-product-grid">
               {catalogue.data.items.map((product) => (
                 <article className="store-product-card" key={product.id}>
-                  <Link className="store-product-card-link" href={`/${lang}/store/${product.slug}`}>
+                  <Link className="store-product-card-link" href={`/${lang}/store/product?slug=${encodeURIComponent(product.slug)}`}>
                     <div className="store-product-image">
                       {product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy" /> : <Package size={42} strokeWidth={1.2} />}
                       <span>{product.category}</span>

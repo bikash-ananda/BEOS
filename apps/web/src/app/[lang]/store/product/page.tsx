@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import StoreProductDetail from "@/components/storefront/store-product-detail";
+import { Suspense } from "react";
+import StoreProductRoute from "@/components/storefront/store-product-route";
 
-type PageProps = { params: Promise<{ lang: string; slug: string }> };
+type PageProps = { params: Promise<{ lang: string }> };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { lang } = await params;
@@ -17,6 +18,18 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 export default async function StoreProductPage({ params }: PageProps) {
-  const { lang, slug } = await params;
-  return <StoreProductDetail lang={lang} slug={slug} />;
+  const { lang } = await params;
+  return (
+    <Suspense
+      fallback={
+        <main className="store-page">
+          <section className="store-state">
+            {lang === "ne" ? "उत्पादन विवरण लोड हुँदैछ…" : "Loading product details…"}
+          </section>
+        </main>
+      }
+    >
+      <StoreProductRoute lang={lang} />
+    </Suspense>
+  );
 }

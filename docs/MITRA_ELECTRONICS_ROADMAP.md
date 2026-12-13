@@ -248,3 +248,6 @@ Next Phase 1 tasks:
 
 
 - Extended Nepali/English localization to the quotation basket and quote-request journey, including empty/success/error states, quantity controls, contact form, and customer-facing explanations.
+
+
+- Replaced the dynamic product-detail path with a static-export-compatible `/store/product?slug=...` route. The product slug is read client-side inside a Suspense boundary, then the detail component retrieves current product data from the public API. New products no longer require rebuilding a statically exported site to create a detail page.

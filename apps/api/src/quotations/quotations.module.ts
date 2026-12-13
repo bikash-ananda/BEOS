@@ -105,7 +105,7 @@ class QuotationsService {
     });
   }
   submit(u:AuthenticatedUser,id:string,ip?:string){return this.move(u,id,'DRAFT','PENDING_APPROVAL',{submittedAt:new Date()},'quotation.submitted',ip);}
-  approve(u:AuthenticatedUser,id:string,ip?:string){return this.move(u,id,'PENDING_APPROVAL','APPROVED',{approvedAt:new Date(),approvedById:u.id},'quotation.approved',ip);}
+  approve(u:AuthenticatedUser,id:string,ip?:string){return this.move(u,id,'PENDING_APPROVAL','APPROVED',{approvedAt:new Date(),approvedBy:{connect:{id:u.id}}},'quotation.approved',ip);}
   reject(u:AuthenticatedUser,id:string,ip?:string){return this.move(u,id,'PENDING_APPROVAL','REJECTED',{},'quotation.rejected',ip);}
   markSent(u:AuthenticatedUser,id:string,ip?:string){return this.move(u,id,'APPROVED','SENT',{sentAt:new Date()},'quotation.marked_sent',ip);}
   accept(u:AuthenticatedUser,id:string,ip?:string){return this.move(u,id,'SENT','ACCEPTED',{acceptedAt:new Date()},'quotation.accepted',ip);}

@@ -23,6 +23,14 @@ describe('validateProductSpecifications', () => {
     ).toThrow(BadRequestException);
   });
 
+  it('rejects non-positive numeric values supplied as unit-bearing strings', () => {
+    expect(() =>
+      validateProductSpecifications('Resistor', {
+        resistance: '-10 Ω',
+      }),
+    ).toThrow(BadRequestException);
+  });
+
   it('validates interface lists without blocking unknown categories', () => {
     expect(() =>
       validateProductSpecifications('Sensors', {

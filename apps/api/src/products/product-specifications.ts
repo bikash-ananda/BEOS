@@ -134,7 +134,9 @@ function matchesRule(value: unknown, rule: SpecificationRule): boolean {
   if (typeof value === 'number') {
     return Number.isFinite(value) && value > 0;
   }
-  return typeof value === 'string' && value.trim().length > 0;
+  if (typeof value !== 'string' || value.trim().length === 0) return false;
+  const numericPrefix = Number.parseFloat(value.trim());
+  return !Number.isFinite(numericPrefix) || numericPrefix > 0;
 }
 
 /**

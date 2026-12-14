@@ -30,6 +30,10 @@ model Product {
   movements      StockMovement[]
   quotationItems QuotationItem[]
   productDocuments ProductDocument[]
+  supplierProducts SupplierProduct[]
+  purchaseItems PurchaseOrderItem[]
+  reservations    StockReservation[]
+  transferItems   StockTransferItem[]
 
   @@index([category])
   @@index([isActive, isPublished])
@@ -43,7 +47,12 @@ model Warehouse {
   location String
   capacity Int
   isActive Boolean @default(true)
-  stocks   Stock[]
+  stocks          Stock[]
+  movements       StockMovement[]
+  reservations    StockReservation[]
+  outgoingTransfers StockTransfer[] @relation("TransferSource")
+  incomingTransfers StockTransfer[] @relation("TransferDestination")
+  purchaseOrders  PurchaseOrder[]
 }
 
 model Stock {
@@ -63,7 +72,9 @@ model StockMovement {
   id        String   @id @default(cuid())
   productId String
   product   Product  @relation(fields: [productId], references: [id])
-  type      String // Inbound, Outbound, Adjustment
+  warehouseId String?
+  warehouse   Warehouse? @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  type      String // Inbound, Outbound, Adjustment, TransferIn, TransferOut, Reservation, Release
   quantity  Int
   reference String? // PO, SO, Inventory ID
   notes     String?
@@ -71,3 +82,134 @@ model StockMovement {
 }
 
 // ===== PHASE 5: E-COMMERCE =====
+
+
+model Supplier {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  contactName String?
+  email       String?
+  phone       String?
+  address     String?
+  city        String?
+  country     String   @default("Nepal")
+  taxNumber   String?
+  notes       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  products    SupplierProduct[]
+  purchaseOrders PurchaseOrder[]
+
+  @@index([name])
+  @@index([isActive])
+}
+
+model SupplierProduct {
+  id             String   @id @default(cuid())
+  supplierId     String
+  supplier       Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  supplierSku    String?
+  lastCost       Decimal? @db.Decimal(14, 2)
+  leadTimeDays   Int?
+  minimumOrderQty Int?
+  isPreferred    Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([supplierId, productId])
+  @@index([productId, isPreferred])
+}
+
+model PurchaseOrder {
+  id           String   @id @default(cuid())
+  purchaseNo   String   @unique
+  supplierId   String
+  supplier     Supplier @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  warehouseId  String
+  warehouse    Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  status       String   @default("DRAFT")
+  currency     String   @default("NPR")
+  subtotal     Decimal  @default(0) @db.Decimal(14, 2)
+  taxTotal     Decimal  @default(0) @db.Decimal(14, 2)
+  total        Decimal  @default(0) @db.Decimal(14, 2)
+  orderedAt    DateTime?
+  expectedAt   DateTime?
+  receivedAt   DateTime?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  items        PurchaseOrderItem[]
+
+  @@index([supplierId, createdAt])
+  @@index([warehouseId, status])
+}
+
+model PurchaseOrderItem {
+  id             String       @id @default(cuid())
+  purchaseOrderId String
+  purchaseOrder  PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product      @relation(fields: [productId], references: [id], onDelete: Restrict)
+  orderedQty     Int
+  receivedQty    Int          @default(0)
+  unitCost       Decimal      @db.Decimal(14, 2)
+  createdAt      DateTime     @default(now())
+
+  @@index([purchaseOrderId])
+  @@index([productId])
+}
+
+model StockReservation {
+  id          String   @id @default(cuid())
+  reference   String   @unique
+  productId   String
+  product     Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  warehouseId String
+  warehouse   Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Restrict)
+  quantity    Int
+  status      String   @default("ACTIVE")
+  expiresAt   DateTime?
+  orderId     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([productId, warehouseId, status])
+  @@index([expiresAt, status])
+  @@index([orderId])
+}
+
+model StockTransfer {
+  id                    String    @id @default(cuid())
+  transferNo            String    @unique
+  sourceWarehouseId     String
+  sourceWarehouse       Warehouse @relation("TransferSource", fields: [sourceWarehouseId], references: [id], onDelete: Restrict)
+  destinationWarehouseId String
+  destinationWarehouse  Warehouse @relation("TransferDestination", fields: [destinationWarehouseId], references: [id], onDelete: Restrict)
+  status                String    @default("DRAFT")
+  notes                 String?
+  shippedAt             DateTime?
+  receivedAt            DateTime?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  items                 StockTransferItem[]
+
+  @@index([sourceWarehouseId, status])
+  @@index([destinationWarehouseId, status])
+}
+
+model StockTransferItem {
+  id         String        @id @default(cuid())
+  transferId String
+  transfer   StockTransfer @relation(fields: [transferId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product       @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity   Int
+  receivedQty Int           @default(0)
+
+  @@unique([transferId, productId])
+  @@index([productId])
+}

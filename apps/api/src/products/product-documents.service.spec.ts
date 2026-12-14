@@ -200,4 +200,37 @@ describe('ProductDocumentsService', () => {
       service.publicDownload('device', 'private-document'),
     ).rejects.toBeInstanceOf(NotFoundException);
   });
+  it('hides staff documents when the attached file is outside the user file scope', async () => {
+    const findMany = jest.fn(() =>
+      Promise.resolve([
+        {
+          id: 'document-private',
+          file: { id: 'file-out-of-scope' },
+        },
+      ]),
+    );
+    const prisma = {
+      product: {
+        findUnique: jest.fn(() => Promise.resolve({ id: 'product-1' })),
+      },
+      productDocument: { findMany },
+    } as unknown as PrismaService;
+    const files = {
+      assertReadable: jest.fn(() =>
+        Promise.reject(new NotFoundException('File not found')),
+      ),
+    } as unknown as FilesService;
+    const service = new ProductDocumentsService(
+      prisma,
+      files,
+      {} as AuditService,
+      {} as FileStorage,
+    );
+
+    const result = await service.listForStaff(user, 'product-1');
+
+    expect(files.assertReadable).toHaveBeenCalledWith(user, 'file-out-of-scope');
+    expect(result).toEqual([]);
+  });
+
 });

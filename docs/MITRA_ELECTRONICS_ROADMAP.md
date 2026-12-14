@@ -252,3 +252,14 @@ Next Phase 1 tasks:
 
 
 - Replaced the dynamic product-detail path with a static-export-compatible `/store/product?slug=...` route. The product slug is read client-side inside a Suspense boundary, then the detail component retrieves current product data from the public API. New products no longer require rebuilding a statically exported site to create a detail page.
+
+
+### 2026-12-14 — Product document security and validation checkpoint
+
+- Added product document records linked to existing workspace FileRecords; supported document types include datasheets, manuals, pinouts, wiring diagrams, firmware, libraries, and sample code.
+- Documents are private by default. Staff listing/attachment/update re-checks file readability against the requesting employee's file scope. Publishing/unpublishing is permission-gated and audited.
+- Public document listing/download only includes documents explicitly published for active, published products; public responses omit storage keys and downloads set safe content headers.
+- Added unit coverage for private-by-default attachment, published/active filtering, public metadata redaction, download access, and staff file-scope isolation.
+- Migration: `20261214020000_add_product_documents`.
+- CI run `49197263562` confirmed Prisma validation/generation, web lint, API/web type-check, API/web unit tests, isolated database migrations, API integration tests, API production build, web production build, and production Compose validation all passed. It failed only because API lint reported unused imports and formatting in the product-document service/controller. Those exact lint issues were corrected in commits `255903e3be550c03380e877bc95e3381d1486067` and `cd4839f0f15922ad4361f7d4060d1f4bd6ef1411`.
+- A fresh CI run for the corrected head is still required. Phase 1 remains **in progress**, not complete, until that run passes and end-to-end staff/public document workflows are verified.

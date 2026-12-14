@@ -5,7 +5,7 @@ import {
   IsIn,
   IsInt,
   IsOptional,
-  IsPhoneNumber,
+  MinLength,
   IsString,
   Max,
   MaxLength,
@@ -66,7 +66,7 @@ class CheckoutInput {
   phone?: string;
 
   @IsString()
-  @Min(5)
+  @MinLength(5)
   @MaxLength(500)
   shippingAddress!: string;
 
@@ -248,7 +248,7 @@ class OrdersService {
             if (allocated > 0) {
               await tx.stockReservation.create({
                 data: {
-                  reference: 'ORD-' + order.orderNo + '-' + stock.warehouseId,
+                  reference: 'ORD-' + order.orderNo + '-' + line.productId + '-' + stock.warehouseId,
                   productId: line.productId,
                   warehouseId: stock.warehouseId,
                   quantity: allocated,

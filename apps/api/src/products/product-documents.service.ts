@@ -5,8 +5,6 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
-  ProductDocumentLocale,
-  ProductDocumentType,
   Prisma,
 } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
@@ -164,9 +162,7 @@ export class ProductDocumentsService {
         ...(input.titleNe !== undefined
           ? { titleNe: input.titleNe.trim() || null }
           : {}),
-        ...(input.locale !== undefined
-          ? { locale: input.locale }
-          : {}),
+        ...(input.locale !== undefined ? { locale: input.locale } : {}),
         ...(input.sortOrder !== undefined
           ? { sortOrder: input.sortOrder }
           : {}),

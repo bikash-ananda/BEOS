@@ -70,15 +70,29 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(STORAGE_KEY);
     }
     try {
-      const storedCheckout: unknown = JSON.parse(localStorage.getItem(CHECKOUT_STORAGE_KEY) ?? "[]");
+      const storedCheckout: unknown = JSON.parse(
+        localStorage.getItem(CHECKOUT_STORAGE_KEY) ?? "[]",
+      );
       if (Array.isArray(storedCheckout)) {
-        setCheckoutItems(storedCheckout.filter((item): item is QuoteCartItem =>
-          item && typeof item.id === "string" && typeof item.sku === "string" &&
-          typeof item.name === "string" && typeof item.slug === "string" &&
-          typeof item.unitPrice === "number" && Number.isFinite(item.unitPrice) &&
-          typeof item.currency === "string" && ["NPR", "USD", "EUR", "INR"].includes(item.currency) &&
-          Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 100000
-        ).slice(0, 30));
+        setCheckoutItems(
+          storedCheckout
+            .filter(
+              (item): item is QuoteCartItem =>
+                item &&
+                typeof item.id === "string" &&
+                typeof item.sku === "string" &&
+                typeof item.name === "string" &&
+                typeof item.slug === "string" &&
+                typeof item.unitPrice === "number" &&
+                Number.isFinite(item.unitPrice) &&
+                typeof item.currency === "string" &&
+                ["NPR", "USD", "EUR", "INR"].includes(item.currency) &&
+                Number.isInteger(item.quantity) &&
+                item.quantity > 0 &&
+                item.quantity <= 100000,
+            )
+            .slice(0, 30),
+        );
       }
     } catch {
       localStorage.removeItem(CHECKOUT_STORAGE_KEY);
@@ -131,21 +145,32 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
     setItems((current) => current.filter((item) => item.id !== id));
   }, []);
   const clear = useCallback(() => setItems([]), []);
-  const addCheckoutItem = useCallback((item: Omit<QuoteCartItem, "quantity">) => {
-    const existing = checkoutItems.find((entry) => entry.id === item.id);
-    if (!existing && checkoutItems.length >= 30) return false;
-    setCheckoutItems(existing
-      ? checkoutItems.map((entry) => entry.id === item.id
-          ? { ...entry, quantity: Math.min(100000, entry.quantity + 1) }
-          : entry)
-      : [...checkoutItems, { ...item, quantity: 1 }]);
-    return true;
-  }, [checkoutItems]);
+  const addCheckoutItem = useCallback(
+    (item: Omit<QuoteCartItem, "quantity">) => {
+      const existing = checkoutItems.find((entry) => entry.id === item.id);
+      if (!existing && checkoutItems.length >= 30) return false;
+      setCheckoutItems(
+        existing
+          ? checkoutItems.map((entry) =>
+              entry.id === item.id
+                ? { ...entry, quantity: Math.min(100000, entry.quantity + 1) }
+                : entry,
+            )
+          : [...checkoutItems, { ...item, quantity: 1 }],
+      );
+      return true;
+    },
+    [checkoutItems],
+  );
   const setCheckoutQuantity = useCallback((id: string, quantity: number) => {
     if (!Number.isInteger(quantity) || quantity < 1) return;
-    setCheckoutItems((current) => current.map((item) =>
-      item.id === id ? { ...item, quantity: Math.min(quantity, 100000) } : item
-    ));
+    setCheckoutItems((current) =>
+      current.map((item) =>
+        item.id === id
+          ? { ...item, quantity: Math.min(quantity, 100000) }
+          : item,
+      ),
+    );
   }, []);
   const removeCheckoutItem = useCallback((id: string) => {
     setCheckoutItems((current) => current.filter((item) => item.id !== id));
@@ -166,7 +191,7 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
       removeCheckoutItem,
       clearCheckout,
     }),
-    [items, addItem, setQuantity, removeItem, clear, checkoutItems, addCheckoutItem, setCheckoutQuantity, removeCheckoutItem, clearCheckout],
+    [\n      items,\n      addItem,\n      setQuantity,\n      removeItem,\n      clear,\n      checkoutItems,\n      addCheckoutItem,\n      setCheckoutQuantity,\n      removeCheckoutItem,\n      clearCheckout,\n    ],
   );
 
   return (
@@ -205,7 +230,7 @@ export function StoreCheckoutCartLink({ lang }: { lang: string }) {
   const { checkoutItems } = useQuoteCart();
   const itemCount = checkoutItems.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <Link className="store-cart-link" href={`/${lang}/store/checkout`} aria-label={lang === "ne" ? `किनमेल कार्ट, ${itemCount} थान` : `Shopping cart, ${itemCount} units`}>
+    <Link\n      className="store-cart-link"\n      href={`/${lang}/store/checkout`}\n      aria-label={\n        lang === "ne"\n          ? `किनमेल कार्ट, ${itemCount} थान`\n          : `Shopping cart, ${itemCount} units`\n      }\n    >
       <span>{lang === "ne" ? "कार्ट" : "Cart"}</span>
       <strong>{itemCount}</strong>
     </Link>

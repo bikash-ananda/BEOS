@@ -4,6 +4,7 @@ import {
   IsArray,
   IsEmail,
   IsInt,
+  IsBoolean,
   IsNumber,
   IsOptional,
   IsString,
@@ -72,6 +73,77 @@ class SupplierInput {
   @IsString()
   @MaxLength(80)
   taxNumber?: string;
+}
+
+class WarehouseInput {
+  @IsString()
+  @MaxLength(40)
+  code!: string;
+
+  @IsString()
+  @MaxLength(160)
+  name!: string;
+
+  @IsString()
+  @MaxLength(240)
+  location!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  capacity!: number;
+}
+
+class SupplierProductInput {
+  @IsString()
+  supplierId!: string;
+
+  @IsString()
+  productId!: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  supplierSku?: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0)
+  lastCost?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(0)
+  leadTimeDays?: number;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  minimumOrderQty?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isPreferred?: boolean;
+}
+
+class StockAdjustmentInput {
+  @IsString()
+  productId!: string;
+
+  @IsString()
+  warehouseId!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  quantity!: number;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  notes?: string;
 }
 
 class PurchaseItemInput {
@@ -203,6 +275,96 @@ class InventoryService {
       metadata: { code: supplier.code },
     });
     return supplier;
+  }
+
+  async createWarehouse(user: AuthenticatedUser, input: WarehouseInput, ip?: string) {
+    const warehouse = await this.prisma.warehouse.create({
+      data: { ...input, code: input.code.trim().toUpperCase(), name: input.name.trim(), location: input.location.trim() },
+    });
+    await this.audit.record({
+      action: 'inventory.warehouse.created',
+      entityType: 'Warehouse',
+      entityId: warehouse.id,
+      userId: user.id,
+      ipAddress: ip,
+      metadata: { code: warehouse.code },
+    });
+    return warehouse;
+  }
+
+  async linkSupplierProduct(user: AuthenticatedUser, input: SupplierProductInput, ip?: string) {
+    const [supplier, product] = await Promise.all([
+      this.prisma.supplier.findFirst({ where: { id: input.supplierId, isActive: true } }),
+      this.prisma.product.findFirst({ where: { id: input.productId, isActive: true } }),
+    ]);
+    if (!supplier || !product) throw new BadRequestException('Active supplier and product are required');
+    const link = await this.prisma.supplierProduct.upsert({
+      where: { supplierId_productId: { supplierId: supplier.id, productId: product.id } },
+      create: { ...input, lastCost: input.lastCost === undefined ? undefined : new Prisma.Decimal(input.lastCost) },
+      update: {
+        supplierSku: input.supplierSku,
+        lastCost: input.lastCost === undefined ? undefined : new Prisma.Decimal(input.lastCost),
+        leadTimeDays: input.leadTimeDays,
+        minimumOrderQty: input.minimumOrderQty,
+        isPreferred: input.isPreferred,
+      },
+    });
+    await this.audit.record({
+      action: 'inventory.supplier_product.linked',
+      entityType: 'SupplierProduct',
+      entityId: link.id,
+      userId: user.id,
+      ipAddress: ip,
+      metadata: { supplierId: supplier.id, productId: product.id },
+    });
+    return link;
+  }
+
+  async adjustStock(user: AuthenticatedUser, input: StockAdjustmentInput, ip?: string) {
+    if (input.quantity === 0) throw new BadRequestException('Adjustment quantity cannot be zero');
+    return this.prisma.$transaction(async (tx) => {
+      const [product, warehouse] = await Promise.all([
+        tx.product.findFirst({ where: { id: input.productId, isActive: true } }),
+        tx.warehouse.findFirst({ where: { id: input.warehouseId, isActive: true } }),
+      ]);
+      if (!product || !warehouse) throw new BadRequestException('Active product and warehouse are required');
+      const existing = await tx.stock.findUnique({
+        where: { productId_warehouseId: { productId: product.id, warehouseId: warehouse.id } },
+      });
+      if (existing) await tx.$queryRaw`SELECT "id" FROM "Stock" WHERE "id" = ${existing.id} FOR UPDATE`;
+      if (input.quantity < 0) {
+        if (!existing) throw new ConflictException('Cannot reduce stock that does not exist');
+        const reserved = await tx.stockReservation.aggregate({
+          where: { productId: product.id, warehouseId: warehouse.id, status: 'ACTIVE', OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }] },
+          _sum: { quantity: true },
+        });
+        const available = existing.quantity - (reserved._sum.quantity ?? 0);
+        if (Math.abs(input.quantity) > available) throw new ConflictException('Adjustment would reduce stock below reserved quantity');
+        const changed = await tx.stock.updateMany({
+          where: { id: existing.id, quantity: { gte: Math.abs(input.quantity) } },
+          data: { quantity: { decrement: Math.abs(input.quantity) } },
+        });
+        if (changed.count !== 1) throw new ConflictException('Stock changed concurrently; retry adjustment');
+      } else {
+        await tx.stock.upsert({
+          where: { productId_warehouseId: { productId: product.id, warehouseId: warehouse.id } },
+          create: { productId: product.id, warehouseId: warehouse.id, quantity: input.quantity },
+          update: { quantity: { increment: input.quantity } },
+        });
+      }
+      const movement = await tx.stockMovement.create({
+        data: { productId: product.id, warehouseId: warehouse.id, type: 'Adjustment', quantity: input.quantity, notes: input.notes?.trim() || null },
+      });
+      await this.audit.record({
+        action: 'inventory.stock.adjusted',
+        entityType: 'StockMovement',
+        entityId: movement.id,
+        userId: user.id,
+        ipAddress: ip,
+        metadata: { productId: product.id, warehouseId: warehouse.id, quantity: input.quantity },
+      }, tx);
+      return movement;
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
   }
 
   listWarehouses() {
@@ -529,6 +691,24 @@ class InventoryController {
 
   @Get('warehouses')
   warehouses() { return this.inventory.listWarehouses(); }
+
+  @Post('warehouses')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  createWarehouse(@CurrentUser() user: AuthenticatedUser, @Body() input: WarehouseInput, @Req() req: Request) {
+    return this.inventory.createWarehouse(user, input, req.ip);
+  }
+
+  @Post('supplier-products')
+  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  linkSupplierProduct(@CurrentUser() user: AuthenticatedUser, @Body() input: SupplierProductInput, @Req() req: Request) {
+    return this.inventory.linkSupplierProduct(user, input, req.ip);
+  }
+
+  @Post('stock-adjustments')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  adjustStock(@CurrentUser() user: AuthenticatedUser, @Body() input: StockAdjustmentInput, @Req() req: Request) {
+    return this.inventory.adjustStock(user, input, req.ip);
+  }
 
   @Get('purchase-orders')
   purchaseOrders() { return this.inventory.listPurchaseOrders(); }

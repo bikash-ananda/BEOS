@@ -661,7 +661,17 @@ class InventoryService {
       select: { id: true, sku: true, name: true, nameNe: true, reorderLevel: true, stocks: { select: { quantity: true, warehouseId: true, warehouse: { select: { name: true } } } } },
       orderBy: { name: 'asc' },
     });
-    const alerts = [];
+    const alerts: Array<{
+      productId: string;
+      sku: string;
+      name: string;
+      nameNe: string | null;
+      onHand: number;
+      reserved: number;
+      available: number;
+      reorderLevel: number;
+      warehouses: Array<{ id: string; name: string; quantity: number }>;
+    }> = [];
     for (const product of products) {
       const onHand = product.stocks.reduce((sum, stock) => sum + stock.quantity, 0);
       const reserved = await this.prisma.stockReservation.aggregate({

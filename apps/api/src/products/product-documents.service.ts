@@ -185,11 +185,11 @@ export class ProductDocumentsService {
       title: lang === 'ne' ? titleNe || title : title,
       mimeType: file.mimeType,
       sizeBytes: file.sizeBytes,
-      downloadUrl: `/api/catalogue/products/${encodeURIComponent(slug)}/documents/${document.id}/download?lang=${lang}`,
+      downloadUrl: `/api/v1/catalogue/products/${encodeURIComponent(slug)}/documents/${document.id}/download?lang=${lang}`,
     }));
   }
 
-  async publicDownload(slug: string, documentId: string, _lang: 'en' | 'ne') {
+  async publicDownload(slug: string, documentId: string) {
     const document = await this.prisma.productDocument.findFirst({
       where: {
         id: documentId,
@@ -212,7 +212,7 @@ export class ProductDocumentsService {
     if (!document) throw new NotFoundException('Product document not found');
 
     return {
-      filename: document.title || document.file.originalName,
+      filename: document.file.originalName,
       mimeType: document.file.mimeType,
       sizeBytes: document.file.sizeBytes,
       path: await this.storage.pathFor(document.file.storageKey),

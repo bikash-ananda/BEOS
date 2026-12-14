@@ -164,9 +164,9 @@ export default function StoreCheckout({ lang }: { lang: string }) {
                 <select value={form.paymentMethod} onChange={(e) => setForm({ ...form, paymentMethod: e.target.value as CheckoutForm["paymentMethod"] })}>
                   <option value="COD">{t("Cash on delivery", "सामान प्राप्त गर्दा भुक्तानी")}</option>
                   <option value="BANK_TRANSFER">{t("Bank transfer (manual confirmation)", "बैंक ट्रान्सफर (म्यानुअल पुष्टि)")}</option>
-                  <option value="ESEWA">eSewa {t("(activation pending)", "(सक्रिय गर्न बाँकी)")}</option>
-                  <option value="KHALTI">Khalti {t("(activation pending)", "(सक्रिय गर्न बाँकी)")}</option>
-                  <option value="FONEPAY">Fonepay {t("(activation pending)", "(सक्रिय गर्न बाँकी)")}</option>
+                  <option value="ESEWA" disabled>eSewa {t("(activation pending)", "(सक्रिय गर्न बाँकी)")}</option>
+                  <option value="KHALTI" disabled>Khalti {t("(activation pending)", "(सक्रिय गर्न बाँकी)")}</option>
+                  <option value="FONEPAY" disabled>Fonepay {t("(activation pending)", "(सक्रिय गर्न बाँकी)")}</option>
                 </select>
               </label>
               <label>{t("Order notes", "अर्डर सम्बन्धी नोट")}<textarea maxLength={2000} rows={3} value={form.customerNotes} onChange={(e) => setForm({ ...form, customerNotes: e.target.value })} /></label>

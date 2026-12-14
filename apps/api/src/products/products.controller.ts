@@ -2,8 +2,6 @@ import {
   Body,
   Controller,
   Get,
-  Patch,
-  Post,
   Param,
   Patch,
   Post,
@@ -21,8 +19,11 @@ import {
   UpdateProductDto,
 } from './dto/product.dto';
 import { ProductsService } from './products.service';
+import {
+  AttachProductDocumentDto,
+  UpdateProductDocumentDto,
+} from './dto/product-document.dto';
 import { ProductDocumentsService } from './product-documents.service';
-import { AttachProductDocumentDto, UpdateProductDocumentDto } from './dto/product-document.dto';
 
 @Controller('products')
 @RequirePermissions(PERMISSION_KEYS.productsRead)

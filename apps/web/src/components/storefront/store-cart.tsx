@@ -241,7 +241,15 @@ export function StoreCheckoutCartLink({ lang }: { lang: string }) {
   const { checkoutItems } = useQuoteCart();
   const itemCount = checkoutItems.reduce((sum, item) => sum + item.quantity, 0);
   return (
-    <Link\n      className="store-cart-link"\n      href={`/${lang}/store/checkout`}\n      aria-label={\n        lang === "ne"\n          ? `किनमेल कार्ट, ${itemCount} थान`\n          : `Shopping cart, ${itemCount} units`\n      }\n    >
+    <Link
+      className="store-cart-link"
+      href={`/${lang}/store/checkout`}
+      aria-label={
+        lang === "ne"
+          ? `किनमेल कार्ट, ${itemCount} थान`
+          : `Shopping cart, ${itemCount} units`
+      }
+    >
       <span>{lang === "ne" ? "कार्ट" : "Cart"}</span>
       <strong>{itemCount}</strong>
     </Link>

@@ -61,7 +61,7 @@ export class ProductDocumentsService {
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     });
 
-    const visibleDocuments = [];
+    const visibleDocuments: typeof documents = [];
     for (const document of documents) {
       try {
         await this.files.assertReadable(user, document.file.id);

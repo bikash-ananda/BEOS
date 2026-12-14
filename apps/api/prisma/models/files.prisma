@@ -17,6 +17,7 @@ model FileRecord {
   workspaceAttachments WorkspaceAttachment[]
   meetingAttachments   MeetingAttachment[]
   taskAttachments      TaskAttachment[]
+  productDocument      ProductDocument?
 
   @@index([uploadedById, createdAt])
   @@index([createdAt])
@@ -36,4 +37,40 @@ model WorkspaceAttachment {
   @@index([scope, createdAt])
   @@index([branchId, createdAt])
   @@index([departmentId, createdAt])
+}
+
+
+enum ProductDocumentType {
+  DATASHEET
+  USER_MANUAL
+  PINOUT
+  WIRING_DIAGRAM
+  FIRMWARE
+  LIBRARY
+  SAMPLE_CODE
+  OTHER
+}
+
+enum ProductDocumentLocale {
+  EN
+  NE
+  BILINGUAL
+}
+
+model ProductDocument {
+  id           String               @id @default(cuid())
+  productId    String
+  product      Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  fileId       String               @unique
+  file         FileRecord           @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  documentType ProductDocumentType
+  title        String
+  titleNe      String?
+  locale       ProductDocumentLocale @default(EN)
+  isPublic     Boolean              @default(false)
+  sortOrder    Int                  @default(0)
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  @@index([productId, isPublic, sortOrder])
 }

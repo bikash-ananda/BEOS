@@ -2,6 +2,8 @@ import {
   Body,
   Controller,
   Get,
+  Patch,
+  Post,
   Param,
   Patch,
   Post,
@@ -19,11 +21,16 @@ import {
   UpdateProductDto,
 } from './dto/product.dto';
 import { ProductsService } from './products.service';
+import { ProductDocumentsService } from './product-documents.service';
+import { AttachProductDocumentDto, UpdateProductDocumentDto } from './dto/product-document.dto';
 
 @Controller('products')
 @RequirePermissions(PERMISSION_KEYS.productsRead)
 export class ProductsController {
-  constructor(private readonly products: ProductsService) {}
+  constructor(
+    private readonly products: ProductsService,
+    private readonly documents: ProductDocumentsService,
+  ) {}
 
   @Get()
   list(@Query() query: ProductListQueryDto) {
@@ -75,4 +82,34 @@ export class ProductsController {
   ) {
     return this.products.setPublished(user, id, false, request.ip);
   }
+
+  @Get(':id/documents')
+  @RequirePermissions(PERMISSION_KEYS.productsRead)
+  listDocuments(@Param('id') id: string) {
+    return this.documents.listForStaff(id);
+  }
+
+  @Post(':id/documents')
+  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  attachDocument(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() input: AttachProductDocumentDto,
+    @Req() request: Request,
+  ) {
+    return this.documents.attach(user, id, input, request.ip);
+  }
+
+  @Patch(':id/documents/:documentId')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  updateDocument(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Param('documentId') documentId: string,
+    @Body() input: UpdateProductDocumentDto,
+    @Req() request: Request,
+  ) {
+    return this.documents.update(user, id, documentId, input, request.ip);
+  }
+
 }

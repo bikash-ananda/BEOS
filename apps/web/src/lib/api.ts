@@ -36,7 +36,8 @@ type ManagementApiPath =
   | `/catalogue/products${string}`
   | `/quotations${string}`
   | `/public/orders${string}`
-  | `/orders${string}`;
+  | `/orders${string}`
+  | `/inventory${string}`;
 export type ApiPath = ClientPath | `${ClientPath}?${string}` | ManagementApiPath;
 
 interface ApiErrorBody {

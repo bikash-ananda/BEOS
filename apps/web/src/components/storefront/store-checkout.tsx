@@ -95,6 +95,7 @@ export default function StoreCheckout({ lang }: { lang: string }) {
           <strong className="store-order-number">{result.orderNo}</strong>
           <p>{t("Order total", "अर्डर जम्मा")}: {new Intl.NumberFormat("en-NP", { style: "currency", currency: result.currency }).format(Number(result.total))}</p>
           <p>{t("Payment", "भुक्तानी")}: {result.paymentMethod} · {result.paymentStatus}</p>
+          <Link className="store-enquiry-button" href={`/${lang}/store/track`}>{t("Track this order", "यो अर्डर ट्र्याक गर्नुहोस्")} <ArrowRight size={17} /></Link>
           <Link className="store-enquiry-button" href={`/${lang}/store`}>{t("Continue shopping", "किनमेल जारी राख्नुहोस्")} <ArrowRight size={17} /></Link>
         </section>
       </main>

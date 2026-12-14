@@ -90,7 +90,7 @@ class CheckoutInput {
   customerNotes?: string;
 
   @IsOptional()
-  @IsIn(['COD', 'BANK_TRANSFER', 'ESEWA', 'KHALTI', 'FONEPAY'])
+  @IsIn(['COD', 'BANK_TRANSFER'])
   paymentMethod = 'COD';
 
   @IsOptional()

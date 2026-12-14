@@ -4,6 +4,7 @@ import type { AuditService } from '../audit/audit.service';
 import type { FilesService } from '../files/files.service';
 import type { FileStorage } from '../files/file-storage';
 import type { PrismaService } from '../prisma/prisma.service';
+import { ProductDocumentTypeDto } from './dto/product-document.dto';
 import { ProductDocumentsService } from './product-documents.service';
 
 const user: AuthenticatedUser = {
@@ -13,7 +14,12 @@ const user: AuthenticatedUser = {
   branch: null,
   department: null,
   roles: ['Engineer'],
-  permissions: ['products.read', 'products.write', 'products.manage', 'files.read'],
+  permissions: [
+    'products.read',
+    'products.write',
+    'products.manage',
+    'files.read',
+  ],
   sessionFamilyId: 'session-1',
 };
 
@@ -37,13 +43,17 @@ describe('ProductDocumentsService', () => {
       }),
     );
     const prisma = {
-      product: { findUnique: jest.fn(() => Promise.resolve({ id: 'product-1' })) },
+      product: {
+        findUnique: jest.fn(() => Promise.resolve({ id: 'product-1' })),
+      },
       productDocument: { create },
     } as unknown as PrismaService;
     const files = {
       assertReadable: jest.fn(() => Promise.resolve()),
     } as unknown as FilesService;
-    const audit = { record: jest.fn(() => Promise.resolve()) } as unknown as AuditService;
+    const audit = {
+      record: jest.fn(() => Promise.resolve()),
+    } as unknown as AuditService;
     const service = new ProductDocumentsService(
       prisma,
       files,
@@ -56,7 +66,7 @@ describe('ProductDocumentsService', () => {
       'product-1',
       {
         fileId: 'file-1',
-        documentType: 'DATASHEET' as never,
+        documentType: ProductDocumentTypeDto.DATASHEET,
         title: ' ESP32 Datasheet ',
       },
       '127.0.0.1',
@@ -109,7 +119,11 @@ describe('ProductDocumentsService', () => {
       expect.objectContaining({
         where: {
           isPublic: true,
-          product: { slug: 'esp32-devkit', isActive: true, isPublished: true },
+          product: {
+            slug: 'esp32-devkit',
+            isActive: true,
+            isPublished: true,
+          },
         },
       }),
     );
@@ -153,7 +167,11 @@ describe('ProductDocumentsService', () => {
         where: {
           id: 'document-1',
           isPublic: true,
-          product: { slug: 'device', isActive: true, isPublished: true },
+          product: {
+            slug: 'device',
+            isActive: true,
+            isPublished: true,
+          },
         },
       }),
     );

@@ -26,9 +26,11 @@ import {
   Patch,
   Post,
   Query,
+  UseGuards,
   Req,
 } from '@nestjs/common';
 import { Prisma } from '@prisma/client';
+import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { randomUUID } from 'node:crypto';
 import type { Request } from 'express';
 import type { AuthenticatedUser } from '../auth/auth-user';
@@ -404,15 +406,18 @@ class OrdersService {
 
 @Controller('public/orders')
 @Public()
+@UseGuards(ThrottlerGuard)
 class PublicOrdersController {
   constructor(private readonly orders: OrdersService) {}
 
   @Post()
+  @Throttle({ default: { limit: 5, ttl: 10 * 60 * 1000 } })
   checkout(@Body() input: CheckoutInput, @Req() request: Request) {
     return this.orders.checkout(input, request.ip);
   }
 
   @Get(':orderNo')
+  @Throttle({ default: { limit: 10, ttl: 10 * 60 * 1000 } })
   track(@Param('orderNo') orderNo: string, @Query('email') email: string) {
     if (!email) throw new BadRequestException('Email is required to track an order');
     return this.orders.track(orderNo, email);
@@ -441,7 +446,7 @@ class OrdersController {
 }
 
 @Module({
-  imports: [AuditModule],
+  imports: [AuditModule, ThrottlerModule.forRoot([{ ttl: 60_000, limit: 120 }])],
   controllers: [PublicOrdersController, OrdersController],
   providers: [OrdersService],
   exports: [OrdersService],

@@ -27,12 +27,19 @@ interface QuoteCartValue {
   setQuantity: (id: string, quantity: number) => void;
   removeItem: (id: string) => void;
   clear: () => void;
+  checkoutItems: QuoteCartItem[];
+  addCheckoutItem: (item: Omit<QuoteCartItem, "quantity">) => boolean;
+  setCheckoutQuantity: (id: string, quantity: number) => void;
+  removeCheckoutItem: (id: string) => void;
+  clearCheckout: () => void;
 }
 const STORAGE_KEY = "mitra-store-quote-cart";
+const CHECKOUT_STORAGE_KEY = "mitra-store-checkout-cart";
 const QuoteCartContext = createContext<QuoteCartValue | null>(null);
 
 export function QuoteCartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<QuoteCartItem[]>([]);
+  const [checkoutItems, setCheckoutItems] = useState<QuoteCartItem[]>([]);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -62,6 +69,20 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
     } catch {
       localStorage.removeItem(STORAGE_KEY);
     }
+    try {
+      const storedCheckout: unknown = JSON.parse(localStorage.getItem(CHECKOUT_STORAGE_KEY) ?? "[]");
+      if (Array.isArray(storedCheckout)) {
+        setCheckoutItems(storedCheckout.filter((item): item is QuoteCartItem =>
+          item && typeof item.id === "string" && typeof item.sku === "string" &&
+          typeof item.name === "string" && typeof item.slug === "string" &&
+          typeof item.unitPrice === "number" && Number.isFinite(item.unitPrice) &&
+          typeof item.currency === "string" && ["NPR", "USD", "EUR", "INR"].includes(item.currency) &&
+          Number.isInteger(item.quantity) && item.quantity > 0 && item.quantity <= 100000
+        ).slice(0, 30));
+      }
+    } catch {
+      localStorage.removeItem(CHECKOUT_STORAGE_KEY);
+    }
     setHydrated(true);
   }, []);
 
@@ -72,7 +93,12 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
     } catch {
       // The basket remains usable for this browser session if storage is unavailable.
     }
-  }, [hydrated, items]);
+    try {
+      localStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(checkoutItems));
+    } catch {
+      // Checkout basket remains available for this browser session.
+    }
+  }, [hydrated, items, checkoutItems]);
 
   const addItem = useCallback(
     (item: Omit<QuoteCartItem, "quantity">) => {
@@ -105,6 +131,26 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
     setItems((current) => current.filter((item) => item.id !== id));
   }, []);
   const clear = useCallback(() => setItems([]), []);
+  const addCheckoutItem = useCallback((item: Omit<QuoteCartItem, "quantity">) => {
+    const existing = checkoutItems.find((entry) => entry.id === item.id);
+    if (!existing && checkoutItems.length >= 30) return false;
+    setCheckoutItems(existing
+      ? checkoutItems.map((entry) => entry.id === item.id
+          ? { ...entry, quantity: Math.min(100000, entry.quantity + 1) }
+          : entry)
+      : [...checkoutItems, { ...item, quantity: 1 }]);
+    return true;
+  }, [checkoutItems]);
+  const setCheckoutQuantity = useCallback((id: string, quantity: number) => {
+    if (!Number.isInteger(quantity) || quantity < 1) return;
+    setCheckoutItems((current) => current.map((item) =>
+      item.id === id ? { ...item, quantity: Math.min(quantity, 100000) } : item
+    ));
+  }, []);
+  const removeCheckoutItem = useCallback((id: string) => {
+    setCheckoutItems((current) => current.filter((item) => item.id !== id));
+  }, []);
+  const clearCheckout = useCallback(() => setCheckoutItems([]), []);
 
   const value = useMemo(
     () => ({
@@ -114,8 +160,13 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
       setQuantity,
       removeItem,
       clear,
+      checkoutItems,
+      addCheckoutItem,
+      setCheckoutQuantity,
+      removeCheckoutItem,
+      clearCheckout,
     }),
-    [items, addItem, setQuantity, removeItem, clear],
+    [items, addItem, setQuantity, removeItem, clear, checkoutItems, addCheckoutItem, setCheckoutQuantity, removeCheckoutItem, clearCheckout],
   );
 
   return (
@@ -145,6 +196,17 @@ export function StoreQuoteCartLink({ lang }: { lang: string }) {
       aria-label={ariaLabel}
     >
       <span>{label}</span>
+      <strong>{itemCount}</strong>
+    </Link>
+  );
+}
+
+export function StoreCheckoutCartLink({ lang }: { lang: string }) {
+  const { checkoutItems } = useQuoteCart();
+  const itemCount = checkoutItems.reduce((sum, item) => sum + item.quantity, 0);
+  return (
+    <Link className="store-cart-link" href={`/${lang}/store/checkout`} aria-label={lang === "ne" ? `किनमेल कार्ट, ${itemCount} थान` : `Shopping cart, ${itemCount} units`}>
+      <span>{lang === "ne" ? "कार्ट" : "Cart"}</span>
       <strong>{itemCount}</strong>
     </Link>
   );

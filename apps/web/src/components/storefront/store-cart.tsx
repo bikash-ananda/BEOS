@@ -202,7 +202,7 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
       setCheckoutQuantity,
       removeCheckoutItem,
       clearCheckout,
-    ]
+    ],
   );
 
   return (

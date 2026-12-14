@@ -92,10 +92,10 @@ export class ProductDocumentsService {
         data: {
           productId,
           fileId: input.fileId,
-          documentType: input.documentType as ProductDocumentType,
+          documentType: input.documentType,
           title: input.title.trim(),
           titleNe: input.titleNe?.trim() || null,
-          locale: (input.locale ?? ProductDocumentLocaleDto.EN) as ProductDocumentLocale,
+          locale: input.locale ?? ProductDocumentLocaleDto.EN,
           sortOrder: input.sortOrder ?? 0,
           isPublic: false,
         },
@@ -165,7 +165,7 @@ export class ProductDocumentsService {
           ? { titleNe: input.titleNe.trim() || null }
           : {}),
         ...(input.locale !== undefined
-          ? { locale: input.locale as ProductDocumentLocale }
+          ? { locale: input.locale }
           : {}),
         ...(input.sortOrder !== undefined
           ? { sortOrder: input.sortOrder }

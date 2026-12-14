@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/unbound-method, @typescript-eslint/no-unsafe-assignment, prettier/prettier */
 import { NotFoundException } from '@nestjs/common';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import type { AuditService } from '../audit/audit.service';

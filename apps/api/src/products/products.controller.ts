@@ -115,5 +115,4 @@ export class ProductsController {
   ) {
     return this.documents.update(user, id, documentId, input, request.ip);
   }
-
 }

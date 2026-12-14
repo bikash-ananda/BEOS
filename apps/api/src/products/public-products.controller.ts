@@ -44,9 +44,10 @@ export class PublicProductsController {
     const file = await this.documents.publicDownload(
       slug,
       documentId,
-      query.lang ?? 'en',
     );
-    const fallback = file.filename.replace(/[^\x20-\x7e]/g, '_').replace(/["\\]/g, '_');
+    const fallback = file.filename
+      .replace(/[^\x20-\x7e]/g, '_')
+      .replace(/["\\]/g, '_');
     response.set({
       'Content-Type': file.mimeType,
       'Content-Length': String(file.sizeBytes),

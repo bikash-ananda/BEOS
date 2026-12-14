@@ -30,14 +30,14 @@ export class ProductDocumentsService {
     @Inject(FILE_STORAGE) private readonly storage: FileStorage,
   ) {}
 
-  async listForStaff(productId: string) {
+  async listForStaff(user: AuthenticatedUser, productId: string) {
     const product = await this.prisma.product.findUnique({
       where: { id: productId },
       select: { id: true },
     });
     if (!product) throw new NotFoundException('Product not found');
 
-    return this.prisma.productDocument.findMany({
+    const documents = await this.prisma.productDocument.findMany({
       where: { productId },
       select: {
         id: true,
@@ -60,6 +60,18 @@ export class ProductDocumentsService {
       },
       orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     });
+
+    const visibleDocuments = [];
+    for (const document of documents) {
+      try {
+        await this.files.assertReadable(user, document.file.id);
+        visibleDocuments.push(document);
+      } catch (error) {
+        if (error instanceof NotFoundException) continue;
+        throw error;
+      }
+    }
+    return visibleDocuments;
   }
 
   async attach(
@@ -140,9 +152,10 @@ export class ProductDocumentsService {
   ) {
     const existing = await this.prisma.productDocument.findFirst({
       where: { id: documentId, productId },
-      select: { id: true, isPublic: true },
+      select: { id: true, isPublic: true, fileId: true },
     });
     if (!existing) throw new NotFoundException('Product document not found');
+    await this.files.assertReadable(user, existing.fileId);
 
     const document = await this.prisma.productDocument.update({
       where: { id: documentId },

@@ -86,8 +86,11 @@ export class ProductsController {
 
   @Get(':id/documents')
   @RequirePermissions(PERMISSION_KEYS.productsRead)
-  listDocuments(@Param('id') id: string) {
-    return this.documents.listForStaff(id);
+  listDocuments(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+  ) {
+    return this.documents.listForStaff(user, id);
   }
 
   @Post(':id/documents')

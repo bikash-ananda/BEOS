@@ -90,12 +90,12 @@ export class ProductsService {
           nameNe: input.nameNe?.trim() || undefined,
           descriptionNe: input.descriptionNe?.trim() || undefined,
           category: input.category.trim(),
-          categoryNe:
-            input.categoryNe?.trim() || undefined,
+          categoryNe: input.categoryNe?.trim() || undefined,
           slug: this.makeSlug(input.slug ?? input.name, input.sku),
           currency: input.currency ?? 'NPR',
           productType: input.productType ?? 'Component',
-          specifications: input.specifications as Prisma.InputJsonValue | undefined,
+          specifications:
+            input.specifications as Prisma.InputJsonValue | undefined,
         },
       });
       await this.audit.record({
@@ -141,8 +141,8 @@ export class ProductsService {
             : {}),
           ...(input.category ? { category: input.category.trim() } : {}),
           ...(input.categoryNe !== undefined
-            ? { categoryNe: input.categoryNe.trim() || null }
-            : {}),
+          ? { categoryNe: input.categoryNe.trim() || null }
+          : {}),
           ...(input.slug
             ? { slug: this.makeSlug(input.slug, input.sku ?? id) }
             : {}),

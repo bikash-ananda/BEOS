@@ -1,12 +1,13 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Package, Plus, Search } from "lucide-react";
+import { FileText, Package, Plus, Search } from "lucide-react";
 import { useDeferredValue, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useSession } from "@/components/session-boundary";
 import { Button, EmptyState, PermissionState, QueryGate } from "@/components/ui";
 import { apiFetch, jsonBody } from "@/lib/api";
+import { ProductDocumentsPanel } from "./product-documents-panel";
 
 type ProductType = "Component" | "Module" | "Assembly" | "Device" | "Equipment" | "Accessory" | "Project" | "Kit" | "Software" | "Service";
 type ProductSource = "COMPANY_MANUFACTURED" | "IN_HOUSE_ASSEMBLED" | "IMPORTED" | "AUTHORIZED_BRAND" | "SERVICE";
@@ -109,6 +110,7 @@ export default function ProductsWorkspace() {
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Product | null>(null);
+  const [documentsFor, setDocumentsFor] = useState<Product | null>(null);
   const [form, setForm] = useState<ProductForm>(blank);
   const deferredSearch = useDeferredValue(search);
 
@@ -223,6 +225,7 @@ export default function ProductsWorkspace() {
                       <td><span className={`customer-status ${product.isPublished && product.isActive ? "customer-status-active" : "customer-status-inactive"}`}>{!product.isActive ? "Inactive" : product.isPublished ? "Published" : "Draft"}</span></td>
                       <td className="customer-actions">
                         {canWrite && <Button type="button" variant="quiet" onClick={() => openEdit(product)}>Edit</Button>}
+                        <Button type="button" variant="quiet" onClick={() => setDocumentsFor(product)}><FileText /> Documents</Button>
                         {canManage && product.isActive && <Button type="button" variant="quiet" disabled={publication.isPending} onClick={() => publication.mutate({ id: product.id, publish: !product.isPublished })}>{product.isPublished ? "Unpublish" : "Publish"}</Button>}
                       </td>
                     </tr>
@@ -242,6 +245,8 @@ export default function ProductsWorkspace() {
           )}
         </QueryGate>
       </section>
+
+      {documentsFor && <ProductDocumentsPanel product={documentsFor} onClose={() => setDocumentsFor(null)} />}
 
       {canWrite && showForm && (
         <div className="customer-modal-backdrop" role="presentation" onMouseDown={(event) => {

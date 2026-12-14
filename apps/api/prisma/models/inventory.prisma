@@ -34,6 +34,7 @@ model Product {
   purchaseItems PurchaseOrderItem[]
   reservations    StockReservation[]
   transferItems   StockTransferItem[]
+  orderItems      OrderItem[]
 
   @@index([category])
   @@index([isActive, isPublished])

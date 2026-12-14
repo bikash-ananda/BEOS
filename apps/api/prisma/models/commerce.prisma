@@ -29,6 +29,15 @@ model Order {
   deliveredDate DateTime?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
+  idempotencyKey String?       @unique
+  shippingName  String?
+  shippingPhone String?
+  shippingAddress String?
+  shippingCity  String?
+  shippingProvince String?
+  shippingPostalCode String?
+  customerNotes String?
+  deliveryMethod String?
   items         OrderItem[]
   payments      OrderPayment[]
 }
@@ -38,6 +47,9 @@ model OrderItem {
   orderId   String
   order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   sku       String
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName String?
   quantity  Int
   unitPrice Decimal
   total     Decimal
@@ -48,7 +60,9 @@ model OrderPayment {
   orderId   String
   order     Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
   amount    Decimal
-  method    String // Card, Bank, Cash, Online
+  method    String // COD, BankTransfer, Esewa, Khalti, Fonepay, Card
+  providerReference String?
+  failureReason String?
   status    String // Pending, Confirmed, Failed, Refunded
   paidAt    DateTime?
   createdAt DateTime  @default(now())

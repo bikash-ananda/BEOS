@@ -41,10 +41,7 @@ export class PublicProductsController {
     @Query() query: ProductListQueryDto,
     @Res({ passthrough: true }) response: Response,
   ) {
-    const file = await this.documents.publicDownload(
-      slug,
-      documentId,
-    );
+    const file = await this.documents.publicDownload(slug, documentId);
     const fallback = file.filename
       .replace(/[^\x20-\x7e]/g, '_')
       .replace(/["\\]/g, '_');

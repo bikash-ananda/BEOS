@@ -4,6 +4,7 @@ import {
   IsArray,
   IsEmail,
   IsInt,
+  IsNumber,
   IsOptional,
   IsString,
   MaxLength,
@@ -20,7 +21,6 @@ import {
   Module,
   NotFoundException,
   Param,
-  Patch,
   Post,
   Req,
 } from '@nestjs/common';
@@ -84,8 +84,19 @@ class PurchaseItemInput {
   quantity!: number;
 
   @Type(() => Number)
+  @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   unitCost!: number;
+}
+
+class TransferItemInput {
+  @IsString()
+  productId!: string;
+
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  quantity!: number;
 }
 
 class PurchaseInput {
@@ -152,8 +163,8 @@ class TransferInput {
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })
-  @Type(() => PurchaseItemInput)
-  items!: PurchaseItemInput[];
+  @Type(() => TransferItemInput)
+  items!: TransferItemInput[];
 
   @IsOptional()
   @IsString()

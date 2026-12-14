@@ -20,6 +20,7 @@ model Order {
   customerId    String
   customer      Customer       @relation(fields: [customerId], references: [id])
   totalAmount   Decimal
+  currency      String         @default("NPR")
   taxAmount     Decimal
   shippingCost  Decimal
   status        String // Pending, Confirmed, Shipped, Delivered, Cancelled

@@ -10,6 +10,10 @@ BEOS is a pnpm modular-monolith workspace:
 - `infra` — local PostgreSQL infrastructure
 - `docs` — product decisions and implementation progress
 
+## Mitra Electronics
+
+Mitra Electronics is being developed as the public bilingual commerce and engineering-services domain within BEOS. Its approved objective, scope boundaries, phase gates and development rules are defined in [`docs/MITRA_ELECTRONICS_GUIDE.md`](docs/MITRA_ELECTRONICS_GUIDE.md). The phase-by-phase delivery status and implementation evidence are tracked in [`docs/MITRA_ELECTRONICS_ROADMAP.md`](docs/MITRA_ELECTRONICS_ROADMAP.md). Read the guide before extending this domain.
+
 ## Requirements
 
 - Node.js 22 or newer

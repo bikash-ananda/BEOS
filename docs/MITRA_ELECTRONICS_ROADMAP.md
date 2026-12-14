@@ -4,7 +4,8 @@
 **Target branch:** `main`  
 **Product:** Mitra Electronics, operated by Bikash Engineering Pvt. Ltd.  
 **Decision date:** 2026-12-13  
-**Status:** Approved scope; Phase 1 execution baseline
+**Status:** Approved scope; Phase 1 execution baseline  
+**Scope guide:** [MITRA_ELECTRONICS_GUIDE.md](MITRA_ELECTRONICS_GUIDE.md) — read this before implementation.
 
 ## 1. Approved decisions
 

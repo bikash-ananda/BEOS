@@ -116,9 +116,7 @@ function matchesRule(value: unknown, rule: SpecificationRule): boolean {
     return (
       Array.isArray(value) &&
       value.length > 0 &&
-      value.every(
-        (item) => typeof item === 'string' && item.trim().length > 0,
-      )
+      value.every((item) => typeof item === 'string' && item.trim().length > 0)
     );
   }
   if (rule === 'text-or-list') {

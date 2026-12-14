@@ -16,6 +16,7 @@ import {
   Package,
   ShieldCheck,
   ShoppingCart,
+  Warehouse,
   UserRoundCog,
   UsersRound,
   X,
@@ -213,6 +214,16 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
               Sales & Orders
             </Link>
           )}
+          {canReadProducts && (
+            <Link
+              className={pathname.startsWith("/inventory") ? "active" : ""}
+              href="/inventory"
+              onClick={() => setOpen(false)}
+            >
+              <Warehouse />
+              Inventory
+            </Link>
+          )}
           {canReadCustomers && (
             <Link
               className={pathname.startsWith("/customers") ? "active" : ""}
@@ -334,6 +345,7 @@ function workspaceCoordinate(pathname: string) {
   if (pathname.startsWith("/customers")) return "CUSTOMERS";
   if (pathname.startsWith("/products")) return "PRODUCTS";
   if (pathname.startsWith("/orders")) return "ORDERS";
+  if (pathname.startsWith("/inventory")) return "INVENTORY";
   if (pathname.startsWith("/admin")) return "ADMIN";
   if (pathname.startsWith("/files")) return "FILES";
   if (pathname.startsWith("/notifications")) return "NOTIFICATIONS";

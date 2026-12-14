@@ -56,7 +56,7 @@ export default function StoreProductDetail({
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState<EnquiryForm>(emptyForm);
-  const { addItem } = useQuoteCart();
+  const { addItem, addCheckoutItem } = useQuoteCart();
   const product = useQuery({
     queryKey: ["public-catalogue-product", slug, lang],
     queryFn: () =>
@@ -160,6 +160,24 @@ export default function StoreProductDetail({
           <div className="store-detail-actions">
             <button
               className="store-enquiry-button"
+              type="button"
+              onClick={() => {
+                const accepted = addCheckoutItem({
+                  id: item.id,
+                  sku: item.sku,
+                  name: item.name,
+                  slug: item.slug,
+                  unitPrice: Number(item.unitPrice),
+                  currency: item.currency,
+                });
+                if (accepted) toast.success(t("Product added to cart", "उत्पादन कार्टमा थपियो"));
+                else toast.error(t("The cart can contain up to 30 different products", "कार्टमा बढीमा ३० फरक उत्पादन राख्न सकिन्छ"));
+              }}
+            >
+              <Plus size={17} /> {t("Add to cart", "कार्टमा थप्नुहोस्")}
+            </button>
+            <button
+              className="store-secondary-enquiry-button"
               type="button"
               onClick={() => {
                 const accepted = addItem({

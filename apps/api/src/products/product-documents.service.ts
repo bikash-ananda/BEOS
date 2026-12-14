@@ -4,7 +4,11 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ProductDocumentLocale, ProductDocumentType, Prisma } from '@prisma/client';
+import {
+  ProductDocumentLocale,
+  ProductDocumentType,
+  Prisma,
+} from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { FilesService } from '../files/files.service';
@@ -14,7 +18,6 @@ import { PrismaService } from '../prisma/prisma.service';
 import {
   AttachProductDocumentDto,
   ProductDocumentLocaleDto,
-  ProductDocumentTypeDto,
   UpdateProductDocumentDto,
 } from './dto/product-document.dto';
 
@@ -92,7 +95,14 @@ export class ProductDocumentsService {
           locale: true,
           isPublic: true,
           sortOrder: true,
-          file: { select: { id: true, originalName: true, mimeType: true, sizeBytes: true } },
+          file: {
+            select: {
+              id: true,
+              originalName: true,
+              mimeType: true,
+              sizeBytes: true,
+            },
+          },
         },
       });
       await this.audit.record({
@@ -101,7 +111,11 @@ export class ProductDocumentsService {
         entityId: document.id,
         userId: user.id,
         ipAddress,
-        metadata: { productId, documentType: document.documentType, fileId: input.fileId },
+        metadata: {
+          productId,
+          documentType: document.documentType,
+          fileId: input.fileId,
+        },
       });
       return document;
     } catch (error) {
@@ -109,7 +123,9 @@ export class ProductDocumentsService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
-        throw new ConflictException('This file is already attached to a product');
+        throw new ConflictException(
+          'This file is already attached to a product',
+        );
       }
       throw error;
     }
@@ -132,9 +148,15 @@ export class ProductDocumentsService {
       where: { id: documentId },
       data: {
         ...(input.title !== undefined ? { title: input.title.trim() } : {}),
-        ...(input.titleNe !== undefined ? { titleNe: input.titleNe.trim() || null } : {}),
-        ...(input.locale !== undefined ? { locale: input.locale as ProductDocumentLocale } : {}),
-        ...(input.sortOrder !== undefined ? { sortOrder: input.sortOrder } : {}),
+        ...(input.titleNe !== undefined
+          ? { titleNe: input.titleNe.trim() || null }
+          : {}),
+        ...(input.locale !== undefined
+          ? { locale: input.locale as ProductDocumentLocale }
+          : {}),
+        ...(input.sortOrder !== undefined
+          ? { sortOrder: input.sortOrder }
+          : {}),
         ...(input.isPublic !== undefined ? { isPublic: input.isPublic } : {}),
       },
       select: {
@@ -145,20 +167,33 @@ export class ProductDocumentsService {
         locale: true,
         isPublic: true,
         sortOrder: true,
-        file: { select: { id: true, originalName: true, mimeType: true, sizeBytes: true } },
+        file: {
+          select: {
+            id: true,
+            originalName: true,
+            mimeType: true,
+            sizeBytes: true,
+          },
+        },
       },
     });
     await this.audit.record({
-      action: input.isPublic === undefined
-        ? 'product.document_updated'
-        : input.isPublic
-          ? 'product.document_published'
-          : 'product.document_unpublished',
+      action:
+        input.isPublic === undefined
+          ? 'product.document_updated'
+          : input.isPublic
+            ? 'product.document_published'
+            : 'product.document_unpublished',
       entityType: 'ProductDocument',
       entityId: documentId,
       userId: user.id,
       ipAddress,
-      metadata: { productId, fields: Object.keys(input), wasPublic: existing.isPublic, isPublic: document.isPublic },
+      metadata: {
+        productId,
+        fields: Object.keys(input),
+        wasPublic: existing.isPublic,
+        isPublic: document.isPublic,
+      },
     });
     return document;
   }
@@ -197,8 +232,6 @@ export class ProductDocumentsService {
         product: { slug, isActive: true, isPublished: true },
       },
       select: {
-        title: true,
-        titleNe: true,
         file: {
           select: {
             originalName: true,

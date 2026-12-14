@@ -5,7 +5,7 @@ import { useDeferredValue, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Package, Plus, Search, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
-import { useQuoteCart } from "./store-cart";
+import { useQuoteCart, StoreCheckoutCartLink } from "./store-cart";
 import { apiFetch } from "@/lib/api";
 
 interface StoreProduct {
@@ -36,7 +36,7 @@ export default function Storefront({ lang }: { lang: string }) {
   const t = (en: string, np: string) => (ne ? np : en);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const { addItem } = useQuoteCart();
+  const { addItem, addCheckoutItem } = useQuoteCart();
   const deferredSearch = useDeferredValue(search);
   const catalogue = useQuery({
     queryKey: ["public-catalogue", lang, deferredSearch, category],
@@ -51,7 +51,7 @@ export default function Storefront({ lang }: { lang: string }) {
 
   return (
     <section className="store-page">
-      <div className="store-hero">
+      <div className="store-commerce-links"><StoreCheckoutCartLink lang={lang} /></div>\n      <div className="store-hero">
         <div className="store-hero-copy">
           <p className="store-eyebrow">{t("BIKASH ENGINEERING · PRODUCT STORE", "मित्रा इलेक्ट्रोनिक्स · उत्पादन स्टोर")}</p>
           <h1>{ne ? <>इन्जिनियरिङ कम्पोनेन्टहरू।<br /><span>वास्तविक प्रयोगका लागि तयार।</span></> : <>Engineering components.<br /><span>Built for real-world work.</span></>}</h1>
@@ -101,11 +101,18 @@ export default function Storefront({ lang }: { lang: string }) {
                       <div className="store-product-footer"><strong>{new Intl.NumberFormat("en-NP", { style: "currency", currency: product.currency, maximumFractionDigits: 2 }).format(Number(product.unitPrice))}</strong><span>{t("View details", "विवरण हेर्नुहोस्")} <ArrowRight size={15} /></span></div>
                     </div>
                   </Link>
-                  <button type="button" className="store-add-to-quote" onClick={() => {
-                    const accepted = addItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
-                    if (accepted) toast.success(`${product.name} ${t("added to quote basket", "कोटेसन सूचीमा थपियो")}`);
-                    else toast.error(t("The quote basket can contain up to 8 different products", "कोटेसन सूचीमा बढीमा ८ फरक उत्पादन राख्न सकिन्छ"));
-                  }}><Plus size={15} />{t("Add to quote", "कोटेसनमा थप्नुहोस्")}</button>
+                  <div className="store-product-actions">
+                    <button type="button" className="store-add-to-quote" onClick={() => {
+                      const accepted = addCheckoutItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
+                      if (accepted) toast.success(`${product.name} ${t("added to cart", "कार्टमा थपियो")}`);
+                      else toast.error(t("The cart can contain up to 30 different products", "कार्टमा बढीमा ३० फरक उत्पादन राख्न सकिन्छ"));
+                    }}><Plus size={15} />{t("Add to cart", "कार्टमा थप्नुहोस्")}</button>
+                    <button type="button" className="store-add-to-quote" onClick={() => {
+                      const accepted = addItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
+                      if (accepted) toast.success(`${product.name} ${t("added to quote basket", "कोटेसन सूचीमा थपियो")}`);
+                      else toast.error(t("The quote basket can contain up to 8 different products", "कोटेसन सूचीमा बढीमा ८ फरक उत्पादन राख्न सकिन्छ"));
+                    }}><Plus size={15} />{t("Add to quote", "कोटेसनमा थप्नुहोस्")}</button>
+                  </div>
                 </article>
               ))}
             </div>

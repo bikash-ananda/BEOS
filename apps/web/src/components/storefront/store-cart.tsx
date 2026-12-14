@@ -191,7 +191,18 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
       removeCheckoutItem,
       clearCheckout,
     }),
-    [\n      items,\n      addItem,\n      setQuantity,\n      removeItem,\n      clear,\n      checkoutItems,\n      addCheckoutItem,\n      setCheckoutQuantity,\n      removeCheckoutItem,\n      clearCheckout,\n    ],
+    [
+      items,
+      addItem,
+      setQuantity,
+      removeItem,
+      clear,
+      checkoutItems,
+      addCheckoutItem,
+      setCheckoutQuantity,
+      removeCheckoutItem,
+      clearCheckout,
+    ]
   );
 
   return (

@@ -4,9 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import {
-  Prisma,
-} from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { FilesService } from '../files/files.service';

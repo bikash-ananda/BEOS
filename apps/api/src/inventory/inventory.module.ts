@@ -213,6 +213,63 @@ class InventoryService {
     });
   }
 
+  listPurchaseOrders() {
+    return this.prisma.purchaseOrder.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        supplier: { select: { id: true, code: true, name: true } },
+        warehouse: { select: { id: true, code: true, name: true } },
+        items: { include: { product: { select: { id: true, sku: true, name: true } } } },
+      },
+      take: 100,
+    });
+  }
+
+  async placePurchaseOrder(user: AuthenticatedUser, id: string, ip?: string) {
+    return this.prisma.$transaction(async (tx) => {
+      const order = await tx.purchaseOrder.findUnique({ where: { id } });
+      if (!order) throw new NotFoundException('Purchase order not found');
+      if (order.status !== 'DRAFT') throw new ConflictException('Only draft purchase orders can be placed');
+      const updated = await tx.purchaseOrder.update({
+        where: { id },
+        data: { status: 'ORDERED', orderedAt: new Date() },
+      });
+      await this.audit.record({
+        action: 'inventory.purchase_order.placed',
+        entityType: 'PurchaseOrder',
+        entityId: id,
+        userId: user.id,
+        ipAddress: ip,
+        metadata: { purchaseNo: order.purchaseNo },
+      }, tx);
+      return updated;
+    });
+  }
+
+  listStockLedger(productId?: string) {
+    return this.prisma.stockMovement.findMany({
+      where: productId ? { productId } : {},
+      orderBy: { createdAt: 'desc' },
+      include: {
+        product: { select: { id: true, sku: true, name: true } },
+        warehouse: { select: { id: true, code: true, name: true } },
+      },
+      take: 200,
+    });
+  }
+
+  listTransfers() {
+    return this.prisma.stockTransfer.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        sourceWarehouse: { select: { id: true, code: true, name: true } },
+        destinationWarehouse: { select: { id: true, code: true, name: true } },
+        items: { include: { product: { select: { id: true, sku: true, name: true } } } },
+      },
+      take: 100,
+    });
+  }
+
   async createPurchaseOrder(user: AuthenticatedUser, input: PurchaseInput, ip?: string) {
     const purchaseNo = 'MITRA-PO-' + new Date().getFullYear() + '-' + randomUUID().slice(0, 8).toUpperCase();
     return this.prisma.$transaction(async (tx) => {
@@ -473,10 +530,19 @@ class InventoryController {
   @Get('warehouses')
   warehouses() { return this.inventory.listWarehouses(); }
 
+  @Get('purchase-orders')
+  purchaseOrders() { return this.inventory.listPurchaseOrders(); }
+
   @Post('purchase-orders')
   @RequirePermissions(PERMISSION_KEYS.productsWrite)
   createPurchase(@CurrentUser() user: AuthenticatedUser, @Body() input: PurchaseInput, @Req() req: Request) {
     return this.inventory.createPurchaseOrder(user, input, req.ip);
+  }
+
+  @Post('purchase-orders/:id/place')
+  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  placePurchase(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() req: Request) {
+    return this.inventory.placePurchaseOrder(user, id, req.ip);
   }
 
   @Post('purchase-orders/:id/receive')
@@ -484,6 +550,12 @@ class InventoryController {
   receivePurchase(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() input: ReceiveInput, @Req() req: Request) {
     return this.inventory.receivePurchaseOrder(user, id, input, req.ip);
   }
+
+  @Get('stock-ledger')
+  stockLedger() { return this.inventory.listStockLedger(); }
+
+  @Get('transfers')
+  transfers() { return this.inventory.listTransfers(); }
 
   @Post('reservations')
   @RequirePermissions(PERMISSION_KEYS.productsWrite)

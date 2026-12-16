@@ -50,6 +50,12 @@ export default function Storefront({ lang }: { lang: string }) {
     },
   });
   const categories = Array.from(new Set(catalogue.data?.items.map((item) => item.category) ?? [])).sort();
+  const stockLabel = (product: StoreProduct) => {
+    if (product.stockStatus === "not_stocked") return t("Available on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्");
+    if (product.stockStatus === "out_of_stock") return t("Out of stock", "स्टकमा छैन");
+    if (product.stockStatus === "low_stock") return t(`Low stock · ${product.availableQuantity} left`, `थोरै स्टक · ${product.availableQuantity} बाँकी`);
+    return t(`In stock · ${product.availableQuantity} pcs`, `स्टकमा · ${product.availableQuantity} थान`);
+  };
 
   return (
     <section className="store-page">
@@ -100,6 +106,7 @@ export default function Storefront({ lang }: { lang: string }) {
                       <p className="store-product-brand">{product.brand || product.manufacturer || product.productType}</p>
                       <h3>{product.name}</h3>
                       <p className="store-product-model">{product.model || product.sku}</p>
+                      <p className="store-product-stock" data-stock={product.stockStatus}>{stockLabel(product)}</p>
                       <div className="store-product-footer"><strong>{new Intl.NumberFormat("en-NP", { style: "currency", currency: product.currency, maximumFractionDigits: 2 }).format(Number(product.unitPrice))}</strong><span>{t("View details", "विवरण हेर्नुहोस्")} <ArrowRight size={15} /></span></div>
                     </div>
                   </Link>

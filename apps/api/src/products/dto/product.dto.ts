@@ -117,6 +117,36 @@ export class CreateProductDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  imageSourceName?: string;
+
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(2000)
+  imageSourceUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  imageAttribution?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  imageSourceName?: string;
+
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(2000)
+  imageSourceUrl?: string;
+
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  imageAttribution?: string;
+
+  @IsOptional()
   @IsObject()
   specifications?: Record<string, unknown>;
 

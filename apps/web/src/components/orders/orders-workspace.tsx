@@ -80,17 +80,17 @@ export default function OrdersWorkspace() {
                     <td>{order.items.map((item) => <small key={item.sku}>{item.productName || item.sku} × {item.quantity}</small>)}</td>
                     <td><strong>{money(order.totalAmount, order.currency)}</strong></td>
                     <td><strong>{order.paymentStatus}</strong><small>{order.payments.map((payment) => payment.method + ": " + payment.status).join(", ")}</small>
-                      {canConfirmPayment && order.paymentStatus !== "Paid" && <Button size="sm" variant="quiet" disabled={paymentMutation.isPending} onClick={() => {
+                      {canConfirmPayment && order.paymentStatus !== "Paid" && <Button variant="quiet" disabled={paymentMutation.isPending} onClick={() => {
                         const reference = window.prompt("Enter verified bank / COD receipt reference");
                         if (reference?.trim()) paymentMutation.mutate({ id: order.id, providerReference: reference.trim() });
                       }}>Record payment</Button>}
                     </td>
                     <td><strong>{order.status}</strong>
                       {canManage && <div className="customer-actions">
-                        {order.status === "PENDING" && <Button size="sm" variant="quiet" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: order.id, status: "CONFIRMED" })}><CheckCircle2 /> Confirm</Button>}
-                        {order.status === "CONFIRMED" && <Button size="sm" variant="quiet" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: order.id, status: "SHIPPED" })}><Truck /> Ship</Button>}
-                        {order.status === "SHIPPED" && <Button size="sm" variant="quiet" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: order.id, status: "DELIVERED" })}><CheckCircle2 /> Delivered</Button>}
-                        {["PENDING", "CONFIRMED"].includes(order.status) && <Button size="sm" variant="quiet" disabled={statusMutation.isPending} onClick={() => {
+                        {order.status === "PENDING" && <Button variant="quiet" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: order.id, status: "CONFIRMED" })}><CheckCircle2 /> Confirm</Button>}
+                        {order.status === "CONFIRMED" && <Button variant="quiet" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: order.id, status: "SHIPPED" })}><Truck /> Ship</Button>}
+                        {order.status === "SHIPPED" && <Button variant="quiet" disabled={statusMutation.isPending} onClick={() => statusMutation.mutate({ id: order.id, status: "DELIVERED" })}><CheckCircle2 /> Delivered</Button>}
+                        {["PENDING", "CONFIRMED"].includes(order.status) && <Button variant="quiet" disabled={statusMutation.isPending} onClick={() => {
                           if (window.confirm("Cancel this order and release its stock reservation?")) statusMutation.mutate({ id: order.id, status: "CANCELLED" });
                         }}><XCircle /> Cancel</Button>}
                       </div>}

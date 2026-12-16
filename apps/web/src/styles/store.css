@@ -246,3 +246,6 @@
   .store-product-actions { grid-template-columns: 1fr; }
   .store-product-actions .store-add-to-quote { margin-inline: .55rem; }
 }
+
+.store-detail-source { margin: .5rem 0 0; color: #718496; font-size: .72rem; line-height: 1.5; overflow-wrap: anywhere; }
+.store-detail-source a { color: #1d6686; text-decoration: underline; text-underline-offset: .15em; }

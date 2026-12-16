@@ -3,7 +3,7 @@
 **Decision date:** 2026-12-16  
 **Repository:** `bikash-ananda/BEOS`  
 **Canonical branch:** `main`  
-**Status:** Domain structure approved for implementation; code, DNS, and production changes pending their respective verification/authorization gates.
+**Status:** Domain structure approved; shop/admin host routing and shop surface implemented on main, CI/browser verification and live DNS/production changes still pending.
 
 ## 1. Approved domain structure
 
@@ -210,3 +210,16 @@ Subdomain availability is not evidence that commerce is ready for real transacti
 - GitHub Actions run `49796271180` (run #210): the `validate` job passed dependency installation, Prisma validation/generation, API/web lint, API/web type checks, API/web unit tests, isolated migrations, API integration tests, production builds and production Compose validation. The `build` and `deploy` jobs were **skipped** because this was a push event; the workflow requires a manual `workflow_dispatch`, `BEOS_DEPLOY_ENABLED=true` and `deploy=true`. No production deployment occurred in this run.
 - The repository had no open pull requests at the time of audit. Several older branches are substantially behind or diverged from main; do not merge their work blindly. Continue from main and cherry-pick nothing without a file/commit-level duplicate and relevance review.
 - Existing roadmap still marks Phase 1 catalogue foundations as in progress. Later checkout/order and inventory code exists in main, but its presence alone does not satisfy later phase exit criteria.
+
+
+## 11. Implementation checkpoint — 2026-12-16
+
+The first code implementation is now present on `main`:
+
+- Shop pages have a dedicated static route tree under `apps/web/src/app/shop/[lang]`, reusing the existing storefront components and shared API/cart state.
+- The inner Caddy configuration routes `shop.mitrasolution.com.np` to those generated static routes without changing the browser-visible `/en/store` and `/ne/store` paths. Same-origin API requests are excluded from the rewrite.
+- The corporate header links customers to the shop hostname and staff to the admin hostname. Existing employee login and protected workspace routes are reused on admin; apex staff paths redirect to admin.
+- Admin host responses receive a no-index response header. Shop has its own robots and sitemap endpoints.
+- The production environment example and runbook list exact HTTPS origins for apex, shop and admin. The runbook describes additive outer host-Caddy blocks and the www redirect.
+
+This checkpoint is code/documentation only. CI and browser verification are pending. No live DNS, outer host Caddy, VPS runtime environment, TLS, firewall, production deployment or database change has been performed. Do not activate the new hostnames until the static-export artifacts, Caddy syntax, routing, cookies, API/WebSocket and mobile/browser tests pass. The `admin` hostname is not a private network boundary; authentication and server-side RBAC remain mandatory.

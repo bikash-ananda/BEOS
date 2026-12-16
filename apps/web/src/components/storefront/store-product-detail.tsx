@@ -58,6 +58,15 @@ export default function StoreProductDetail({
   const [enquiryOpen, setEnquiryOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState<EnquiryForm>(emptyForm);
+  const [imageFailed, setImageFailed] = useState(false);
+  const stockLabel =
+    product.data?.stockStatus === "not_stocked"
+      ? t("Availability on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्")
+      : product.data?.stockStatus === "out_of_stock"
+        ? t("Out of stock", "स्टकमा छैन")
+        : product.data?.stockStatus === "low_stock"
+          ? t(`Low stock · ${product.data.availableQuantity} left`, `थोरै स्टक · ${product.data.availableQuantity} बाँकी`)
+          : t(`In stock · ${product.data?.availableQuantity} pcs`, `स्टकमा · ${product.data?.availableQuantity} थान`);
   const { addItem, addCheckoutItem } = useQuoteCart();
   const product = useQuery({
     queryKey: ["public-catalogue-product", slug, lang],
@@ -129,7 +138,16 @@ export default function StoreProductDetail({
       </Link>
       <div className="store-detail-grid">
         <div className="store-detail-image">
-          <Package size={88} strokeWidth={1} />
+          {item.imageUrl && !imageFailed ? (
+            <img
+              src={item.imageUrl}
+              alt={item.name}
+              loading="eager"
+              onError={() => setImageFailed(true)}
+            />
+          ) : (
+            <Package size={88} strokeWidth={1} />
+          )}
           <span>{item.category}</span>
         </div>
         <div className="store-detail-copy">
@@ -148,6 +166,7 @@ export default function StoreProductDetail({
               maximumFractionDigits: 2,
             }).format(Number(item.unitPrice))}
           </strong>
+          <p className="store-detail-stock" data-stock={item.stockStatus}>{stockLabel}</p>
           {item.description && (
             <p className="store-detail-description">{item.description}</p>
           )}

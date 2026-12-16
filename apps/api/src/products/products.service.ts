@@ -166,7 +166,9 @@ export class ProductsService {
         where: { id },
         data: {
           ...fields,
-          ...(imageSourceChanged ? { imageSourceVerifiedAt: null, isPublished: false } : {}),
+          ...(imageSourceChanged
+            ? { imageSourceVerifiedAt: null, isPublished: false }
+            : {}),
           ...(input.sku ? { sku: input.sku.trim().toUpperCase() } : {}),
           ...(input.name ? { name: input.name.trim() } : {}),
           ...(input.nameNe !== undefined

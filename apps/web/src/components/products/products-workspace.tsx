@@ -29,6 +29,9 @@ interface Product {
   mpn: string | null;
   origin: string | null;
   imageUrl: string | null;
+  imageSourceName: string | null;
+  imageSourceUrl: string | null;
+  imageAttribution: string | null;
   specifications: Record<string, unknown> | null;
   unitPrice: string | number;
   costPrice: string | number;
@@ -61,6 +64,9 @@ interface ProductForm {
   mpn: string;
   origin: string;
   imageUrl: string;
+  imageSourceName: string;
+  imageSourceUrl: string;
+  imageAttribution: string;
   specifications: string;
   unitPrice: string;
   costPrice: string;
@@ -71,7 +77,7 @@ interface ProductForm {
 const blank: ProductForm = {
   sku: "", name: "", nameNe: "", description: "", descriptionNe: "", category: "", categoryNe: "", productSource: "", productType: "Component",
   brand: "", manufacturer: "", model: "", mpn: "", origin: "Nepal",
-  imageUrl: "", specifications: "{}", unitPrice: "", costPrice: "",
+  imageUrl: "", imageSourceName: "", imageSourceUrl: "", imageAttribution: "", specifications: "{}", unitPrice: "", costPrice: "",
   currency: "NPR", warrantyMonths: "", reorderLevel: "10",
 };
 const productTypes: ProductType[] = ["Component", "Module", "Assembly", "Device", "Equipment", "Accessory", "Project", "Kit", "Software", "Service"];
@@ -92,6 +98,9 @@ function toForm(product: Product): ProductForm {
     brand: product.brand ?? "", manufacturer: product.manufacturer ?? "",
     model: product.model ?? "", mpn: product.mpn ?? "", origin: product.origin ?? "",
     imageUrl: product.imageUrl ?? "",
+    imageSourceName: product.imageSourceName ?? "",
+    imageSourceUrl: product.imageSourceUrl ?? "",
+    imageAttribution: product.imageAttribution ?? "",
     specifications: JSON.stringify(product.specifications ?? {}, null, 2),
     unitPrice: String(product.unitPrice), costPrice: String(product.costPrice),
     currency: product.currency as ProductForm["currency"],
@@ -149,6 +158,9 @@ export default function ProductsWorkspace() {
         manufacturer: value.manufacturer.trim() || undefined,
         model: value.model.trim() || undefined, mpn: value.mpn.trim() || undefined,
         origin: value.origin.trim() || undefined, imageUrl: value.imageUrl.trim() || undefined,
+        imageSourceName: value.imageSourceName.trim() || undefined,
+        imageSourceUrl: value.imageSourceUrl.trim() || undefined,
+        imageAttribution: value.imageAttribution.trim() || undefined,
         specifications, unitPrice: Number(value.unitPrice), costPrice: Number(value.costPrice),
         currency: value.currency,
         warrantyMonths: value.warrantyMonths ? Number(value.warrantyMonths) : undefined,
@@ -272,6 +284,9 @@ export default function ProductsWorkspace() {
                 <label>MPN / Part number<input maxLength={120} value={form.mpn} onChange={(e) => setForm({ ...form, mpn: e.target.value })} /></label>
                 <label>Country of origin<input maxLength={100} value={form.origin} onChange={(e) => setForm({ ...form, origin: e.target.value })} /></label>
                 <label>Official image URL (HTTPS)<input type="url" placeholder="https://manufacturer-cdn.example/product.jpg" maxLength={2000} value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} /><small>Use an official manufacturer or company-hosted image link. Images are displayed from the source and are not uploaded to this server.</small></label>
+                <label>Image source / manufacturer name<input maxLength={120} placeholder="e.g. Espressif Systems" value={form.imageSourceName} onChange={(e) => setForm({ ...form, imageSourceName: e.target.value })} /></label>
+                <label>Official product/source page URL (HTTPS)<input type="url" maxLength={2000} placeholder="https://www.manufacturer.com/product-page" value={form.imageSourceUrl} onChange={(e) => setForm({ ...form, imageSourceUrl: e.target.value })} /><small>Used for source verification and attribution. Publishing with an image requires this source information.</small></label>
+                <label>Image attribution / licence note<input maxLength={500} placeholder="Attribution or licence terms, if required" value={form.imageAttribution} onChange={(e) => setForm({ ...form, imageAttribution: e.target.value })} /></label>
                 <label>Sale price *<input required type="number" min="0" step="0.01" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} /></label>
                 <label>Cost price *<input required type="number" min="0" step="0.01" value={form.costPrice} onChange={(e) => setForm({ ...form, costPrice: e.target.value })} /></label>
                 <label>Currency<select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as ProductForm["currency"] })}><option value="NPR">NPR</option><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option></select></label>

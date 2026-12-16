@@ -157,10 +157,14 @@ export class ProductsService {
     }
     const { specifications, ...fields } = input;
     const imageSourceChanged =
-      input.imageUrl !== undefined ||
-      input.imageSourceName !== undefined ||
-      input.imageSourceUrl !== undefined ||
-      input.imageAttribution !== undefined;
+      (input.imageUrl !== undefined &&
+        input.imageUrl !== existing.imageUrl) ||
+      (input.imageSourceName !== undefined &&
+        input.imageSourceName !== existing.imageSourceName) ||
+      (input.imageSourceUrl !== undefined &&
+        input.imageSourceUrl !== existing.imageSourceUrl) ||
+      (input.imageAttribution !== undefined &&
+        input.imageAttribution !== existing.imageAttribution);
     try {
       const product = await this.prisma.product.update({
         where: { id },

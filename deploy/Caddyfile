@@ -14,6 +14,39 @@
 		-Server
 	}
 
+	@shop host shop.mitrasolution.com.np
+	handle @shop {
+		@shopRoot path /
+		redir @shopRoot /en/store 302
+
+		handle /api/* {
+			reverse_proxy api:3001
+		}
+
+		@shopStatic path /robots.txt /sitemap.xml
+		rewrite @shopStatic /shop{uri}
+
+		@shopLanguage path_regexp shopLanguage ^/(en|ne)(/.*)?$
+		rewrite @shopLanguage /shop{uri}
+
+		root * /srv
+		try_files {path} {path}.html {path}/index.html /index.html
+		file_server
+	}
+
+	@admin host admin.mitrasolution.com.np
+	handle @admin {
+		header X-Robots-Tag "noindex, nofollow"
+
+		handle /api/* {
+			reverse_proxy api:3001
+		}
+
+		root * /srv
+		try_files {path} {path}.html {path}/index.html /index.html
+		file_server
+	}
+
 	handle /api/* {
 		reverse_proxy api:3001
 	}

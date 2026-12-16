@@ -216,4 +216,61 @@ describe('ProductsService', () => {
       stockStatus: 'not_stocked',
     });
   });
+  it('blocks publishing an image without recorded source provenance', async () => {
+    const findUnique = jest.fn(() =>
+      Promise.resolve({
+        id: 'product-3',
+        imageUrl: 'https://cdn.example.com/board.jpg',
+        imageSourceName: null,
+        imageSourceUrl: null,
+      }),
+    );
+    const update = jest.fn();
+    const prisma = {
+      product: { findUnique, update },
+    } as unknown as PrismaService;
+    const service = new ProductsService(
+      prisma,
+      { record: jest.fn() } as unknown as AuditService,
+    );
+
+    await expect(service.setPublished(writer, 'product-3', true)).rejects.toThrow(
+      'Add the image source name and official product/source page URL',
+    );
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('records the image source review time when publishing a sourced image', async () => {
+    const findUnique = jest.fn(() =>
+      Promise.resolve({
+        id: 'product-4',
+        imageUrl: 'https://cdn.example.com/board.jpg',
+        imageSourceName: 'Manufacturer',
+        imageSourceUrl: 'https://manufacturer.example.com/board',
+      }),
+    );
+    const update = jest.fn(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: 'product-4', ...data }),
+    );
+    const record = jest.fn(() => Promise.resolve(undefined));
+    const prisma = {
+      product: { findUnique, update },
+    } as unknown as PrismaService;
+    const service = new ProductsService(
+      prisma,
+      { record } as unknown as AuditService,
+    );
+
+    await service.setPublished(writer, 'product-4', true);
+
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          isPublished: true,
+          imageSourceVerifiedAt: expect.any(Date),
+        }),
+      }),
+    );
+  });
+
 });

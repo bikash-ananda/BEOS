@@ -33,6 +33,21 @@ interface StoreProductPage {
   limit: number;
 }
 
+function StoreProductImage({ product }: { product: StoreProduct }) {
+  const [failed, setFailed] = useState(false);
+  if (!product.imageUrl || failed) {
+    return <Package size={42} strokeWidth={1.2} />;
+  }
+  return (
+    <img
+      src={product.imageUrl}
+      alt={product.name}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function Storefront({ lang }: { lang: string }) {
   const ne = lang === "ne";
   const t = (en: string, np: string) => (ne ? np : en);
@@ -99,7 +114,7 @@ export default function Storefront({ lang }: { lang: string }) {
                 <article className="store-product-card" key={product.id}>
                   <Link className="store-product-card-link" href={`/${lang}/store/product?slug=${encodeURIComponent(product.slug)}`}>
                     <div className="store-product-image">
-                      {product.imageUrl ? <img src={product.imageUrl} alt={product.name} loading="lazy" /> : <Package size={42} strokeWidth={1.2} />}
+                      <StoreProductImage product={product} />
                       <span>{product.category}</span>
                     </div>
                     <div className="store-product-body">

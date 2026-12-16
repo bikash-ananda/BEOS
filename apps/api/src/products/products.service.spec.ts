@@ -143,4 +143,66 @@ describe('ProductsService', () => {
       categoryNe: true,
     });
   });
+  it('returns only aggregate available stock after active reservations', async () => {
+    const rows = [{
+      id: 'product-stock',
+      sku: 'BE-ESP32-01',
+      name: 'ESP32 Board',
+      nameNe: null,
+      description: null,
+      descriptionNe: null,
+      category: 'Controllers',
+      categoryNe: null,
+      productType: 'Component',
+      reorderLevel: 12,
+      stocks: [{ quantity: 8 }, { quantity: 7 }],
+      reservations: [{ quantity: 4 }],
+    }];
+    const findMany = jest.fn(() => Promise.resolve(rows));
+    const count = jest.fn(() => Promise.resolve(1));
+    const transaction = jest.fn((operations: Promise<unknown>[]) => Promise.all(operations));
+    const prisma = { product: { findMany, count }, $transaction: transaction } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {} as unknown as AuditService);
+
+    const result = await service.publicList({ page: 1, limit: 25 });
+
+    expect(result.items[0]).toMatchObject({
+      stockStatus: 'low_stock',
+      availableQuantity: 11,
+    });
+    expect(result.items[0]).not.toHaveProperty('stocks');
+    expect(result.items[0]).not.toHaveProperty('reservations');
+    expect(result.items[0]).not.toHaveProperty('reorderLevel');
+    expect(result.items[0]).not.toHaveProperty('costPrice');
+  });
+
+  it('does not report service products as zero-stock physical inventory', async () => {
+    const rows = [{
+      id: 'service-1',
+      sku: 'BE-SVC-01',
+      name: 'PCB Design',
+      nameNe: null,
+      description: null,
+      descriptionNe: null,
+      category: 'Services',
+      categoryNe: null,
+      productType: 'Service',
+      reorderLevel: 0,
+      stocks: [],
+      reservations: [],
+    }];
+    const findMany = jest.fn(() => Promise.resolve(rows));
+    const count = jest.fn(() => Promise.resolve(1));
+    const transaction = jest.fn((operations: Promise<unknown>[]) => Promise.all(operations));
+    const prisma = { product: { findMany, count }, $transaction: transaction } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {} as unknown as AuditService);
+
+    const result = await service.publicList({ page: 1, limit: 25 });
+
+    expect(result.items[0]).toMatchObject({
+      stockStatus: 'not_stocked',
+      availableQuantity: null,
+    });
+  });
+
 });

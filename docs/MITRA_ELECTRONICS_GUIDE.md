@@ -48,6 +48,7 @@ Do not invent products, stock, technical ratings, manufacturer authorization, ma
 - Do not create a second Product, Customer, employee identity, accounting ledger, file store, or database when an existing domain can be extended safely.
 - Keep customer-facing authorization separate from employee workspace permissions. Public/customer users must never inherit employee workspace access.
 - Follow the existing production topology and deployment documentation. Do not replace or bind the host-level Caddy reverse proxy, expose internal API/database ports, or alter unrelated services.
+- Use the approved hostname boundaries in [MITRA_SUBDOMAIN_ARCHITECTURE.md](MITRA_SUBDOMAIN_ARCHITECTURE.md): the apex domain is the public company website, `shop.` is the public customer storefront, and `admin.` is the employee operations portal. Keep one BEOS API/database and preserve host-only sessions; do not create an API or inventory subdomain for the initial release.
 - Prefer additive, reversible schema changes. Never reset, truncate, or destructively rewrite production data.
 
 ## 5. Delivery order — do not skip ahead

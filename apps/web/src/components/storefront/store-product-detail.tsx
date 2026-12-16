@@ -145,6 +145,7 @@ export default function StoreProductDetail({
               src={item.imageUrl}
               alt={item.name}
               loading="eager"
+              referrerPolicy="no-referrer"
               onError={() => setImageFailed(true)}
             />
           ) : (

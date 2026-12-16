@@ -271,7 +271,7 @@ export default function ProductsWorkspace() {
                 <label>Model<input maxLength={120} value={form.model} onChange={(e) => setForm({ ...form, model: e.target.value })} /></label>
                 <label>MPN / Part number<input maxLength={120} value={form.mpn} onChange={(e) => setForm({ ...form, mpn: e.target.value })} /></label>
                 <label>Country of origin<input maxLength={100} value={form.origin} onChange={(e) => setForm({ ...form, origin: e.target.value })} /></label>
-                <label>Image URL<input type="url" maxLength={2000} value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} /></label>
+                <label>Official image URL (HTTPS)<input type="url" placeholder="https://manufacturer-cdn.example/product.jpg" maxLength={2000} value={form.imageUrl} onChange={(e) => setForm({ ...form, imageUrl: e.target.value })} /><small>Use an official manufacturer or company-hosted image link. Images are displayed from the source and are not uploaded to this server.</small></label>
                 <label>Sale price *<input required type="number" min="0" step="0.01" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} /></label>
                 <label>Cost price *<input required type="number" min="0" step="0.01" value={form.costPrice} onChange={(e) => setForm({ ...form, costPrice: e.target.value })} /></label>
                 <label>Currency<select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as ProductForm["currency"] })}><option value="NPR">NPR</option><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option></select></label>

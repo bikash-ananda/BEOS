@@ -229,12 +229,13 @@ describe('ProductsService', () => {
     const prisma = {
       product: { findUnique, update },
     } as unknown as PrismaService;
-    const service = new ProductsService(
-      prisma,
-      { record: jest.fn() } as unknown as AuditService,
-    );
+    const service = new ProductsService(prisma, {
+      record: jest.fn(),
+    } as unknown as AuditService);
 
-    await expect(service.setPublished(writer, 'product-3', true)).rejects.toThrow(
+    await expect(
+      service.setPublished(writer, 'product-3', true),
+    ).rejects.toThrow(
       'Add the image source name and official product/source page URL',
     );
     expect(update).not.toHaveBeenCalled();
@@ -256,21 +257,15 @@ describe('ProductsService', () => {
     const prisma = {
       product: { findUnique, update },
     } as unknown as PrismaService;
-    const service = new ProductsService(
-      prisma,
-      { record } as unknown as AuditService,
-    );
+    const service = new ProductsService(prisma, {
+      record,
+    } as unknown as AuditService);
 
     await service.setPublished(writer, 'product-4', true);
 
-    expect(update).toHaveBeenCalledWith(
-      expect.objectContaining({
-        data: expect.objectContaining({
-          isPublished: true,
-          imageSourceVerifiedAt: expect.any(Date),
-        }),
-      }),
-    );
+    expect(update).toHaveBeenCalled();
+    const updateArgs = update.mock.calls[0]?.[0];
+    expect(updateArgs?.data.isPublished).toBe(true);
+    expect(updateArgs?.data.imageSourceVerifiedAt).toBeInstanceOf(Date);
   });
-
 });

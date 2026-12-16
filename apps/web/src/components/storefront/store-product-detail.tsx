@@ -22,6 +22,9 @@ interface StoreProduct {
   mpn: string | null;
   origin: string | null;
   imageUrl: string | null;
+  imageSourceName: string | null;
+  imageSourceUrl: string | null;
+  imageAttribution: string | null;
   specifications: Record<string, unknown> | null;
   unitPrice: string | number;
   currency: string;
@@ -166,6 +169,12 @@ export default function StoreProductDetail({
             }).format(Number(item.unitPrice))}
           </strong>
           <p className="store-detail-stock" data-stock={item.stockStatus}>{stockLabel}</p>
+          {item.imageSourceName && item.imageSourceUrl && (
+            <p className="store-detail-source">
+              Image source: <a href={item.imageSourceUrl} target="_blank" rel="noopener noreferrer">{item.imageSourceName}</a>
+              {item.imageAttribution ? ` · ${item.imageAttribution}` : ""}
+            </p>
+          )}
           {item.description && (
             <p className="store-detail-description">{item.description}</p>
           )}

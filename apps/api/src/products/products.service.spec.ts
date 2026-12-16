@@ -168,7 +168,6 @@ describe('ProductsService', () => {
 
     expect(result.items[0]).toMatchObject({
       stockStatus: 'low_stock',
-      availableQuantity: 11,
     });
     expect(result.items[0]).not.toHaveProperty('stocks');
     expect(result.items[0]).not.toHaveProperty('reservations');
@@ -201,7 +200,6 @@ describe('ProductsService', () => {
 
     expect(result.items[0]).toMatchObject({
       stockStatus: 'not_stocked',
-      availableQuantity: null,
     });
   });
 

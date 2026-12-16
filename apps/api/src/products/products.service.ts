@@ -156,11 +156,17 @@ export class ProductsService {
       );
     }
     const { specifications, ...fields } = input;
+    const imageSourceChanged =
+      input.imageUrl !== undefined ||
+      input.imageSourceName !== undefined ||
+      input.imageSourceUrl !== undefined ||
+      input.imageAttribution !== undefined;
     try {
       const product = await this.prisma.product.update({
         where: { id },
         data: {
           ...fields,
+          ...(imageSourceChanged ? { imageSourceVerifiedAt: null, isPublished: false } : {}),
           ...(input.sku ? { sku: input.sku.trim().toUpperCase() } : {}),
           ...(input.name ? { name: input.name.trim() } : {}),
           ...(input.nameNe !== undefined
@@ -202,9 +208,24 @@ export class ProductsService {
     ip?: string,
   ) {
     await this.get(id);
+    const existing = await this.get(id);
+    if (
+      isPublished &&
+      existing.imageUrl &&
+      (!existing.imageSourceName || !existing.imageSourceUrl)
+    ) {
+      throw new ConflictException(
+        'Add the image source name and official product/source page URL before publishing this product',
+      );
+    }
     const product = await this.prisma.product.update({
       where: { id },
-      data: { isPublished },
+      data: {
+        isPublished,
+        ...(isPublished && existing.imageUrl
+          ? { imageSourceVerifiedAt: new Date() }
+          : {}),
+      },
     });
     await this.audit.record({
       action: isPublished ? 'product.published' : 'product.unpublished',
@@ -264,6 +285,9 @@ export class ProductsService {
           mpn: true,
           origin: true,
           imageUrl: true,
+          imageSourceName: true,
+          imageSourceUrl: true,
+          imageAttribution: true,
           specifications: true,
           unitPrice: true,
           currency: true,

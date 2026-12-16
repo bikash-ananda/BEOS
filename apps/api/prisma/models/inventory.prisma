@@ -16,6 +16,10 @@ model Product {
   mpn            String?
   origin         String?
   imageUrl       String?
+  imageSourceName String?
+  imageSourceUrl  String?
+  imageAttribution String?
+  imageSourceVerifiedAt DateTime?
   specifications Json?
   unitPrice      Decimal
   costPrice      Decimal

@@ -286,3 +286,14 @@ Next Phase 1 tasks:
 - Reconfirmed `main` as the canonical branch; no open PRs were present. Older divergent branches were not merged.
 - Phase 1 Catalogue Foundations remains in progress. The domain work does not bypass its exit criteria or imply that checkout, payments, inventory operations or production selling are complete.
 - Next sequence: complete the current Phase 1 acceptance gate; implement the three web shells and cross-domain links; strengthen customer/employee identity and resource-specific RBAC; test host routing, same-origin API, cookies, WebSockets and static export; then prepare DNS/Caddy changes for a separately authorized deployment.
+
+### 2026-12-16 — Storage-light catalogue and public stock study
+
+- User requirement: keep VPS storage use low; use real official company/manufacturer product image links rather than accumulating product photos on the BEOS server; show truthful electronic-component stock availability.
+- Recorded the detailed policy in [MITRA_STORAGE_LIGHT_CATALOGUE.md](MITRA_STORAGE_LIGHT_CATALOGUE.md) and linked it from [MITRA_SUBDOMAIN_ARCHITECTURE.md](MITRA_SUBDOMAIN_ARCHITECTURE.md).
+- Confirmed the Product model already has `imageUrl`; the storefront grid renders that URL directly in the browser. Product detail still shows a generic icon, so image rendering is incomplete.
+- Confirmed public catalogue endpoints exclude internal cost and supplier fields, but currently do not return stock availability. Existing Stock and StockReservation records plus internal availability calculations can be reused; no second stock ledger is needed.
+- Confirmed production Compose mounts a persistent `beos_uploads` volume and API currently stores workspace/product-document uploads locally. Product photos must not use this upload path. Official datasheets/manuals should also use external links by default; existing private company documents remain subject to controlled storage and retention.
+- New implementation requirements: external HTTPS image URLs with source provenance; safe fallback/alt text; separate external product-resource links; public stock summary computed from active sellable warehouses less active unexpired reservations; no warehouse/cost/supplier leakage; non-stock service/made-to-order states; checkout must revalidate and reserve stock to prevent overselling.
+- No image files were downloaded, no server storage or volumes were changed, and no DNS/Caddy/production changes were made. Actual live VPS disk usage has not been checked, so no claim about current free space or volume size is made.
+- Next work: finish the existing Phase 1 catalogue acceptance gate; implement URL/provenance and external resource links; render remote images on product detail; implement public stock summary and role-safe Inventory UI; add storage, privacy, stock concurrency and browser tests; then continue the three-host routing work.

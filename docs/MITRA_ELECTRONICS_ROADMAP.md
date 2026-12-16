@@ -263,3 +263,14 @@ Next Phase 1 tasks:
 - Migration: `20261214020000_add_product_documents`.
 - CI run `49197263562` confirmed Prisma validation/generation, web lint, API/web type-check, API/web unit tests, isolated database migrations, API integration tests, API production build, web production build, and production Compose validation all passed. It failed only because API lint reported unused imports and formatting in the product-document service/controller. Those exact lint issues were corrected in commits `255903e3be550c03380e877bc95e3381d1486067` and `cd4839f0f15922ad4361f7d4060d1f4bd6ef1411`.
 - A fresh CI run for the corrected head is still required. Phase 1 remains **in progress**, not complete, until that run passes and end-to-end staff/public document workflows are verified.
+
+### 2026-12-16 — Main-branch continuation audit and storefront build correction
+
+- Reconfirmed the canonical repository and workflow: `bikash-ananda/BEOS`, direct work on `main`; no new branch or PR created.
+- The latest pre-fix main commit was `7bd4132c941d765f98c8f02f7641f38ec5846b26`.
+- The current main history already contains additional inventory/procurement, sales-order, checkout/cart, order-tracking, and public rate-limiting implementation commits. These are existing work and must be audited rather than recreated. Their presence does not itself establish that the corresponding roadmap phase is complete.
+- The latest available GitHub Actions validation run for the pre-fix head passed dependency installation, Prisma validation/generation, API and web lint, API type-check, API and web unit tests, isolated migrations, API integration tests, API production build, and production Compose validation. It failed at web type-check / web production build in `apps/web/src/components/orders/orders-workspace.tsx`: string concatenation produced a plain `string` instead of the generated `ApiPath` type for order status and payment endpoints.
+- Corrected both dynamic order endpoints to use typed template-literal paths. Commit: `35f05d2f0c9e9ba97585f38ee87d347774114efe`.
+- Verification of this correction is pending a fresh GitHub Actions validation run. The earlier run is not evidence that the fix passes.
+- No production deployment, production migration, payment-provider activation, or live customer transaction was performed.
+- Next: verify the new commit in CI; then audit the already-present inventory/procurement and checkout/order implementations against the approved phase gates, fix concrete gaps, add workflow/security tests, and update this roadmap with evidence. Do not mark Phase 1 or Phase 2 complete until their end-to-end acceptance criteria pass.

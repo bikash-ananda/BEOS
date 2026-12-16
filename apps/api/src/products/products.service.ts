@@ -23,7 +23,7 @@ type PublicStockSnapshot = {
 
 function publicStockAvailability(product: PublicStockSnapshot) {
   if (product.productType === 'Service' || product.productType === 'Software') {
-    return { stockStatus: 'not_stocked' as const, availableQuantity: null };
+    return { stockStatus: 'not_stocked' as const };
   }
   const onHand = (product.stocks ?? []).reduce(
     (total, stock) => total + stock.quantity,
@@ -41,7 +41,6 @@ function publicStockAvailability(product: PublicStockSnapshot) {
         : availableQuantity <= product.reorderLevel
           ? ('low_stock' as const)
           : ('in_stock' as const),
-    availableQuantity,
   };
 }
 

@@ -306,3 +306,51 @@ Next Phase 1 tasks:
 - Customer personal data, orders, payments, inventory/procurement records, credentials, signing keys and private business documents must not be placed on public/free public storage. Business records remain in the protected BEOS database unless a separately reviewed migration is approved.
 - External providers must be reviewed for commercial-use terms, privacy, access controls, quotas, bandwidth, exportability, availability and exit strategy. Free-tier availability is not guaranteed.
 - This is an architecture policy and documentation change only. No provider has been selected or connected; no production data has been moved or deleted; no VPS, volume, DNS, Caddy or deployment configuration has been changed.
+
+
+## 2026-12-16 — Next execution plan (storage-light and release-gated)
+
+### Working rules
+- Continue directly on `main`; no feature branches or PRs for this work.
+- Keep the existing BEOS modular monolith, Product, Customer, Stock, StockMovement, Order and accounting records. Do not create parallel ledgers or services.
+- Public images and public technical documents remain external URL references. No image mirroring, public-file uploads, server-side image proxy, or new media binary store.
+- Keep customer, order, payment, inventory, procurement, credential and security records protected. External free-tier storage is not approved for private or authoritative business data.
+- No production deployment, DNS/Caddy modification, volume cleanup, destructive migration or production-data move without a separate explicit approval and verified recovery gate.
+
+### Execution order
+
+**Gate A — Restore a clean CI baseline**
+1. Resolve the API Prettier failures in the new public-stock service and tests.
+2. Wait for and inspect the CI run for the latest `main` commit; require every lint, type-check, unit test, isolated migration/integration test and production build to pass.
+3. If CI identifies functional issues, fix them on `main` and repeat. Do not treat a successful TypeScript build as proof of business correctness.
+
+**Gate B — Complete Phase 1 catalogue**
+1. Audit the current Product schema, product DTOs, migrations, public API, staff editor, product detail page and tests from one exact `main` SHA.
+2. Add minimal image provenance metadata (source name, official product/source page URL, verification timestamp and attribution/licence only where required); continue to store image URL strings only.
+3. Add a small external product-resource relation for official datasheets, manuals, pinouts, wiring references and firmware links. Public resources must be explicitly published; private company files remain access-controlled.
+4. Verify image URLs are HTTPS and source-reviewed. Do not fetch user-supplied URLs server-side and do not bypass manufacturer hotlink or reuse restrictions.
+5. Verify public stock query semantics against the actual Prisma schema: active sellable warehouses only, active unexpired reservations only, and no unreceived purchase-order quantities. Do not disclose internal warehouse, supplier, cost or reservation details.
+6. Prefer status-only stock display by default; exact quantity should be a product/management-controlled public setting, not an accidental leak of operational quantity.
+7. Add tests for multi-warehouse aggregation, inactive warehouses, expired reservations, zero stock, service/software and made-to-order products, public DTO redaction, external resource visibility, image fallback and the absence of local image writes.
+8. **Exit:** Phase 1 passes CI and API/UI acceptance tests; staff can safely manage the public catalogue; customers see accurate public product information.
+
+**Gate C — Inventory and procurement (Phase 2)**
+1. Reuse the existing Stock and StockMovement ledger and existing supplier/product schema after a duplicate-model audit.
+2. Complete staff-only supplier profiles and supplier-product references, warehouse/location controls, purchase orders, receiving, transfers, adjustments and reorder alerts.
+3. Add permission checks and audit events for every stock-changing operation.
+4. Ensure receiving and stock allocation are transaction-safe; concurrent orders must not oversell.
+5. **Exit:** movements reconcile to on-hand stock, reservations reconcile to availability, and unauthorized staff cannot alter inventory.
+
+**Gate D — Commerce and operational readiness**
+1. Complete customer/RFQ/quotation flow before expanding checkout.
+2. Implement cart, checkout, order lifecycle, invoice and fulfilment by reusing existing customer/order/accounting models.
+3. Verify Nepal tax treatment, delivery zones/couriers and merchant payment onboarding before enabling live collection.
+4. Run end-to-end UAT, security/privacy review, backup restore rehearsal, monitoring and rollback checks.
+5. Deploy only after all gates pass and production deployment is separately authorized.
+
+### Current immediate status
+- Storage policy and storage-light catalogue design are documented on `main`.
+- Public stock summary, remote image rendering and HTTPS URL validation have been implemented in code, but are not yet accepted as release-ready.
+- Latest verified CI run before the formatting correction failed only at API lint; API/web type-checks, API/web unit tests, isolated migration/integration tests and production builds passed in that run.
+- API formatting corrections have now been committed to `main`; a new CI result is still pending and must be checked before claiming the baseline is green.
+- No production VPS, DNS, Caddy, database, upload volume or customer data has been changed by this execution.

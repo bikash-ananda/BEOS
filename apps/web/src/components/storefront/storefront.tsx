@@ -24,7 +24,6 @@ interface StoreProduct {
   currency: string;
   warrantyMonths: number | null;
   stockStatus: "in_stock" | "low_stock" | "out_of_stock" | "not_stocked";
-  availableQuantity: number | null;
 }
 interface StoreProductPage {
   items: StoreProduct[];
@@ -68,8 +67,8 @@ export default function Storefront({ lang }: { lang: string }) {
   const stockLabel = (product: StoreProduct) => {
     if (product.stockStatus === "not_stocked") return t("Available on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्");
     if (product.stockStatus === "out_of_stock") return t("Out of stock", "स्टकमा छैन");
-    if (product.stockStatus === "low_stock") return t(`Low stock · ${product.availableQuantity} left`, `थोरै स्टक · ${product.availableQuantity} बाँकी`);
-    return t(`In stock · ${product.availableQuantity} pcs`, `स्टकमा · ${product.availableQuantity} थान`);
+    if (product.stockStatus === "low_stock") return t("Low stock", "स्टक कम छ");
+    return t("In stock", "स्टकमा उपलब्ध");
   };
 
   return (

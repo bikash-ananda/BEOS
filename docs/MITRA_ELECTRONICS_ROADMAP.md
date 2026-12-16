@@ -297,3 +297,12 @@ Next Phase 1 tasks:
 - New implementation requirements: external HTTPS image URLs with source provenance; safe fallback/alt text; separate external product-resource links; public stock summary computed from active sellable warehouses less active unexpired reservations; no warehouse/cost/supplier leakage; non-stock service/made-to-order states; checkout must revalidate and reserve stock to prevent overselling.
 - No image files were downloaded, no server storage or volumes were changed, and no DNS/Caddy/production changes were made. Actual live VPS disk usage has not been checked, so no claim about current free space or volume size is made.
 - Next work: finish the existing Phase 1 catalogue acceptance gate; implement URL/provenance and external resource links; render remote images on product detail; implement public stock summary and role-safe Inventory UI; add storage, privacy, stock concurrency and browser tests; then continue the three-host routing work.
+
+
+### 2026-12-16 — BEOS-wide data hosting and storage minimization policy
+
+- Established [BEOS_DATA_HOSTING_POLICY.md](BEOS_DATA_HOSTING_POLICY.md) as the common placement policy for MITRA and BEOS.
+- Default: keep only essential protected operational data and runtime requirements on the production VPS; use reviewed free-tier/low-cost external hosting or official upstream sources for public, non-sensitive, replaceable assets and datasets.
+- Customer personal data, orders, payments, inventory/procurement records, credentials, signing keys and private business documents must not be placed on public/free public storage. Business records remain in the protected BEOS database unless a separately reviewed migration is approved.
+- External providers must be reviewed for commercial-use terms, privacy, access controls, quotas, bandwidth, exportability, availability and exit strategy. Free-tier availability is not guaranteed.
+- This is an architecture policy and documentation change only. No provider has been selected or connected; no production data has been moved or deleted; no VPS, volume, DNS, Caddy or deployment configuration has been changed.

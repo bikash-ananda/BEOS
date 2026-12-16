@@ -149,6 +149,8 @@ Do not create wildcard DNS unless a concrete future requirement justifies it. Ad
 
 No DNS, firewall, Caddy, TLS, production Compose, database or live application changes are authorized or performed by this architecture record.
 
+- Product photos and manufacturer documents must follow [MITRA_STORAGE_LIGHT_CATALOGUE.md](MITRA_STORAGE_LIGHT_CATALOGUE.md): store approved external HTTPS URLs and source metadata, not image/document binaries on the VPS. Public stock must be computed from existing Stock and active reservations without exposing warehouse or supplier details.
+
 ## 8. Implementation sequence and acceptance gates
 
 ### Gate A — Finish current catalogue foundation

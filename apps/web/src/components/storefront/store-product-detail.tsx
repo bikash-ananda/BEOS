@@ -59,14 +59,6 @@ export default function StoreProductDetail({
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState<EnquiryForm>(emptyForm);
   const [imageFailed, setImageFailed] = useState(false);
-  const stockLabel =
-    product.data?.stockStatus === "not_stocked"
-      ? t("Availability on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्")
-      : product.data?.stockStatus === "out_of_stock"
-        ? t("Out of stock", "स्टकमा छैन")
-        : product.data?.stockStatus === "low_stock"
-          ? t(`Low stock · ${product.data.availableQuantity} left`, `थोरै स्टक · ${product.data.availableQuantity} बाँकी`)
-          : t(`In stock · ${product.data?.availableQuantity} pcs`, `स्टकमा · ${product.data?.availableQuantity} थान`);
   const { addItem, addCheckoutItem } = useQuoteCart();
   const product = useQuery({
     queryKey: ["public-catalogue-product", slug, lang],
@@ -75,6 +67,14 @@ export default function StoreProductDetail({
         `/catalogue/products/${encodeURIComponent(slug)}?lang=${lang === "ne" ? "ne" : "en"}`,
       ),
   });
+  const stockLabel =
+    product.data?.stockStatus === "not_stocked"
+      ? t("Availability on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्")
+      : product.data?.stockStatus === "out_of_stock"
+        ? t("Out of stock", "स्टकमा छैन")
+        : product.data?.stockStatus === "low_stock"
+          ? t(`Low stock · ${product.data.availableQuantity} left`, `थोरै स्टक · ${product.data.availableQuantity} बाँकी`)
+          : t(`In stock · ${product.data?.availableQuantity} pcs`, `स्टकमा · ${product.data?.availableQuantity} थान`);
 
   const enquiry = useMutation({
     mutationFn: (value: EnquiryForm) => {

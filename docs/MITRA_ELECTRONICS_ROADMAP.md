@@ -274,3 +274,15 @@ Next Phase 1 tasks:
 - Verification of this correction is pending a fresh GitHub Actions validation run. The earlier run is not evidence that the fix passes.
 - No production deployment, production migration, payment-provider activation, or live customer transaction was performed.
 - Next: verify the new commit in CI; then audit the already-present inventory/procurement and checkout/order implementations against the approved phase gates, fix concrete gaps, add workflow/security tests, and update this roadmap with evidence. Do not mark Phase 1 or Phase 2 complete until their end-to-end acceptance criteria pass.
+
+### 2026-12-16 — Public, shop and staff domain architecture audit
+
+- Studied the current Next.js static-export routes/layouts, API authentication and RBAC, commerce and inventory endpoints, Docker Compose topology, both Caddy proxy layers, runtime environment and production workflow.
+- Recorded the approved domain design in [MITRA_SUBDOMAIN_ARCHITECTURE.md](MITRA_SUBDOMAIN_ARCHITECTURE.md): apex public company website; public `shop.` storefront; staff-only `admin.` workspace; `www` redirects to apex. Inventory remains a module under admin; no public API hostname is planned initially.
+- Confirmed that the existing Next.js, NestJS API, PostgreSQL, file storage and shared BEOS records should be reused. No second application backend or database is required.
+- Identified implementation gaps: dedicated storefront shell, cross-host navigation and SEO/canonical routes, explicit host-origin configuration, customer authentication boundary, and narrower order/inventory/procurement permissions.
+- Confirmed the current deployment still uses one web listener on `127.0.0.1:8081`, with the API and database private to the Compose network. The subdomain design must preserve this topology and make additive changes only to the existing host Caddy configuration.
+- GitHub Actions run #210 (`49796271180`) passed all validation steps; its build and deploy jobs were skipped because it was triggered by a push rather than the required manual deployment dispatch. No production deployment or DNS/Caddy changes occurred.
+- Reconfirmed `main` as the canonical branch; no open PRs were present. Older divergent branches were not merged.
+- Phase 1 Catalogue Foundations remains in progress. The domain work does not bypass its exit criteria or imply that checkout, payments, inventory operations or production selling are complete.
+- Next sequence: complete the current Phase 1 acceptance gate; implement the three web shells and cross-domain links; strengthen customer/employee identity and resource-specific RBAC; test host routing, same-origin API, cookies, WebSockets and static export; then prepare DNS/Caddy changes for a separately authorized deployment.

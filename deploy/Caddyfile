@@ -47,6 +47,11 @@
 		file_server
 	}
 
+	@staffPortal path /login /dashboard* /admin* /products* /orders* /inventory* /customers* /enquiries* /quotations* /accounting* /people* /files* /projects* /communication* /work* /meetings* /tasks*
+	handle @staffPortal {
+		redir https://admin.mitrasolution.com.np{uri} 302
+	}
+
 	handle /api/* {
 		reverse_proxy api:3001
 	}

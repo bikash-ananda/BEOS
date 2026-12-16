@@ -32,9 +32,11 @@ update those digests deliberately when applying upstream security updates.
 
 ## Prerequisites and GitHub configuration
 
-- Point the DNS `A` records for `mitrasolution.com.np` and
-  `www.mitrasolution.com.np` to `169.58.25.131`. If publishing `AAAA` records,
-  they must point to a working IPv6 listener; otherwise remove stale records.
+- Point the DNS `A` records for `mitrasolution.com.np`, `www.mitrasolution.com.np`,
+  `shop.mitrasolution.com.np`, and `admin.mitrasolution.com.np` to the verified
+  BEOS VPS address (historically `169.58.25.131`; re-check before changing DNS).
+  If publishing `AAAA` records, they must point to a working IPv6 listener;
+  otherwise remove stale records. Do not create a wildcard record.
 - Allow inbound SSH only from approved administration/runner sources where
   practical, and allow public TCP 80 and 443 for Caddy's HTTP validation,
   HTTPS, and certificate renewal. Do not expose 8081, 3001, or 5432 publicly.
@@ -103,7 +105,7 @@ both are 64-character hexadecimal values. Never reuse either value. Set:
 ```dotenv
 POSTGRES_PASSWORD=<unique 64-character hex secret>
 BEOS_IMAGE_TAG=<40-character production commit SHA>
-WEB_ORIGIN=https://mitrasolution.com.np
+WEB_ORIGIN=https://mitrasolution.com.np,https://shop.mitrasolution.com.np,https://admin.mitrasolution.com.np
 AUTH_ACCESS_SECRET=<different unique 64-character hex secret>
 AUTH_COOKIE_SECURE=true
 TRUST_PROXY_HOPS=2
@@ -152,8 +154,10 @@ replace the server environment file with repository defaults.
 
 ## Host-level Caddy
 
-Append these site blocks to the existing `/etc/caddy/Caddyfile`. Do not replace
-the file or alter existing site blocks:
+Append these site blocks to the existing `/etc/caddy/Caddyfile` only after the
+application's host-aware entry routes and static-export/browser tests pass. Do
+not replace the file or alter existing site blocks. All three application hosts
+reuse the same web listener and private API proxy; no `api.` hostname is used:
 
 ```caddyfile
 mitrasolution.com.np {
@@ -161,10 +165,30 @@ mitrasolution.com.np {
     reverse_proxy 127.0.0.1:8081
 }
 
+shop.mitrasolution.com.np {
+    encode zstd gzip
+    @shopRoot path /
+    redir @shopRoot /en/store 302
+    reverse_proxy 127.0.0.1:8081
+}
+
+admin.mitrasolution.com.np {
+    encode zstd gzip
+    @adminRoot path /
+    redir @adminRoot /login 302
+    reverse_proxy 127.0.0.1:8081
+}
+
 www.mitrasolution.com.np {
     redir https://mitrasolution.com.np{uri} permanent
 }
 ```
+
+The `/en/store` and `/login` redirects are entry-point conveniences only. They
+do not implement the dedicated shop shell, host-specific canonical URLs, or
+admin authorization; those must be implemented and tested in the web app and
+API before launch. Preserve all existing site blocks and merge routes into an
+existing hostname block rather than creating duplicate Caddy site blocks.
 
 Safely make the change as an administrator:
 
@@ -242,6 +266,8 @@ curl --fail --show-error --head https://mitrasolution.com.np/
 curl --fail --show-error https://mitrasolution.com.np/api/v1/health
 curl --fail --show-error https://mitrasolution.com.np/api/v1/ready
 curl --head --show-error https://www.mitrasolution.com.np/
+curl --head --show-error https://shop.mitrasolution.com.np/
+curl --head --show-error https://admin.mitrasolution.com.np/
 ```
 
 After first deploy, test login, token refresh and logout, a browser page refresh

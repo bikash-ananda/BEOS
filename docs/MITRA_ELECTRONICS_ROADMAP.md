@@ -354,3 +354,16 @@ Next Phase 1 tasks:
 - Latest verified CI run before the formatting correction failed only at API lint; API/web type-checks, API/web unit tests, isolated migration/integration tests and production builds passed in that run.
 - API formatting corrections and public stock quantity redaction have now been committed to `main`; a new CI result is still pending and must be checked before claiming the baseline is green.
 - No production VPS, DNS, Caddy, database, upload volume or customer data has been changed by this execution.
+
+
+### Catalogue provenance implementation — 2026-12-16
+- Added nullable Product fields for image source name, official source/product page URL, attribution/licence note, and source review timestamp.
+- Added additive migration `20261216131000_add_product_image_provenance`; it adds nullable columns only and does not rewrite or delete existing product data.
+- Product create/update DTOs validate image and source page URLs as HTTPS.
+- Admin product form now captures source name, official source page and attribution note. No image binary upload is introduced.
+- Editing image/source details clears the review timestamp and automatically moves the product back to Draft, requiring a fresh publish review.
+- Publishing a product with an image now requires source name and official source page URL; successful publish records the review timestamp.
+- Public catalogue/detail APIs expose only image URL and its source/attribution metadata, never review internals, cost, supplier or stock quantities.
+- Product detail displays an attribution link with `noopener noreferrer`.
+- Added service tests for the publish provenance gate. Full CI is required to validate schema, migration, API and UI integration before this is accepted.
+- Official source URL and source name are staff-provided provenance, not automated proof of copyright permission. Staff must still confirm manufacturer/authorized-source reuse terms before publishing.

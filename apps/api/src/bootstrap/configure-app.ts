@@ -22,7 +22,15 @@ export function configureApp(app: INestApplication): OpenAPIObject {
 
   app.useLogger(app.get(Logger));
   app.use(cookieParser());
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          imgSrc: ["'self'", 'data:', 'https:'],
+        },
+      },
+    }),
+  );
   app.setGlobalPrefix('api/v1');
   app.enableCors({ origin: origins, credentials: true });
   app.useWebSocketAdapter(new ConfiguredSocketIoAdapter(app, origins));

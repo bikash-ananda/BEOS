@@ -6,7 +6,6 @@ import { useState } from "react";
 import type { SiteLang } from "../languages";
 import LanguageSwitcher from "./LanguageSwitcher";
 import SiteLogo from "./SiteLogo";
-import { StoreQuoteCartLink } from "@/components/storefront/store-cart";
 
 export interface SiteHeaderProps {
   lang: SiteLang;
@@ -34,7 +33,7 @@ export default function SiteHeader({
     <header className="s-header">
       <div className="s-container s-header-inner">
         <Link
-          href="/login"
+          href={home}
           className="s-logo"
           aria-label="Mitra sign in"
           onClick={() => setOpen(false)}
@@ -62,7 +61,7 @@ export default function SiteHeader({
             {nav.map((item) => (
               <li key={item.href}>
                 <Link
-                  href={item.href}
+                  href={item.href === `${home}/store` ? `https://shop.mitrasolution.com.np${home}/store` : item.href}
                   aria-current={isActive(item.href) ? "page" : undefined}
                   onClick={() => setOpen(false)}
                 >
@@ -72,7 +71,7 @@ export default function SiteHeader({
             ))}
           </ul>
           <div className="s-nav-actions">
-            <StoreQuoteCartLink lang={lang} />
+            <a className="s-btn s-btn-light" href="https://admin.mitrasolution.com.np/login">Staff portal</a>
             <LanguageSwitcher lang={lang} label={labels.language} />
             <Link
               href={cta.href}

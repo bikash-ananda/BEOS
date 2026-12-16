@@ -29,14 +29,6 @@ export async function generateMetadata({ params }: Pick<Props, "params">): Promi
     description: lang === "ne"
       ? "इलेक्ट्रोनिक कम्पोनेन्ट, उपकरण र इन्जिनियरिङ उत्पादनहरूको आधिकारिक स्टोर।"
       : "Shop electronic components, devices and engineering products from MITRA Electronics.",
-    alternates: {
-      canonical: `/${lang}/store`,
-      languages: {
-        en: "/en/store",
-        ne: "/ne/store",
-        "x-default": "/en/store",
-      },
-    },
   };
 }
 

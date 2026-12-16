@@ -14,6 +14,30 @@ import {
   UpdateProductDto,
 } from './dto/product.dto';
 
+type PublicStockSnapshot = {
+  productType: string;
+  reorderLevel: number;
+  stocks?: Array<{ quantity: number }>;
+  reservations?: Array<{ quantity: number }>;
+};
+
+function publicStockAvailability(product: PublicStockSnapshot) {
+  if (product.productType === 'Service' || product.productType === 'Software') {
+    return { stockStatus: 'not_stocked' as const, availableQuantity: null };
+  }
+  const onHand = (product.stocks ?? []).reduce((total, stock) => total + stock.quantity, 0);
+  const reserved = (product.reservations ?? []).reduce((total, reservation) => total + reservation.quantity, 0);
+  const availableQuantity = Math.max(0, onHand - reserved);
+  return {
+    stockStatus: availableQuantity === 0
+      ? ('out_of_stock' as const)
+      : availableQuantity <= product.reorderLevel
+        ? ('low_stock' as const)
+        : ('in_stock' as const),
+    availableQuantity,
+  };
+}
+
 @Injectable()
 export class ProductsService {
   constructor(
@@ -238,6 +262,19 @@ export class ProductsService {
           unitPrice: true,
           currency: true,
           warrantyMonths: true,
+          reorderLevel: true,
+          stocks: {
+            where: { warehouse: { isActive: true } },
+            select: { quantity: true },
+          },
+          reservations: {
+            where: {
+              status: 'ACTIVE',
+              OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+              warehouse: { isActive: true },
+            },
+            select: { quantity: true },
+          },
           updatedAt: true,
         },
         orderBy: { updatedAt: 'desc' },
@@ -247,8 +284,17 @@ export class ProductsService {
       this.prisma.product.count({ where }),
     ]);
     const localizedItems = items.map(
-      ({ nameNe, descriptionNe, categoryNe, ...product }) => ({
+      ({
+        nameNe,
+        descriptionNe,
+        categoryNe,
+        stocks,
+        reservations,
+        reorderLevel,
+        ...product
+      }) => ({
         ...product,
+        ...publicStockAvailability({ productType: product.productType, reorderLevel, stocks, reservations }),
         name: query.lang === 'ne' ? nameNe || product.name : product.name,
         description:
           query.lang === 'ne'
@@ -292,13 +338,27 @@ export class ProductsService {
         unitPrice: true,
         currency: true,
         warrantyMonths: true,
+        reorderLevel: true,
+        stocks: {
+          where: { warehouse: { isActive: true } },
+          select: { quantity: true },
+        },
+        reservations: {
+          where: {
+            status: 'ACTIVE',
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+            warehouse: { isActive: true },
+          },
+          select: { quantity: true },
+        },
         updatedAt: true,
       },
     });
     if (!product) throw new NotFoundException('Product not found');
-    const { nameNe, descriptionNe, categoryNe, ...publicProduct } = product;
+    const { nameNe, descriptionNe, categoryNe, stocks, reservations, reorderLevel, ...publicProduct } = product;
     return {
       ...publicProduct,
+      ...publicStockAvailability({ productType: publicProduct.productType, reorderLevel, stocks, reservations }),
       name: lang === 'ne' ? nameNe || publicProduct.name : publicProduct.name,
       description:
         lang === 'ne'

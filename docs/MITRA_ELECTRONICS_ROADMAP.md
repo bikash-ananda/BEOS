@@ -371,3 +371,17 @@ Next Phase 1 tasks:
 - Storefront product images use direct HTTPS browser requests with `referrerPolicy="no-referrer"`; the API does not proxy or cache images. The API Helmet CSP remains unchanged because API response CSP does not govern the storefront HTML document.
 - External manufacturer resources (datasheets/manuals/pinouts/firmware) are still a remaining catalogue task. The existing local ProductDocument upload path must not be used for public manufacturer material by default; implement a URL-first resource path before declaring catalogue Phase 1 complete.
 - Latest workflow #237 reached all web/API builds and Compose validation, but its required-validation gate failed because API lint reported formatting issues in the stock unit test file. That test file has since been reformatted; subsequent code/migration commits have not yet produced a verified CI run. Do not treat the baseline as green until the latest main SHA passes.
+
+
+### 2026-12-16 — Subdomain implementation on main (verification pending)
+
+- Continued directly on `main`; no new branch or pull request was created.
+- Added a dedicated static-export shop route tree at `/shop/[lang]/...` for the existing catalogue, product detail, checkout, quotation and order-tracking components. The new shop layout has customer navigation, company-site and staff-portal links, English/Nepali switching, and shop-specific metadata.
+- Added shop-specific `robots.txt` and `sitemap.xml`. Checkout, quotation, tracking and query-driven product-detail routes are marked non-indexable; only the catalogue landing routes are included in the shop sitemap.
+- Updated the corporate header so the Products entry opens `shop.mitrasolution.com.np`, the logo returns to the corporate home page, and Staff Portal opens `admin.mitrasolution.com.np/login`.
+- Updated the inner `deploy/Caddyfile`: requests to the shop host are internally mapped to the dedicated static `/shop/[lang]` route tree while preserving browser URLs and same-origin `/api/*`; admin responses receive `X-Robots-Tag: noindex, nofollow`; staff workspace paths on the apex host redirect to the admin host. API requests are handled before shop path rewrites.
+- Updated `deploy/.env.production.example` and `docs/production-deployment.md` for the exact three HTTPS browser origins and additive outer Caddy host blocks for apex, shop, admin and www redirect. No wildcard DNS or public API hostname is introduced.
+- Main implementation commits include `e703cba5` (shop layout), `4d767d50` (shop styling), `844d0937` through `5485115d` (static shop routes and metadata), `d6ceb788` (corporate navigation), `ba2566b2` and `4687aced` (inner Caddy routing), `d7d32fea` (origin example), and `36396ea6` (deployment runbook).
+- **Verification pending:** latest host-routing changes have not yet completed a new CI run. Next verify TypeScript/lint, static export output paths, Caddy configuration syntax, browser navigation, page refresh/deep links, API and Socket.IO routing, language selection, and host-only employee cookies. Correct any failures before deployment.
+- **Not applied:** no DNS records, VPS Caddy configuration, production environment file, firewall, live containers, database, or production data have been changed. The outer host Caddy changes remain an operator/deployment action after verification and explicit deployment approval.
+- Subdomain implementation is therefore **in progress, not production-complete**. Customer authentication, resource-specific staff RBAC and complete commerce launch gates remain separate requirements.

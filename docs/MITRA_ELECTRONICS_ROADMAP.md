@@ -367,3 +367,7 @@ Next Phase 1 tasks:
 - Product detail displays an attribution link with `noopener noreferrer`.
 - Added service tests for the publish provenance gate. Full CI is required to validate schema, migration, API and UI integration before this is accepted.
 - Official source URL and source name are staff-provided provenance, not automated proof of copyright permission. Staff must still confirm manufacturer/authorized-source reuse terms before publishing.
+
+- Storefront product images use direct HTTPS browser requests with `referrerPolicy="no-referrer"`; the API does not proxy or cache images. The API Helmet CSP remains unchanged because API response CSP does not govern the storefront HTML document.
+- External manufacturer resources (datasheets/manuals/pinouts/firmware) are still a remaining catalogue task. The existing local ProductDocument upload path must not be used for public manufacturer material by default; implement a URL-first resource path before declaring catalogue Phase 1 complete.
+- Latest workflow #237 reached all web/API builds and Compose validation, but its required-validation gate failed because API lint reported formatting issues in the stock unit test file. That test file has since been reformatted; subsequent code/migration commits have not yet produced a verified CI run. Do not treat the baseline as green until the latest main SHA passes.

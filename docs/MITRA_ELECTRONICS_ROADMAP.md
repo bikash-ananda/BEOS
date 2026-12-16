@@ -350,7 +350,7 @@ Next Phase 1 tasks:
 
 ### Current immediate status
 - Storage policy and storage-light catalogue design are documented on `main`.
-- Public stock summary, remote image rendering and HTTPS URL validation have been implemented in code, but are not yet accepted as release-ready.
+- Public stock status, remote image rendering and HTTPS URL validation have been implemented in code, but are not yet accepted as release-ready. Exact available quantities are now redacted from public API responses and storefront labels; the UI shows only In stock / Low stock / Out of stock / Available on request.
 - Latest verified CI run before the formatting correction failed only at API lint; API/web type-checks, API/web unit tests, isolated migration/integration tests and production builds passed in that run.
-- API formatting corrections have now been committed to `main`; a new CI result is still pending and must be checked before claiming the baseline is green.
+- API formatting corrections and public stock quantity redaction have now been committed to `main`; a new CI result is still pending and must be checked before claiming the baseline is green.
 - No production VPS, DNS, Caddy, database, upload volume or customer data has been changed by this execution.

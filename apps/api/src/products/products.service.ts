@@ -25,15 +25,22 @@ function publicStockAvailability(product: PublicStockSnapshot) {
   if (product.productType === 'Service' || product.productType === 'Software') {
     return { stockStatus: 'not_stocked' as const, availableQuantity: null };
   }
-  const onHand = (product.stocks ?? []).reduce((total, stock) => total + stock.quantity, 0);
-  const reserved = (product.reservations ?? []).reduce((total, reservation) => total + reservation.quantity, 0);
+  const onHand = (product.stocks ?? []).reduce(
+    (total, stock) => total + stock.quantity,
+    0,
+  );
+  const reserved = (product.reservations ?? []).reduce(
+    (total, reservation) => total + reservation.quantity,
+    0,
+  );
   const availableQuantity = Math.max(0, onHand - reserved);
   return {
-    stockStatus: availableQuantity === 0
-      ? ('out_of_stock' as const)
-      : availableQuantity <= product.reorderLevel
-        ? ('low_stock' as const)
-        : ('in_stock' as const),
+    stockStatus:
+      availableQuantity === 0
+        ? ('out_of_stock' as const)
+        : availableQuantity <= product.reorderLevel
+          ? ('low_stock' as const)
+          : ('in_stock' as const),
     availableQuantity,
   };
 }
@@ -294,7 +301,12 @@ export class ProductsService {
         ...product
       }) => ({
         ...product,
-        ...publicStockAvailability({ productType: product.productType, reorderLevel, stocks, reservations }),
+        ...publicStockAvailability({
+          productType: product.productType,
+          reorderLevel,
+          stocks,
+          reservations,
+        }),
         name: query.lang === 'ne' ? nameNe || product.name : product.name,
         description:
           query.lang === 'ne'
@@ -355,10 +367,23 @@ export class ProductsService {
       },
     });
     if (!product) throw new NotFoundException('Product not found');
-    const { nameNe, descriptionNe, categoryNe, stocks, reservations, reorderLevel, ...publicProduct } = product;
+    const {
+      nameNe,
+      descriptionNe,
+      categoryNe,
+      stocks,
+      reservations,
+      reorderLevel,
+      ...publicProduct
+    } = product;
     return {
       ...publicProduct,
-      ...publicStockAvailability({ productType: publicProduct.productType, reorderLevel, stocks, reservations }),
+      ...publicStockAvailability({
+        productType: publicProduct.productType,
+        reorderLevel,
+        stocks,
+        reservations,
+      }),
       name: lang === 'ne' ? nameNe || publicProduct.name : publicProduct.name,
       description:
         lang === 'ne'

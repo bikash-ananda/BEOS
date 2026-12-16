@@ -7,6 +7,7 @@ import {
   IsObject,
   IsOptional,
   IsString,
+  IsUrl,
   Max,
   MaxLength,
   Min,
@@ -111,7 +112,7 @@ export class CreateProductDto {
   origin?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
   @MaxLength(2000)
   imageUrl?: string;
 
@@ -227,7 +228,7 @@ export class UpdateProductDto {
   origin?: string;
 
   @IsOptional()
-  @IsString()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
   @MaxLength(2000)
   imageUrl?: string;
 

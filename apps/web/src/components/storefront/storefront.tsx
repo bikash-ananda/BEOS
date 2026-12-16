@@ -42,6 +42,7 @@ function StoreProductImage({ product }: { product: StoreProduct }) {
       src={product.imageUrl}
       alt={product.name}
       loading="lazy"
+      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
   );

@@ -23,6 +23,8 @@ interface StoreProduct {
   unitPrice: string | number;
   currency: string;
   warrantyMonths: number | null;
+  stockStatus: "in_stock" | "low_stock" | "out_of_stock" | "not_stocked";
+  availableQuantity: number | null;
 }
 interface StoreProductPage {
   items: StoreProduct[];

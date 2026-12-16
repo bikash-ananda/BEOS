@@ -35,7 +35,7 @@ export default function OrdersWorkspace() {
   });
   const statusMutation = useMutation({
     mutationFn: ({ id, status }: { id: string; status: string }) =>
-      apiFetch<Order>("/orders/" + id + "/status", { method: "PATCH", ...jsonBody({ status }) }),
+      apiFetch<Order>(`/orders/${id}/status`, { method: "PATCH", ...jsonBody({ status }) }),
     onSuccess: async () => {
       toast.success("Order status updated");
       await client.invalidateQueries({ queryKey: ["sales-orders"] });
@@ -44,7 +44,7 @@ export default function OrdersWorkspace() {
   });
   const paymentMutation = useMutation({
     mutationFn: ({ id, providerReference }: { id: string; providerReference: string }) =>
-      apiFetch<Order>("/orders/" + id + "/confirm-payment", { method: "POST", ...jsonBody({ providerReference }) }),
+      apiFetch<Order>(`/orders/${id}/confirm-payment`, { method: "POST", ...jsonBody({ providerReference }) }),
     onSuccess: async () => {
       toast.success("Payment recorded");
       await client.invalidateQueries({ queryKey: ["sales-orders"] });

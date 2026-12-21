@@ -327,7 +327,7 @@ jobs:
           [[ "$postgres_password" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "POSTGRES_PASSWORD must be a 64-character hex secret" >&2; exit 1; }
           [[ "$access_secret" =~ ^[0-9a-fA-F]{64}$ ]] || { echo "AUTH_ACCESS_SECRET must be a 64-character hex secret" >&2; exit 1; }
           [[ "$configured_image_tag" =~ ^[0-9a-f]{40}$ ]] || { echo "BEOS_IMAGE_TAG must be a 40-character commit SHA" >&2; exit 1; }
-          [[ "$web_origin" == https://mitrasolution.com.np ]] || { echo "WEB_ORIGIN must be https://mitrasolution.com.np" >&2; exit 1; }
+          [[ "$web_origin" == "https://mitrasolution.com.np,https://shop.mitrasolution.com.np,https://admin.mitrasolution.com.np" ]] || { echo "WEB_ORIGIN must contain the reviewed apex, shop, and admin origins" >&2; exit 1; }
           [[ "$proxy_hops" == 2 ]] || { echo "TRUST_PROXY_HOPS must be 2 for the configured proxy chain" >&2; exit 1; }
           command -v docker >/dev/null
           command -v git >/dev/null

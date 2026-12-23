@@ -118,14 +118,38 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     key: PERMISSION_KEYS.productsManage,
     description: 'Publish and unpublish products on the public storefront',
   },
-  { key: PERMISSION_KEYS.inventoryRead, description: 'Read warehouse stock and inventory movements' },
-  { key: PERMISSION_KEYS.inventoryWrite, description: 'Receive, reserve and transfer stock' },
-  { key: PERMISSION_KEYS.inventoryManage, description: 'Manage warehouses and stock adjustments' },
-  { key: PERMISSION_KEYS.procurementRead, description: 'Read suppliers and purchase orders' },
-  { key: PERMISSION_KEYS.procurementWrite, description: 'Create suppliers and draft purchase orders' },
-  { key: PERMISSION_KEYS.procurementApprove, description: 'Place and approve purchase orders' },
-  { key: PERMISSION_KEYS.ordersRead, description: 'Read customer sales orders' },
-  { key: PERMISSION_KEYS.ordersManage, description: 'Manage customer order fulfilment status' },
+  {
+    key: PERMISSION_KEYS.inventoryRead,
+    description: 'Read warehouse stock and inventory movements',
+  },
+  {
+    key: PERMISSION_KEYS.inventoryWrite,
+    description: 'Receive, reserve and transfer stock',
+  },
+  {
+    key: PERMISSION_KEYS.inventoryManage,
+    description: 'Manage warehouses and stock adjustments',
+  },
+  {
+    key: PERMISSION_KEYS.procurementRead,
+    description: 'Read suppliers and purchase orders',
+  },
+  {
+    key: PERMISSION_KEYS.procurementWrite,
+    description: 'Create suppliers and draft purchase orders',
+  },
+  {
+    key: PERMISSION_KEYS.procurementApprove,
+    description: 'Place and approve purchase orders',
+  },
+  {
+    key: PERMISSION_KEYS.ordersRead,
+    description: 'Read customer sales orders',
+  },
+  {
+    key: PERMISSION_KEYS.ordersManage,
+    description: 'Manage customer order fulfilment status',
+  },
   {
     key: PERMISSION_KEYS.projectsRead,
     description: 'Read projects you belong to',

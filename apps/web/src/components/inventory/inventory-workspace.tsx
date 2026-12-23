@@ -17,8 +17,8 @@ interface Movement { id: string; type: string; quantity: number; reference: stri
 export default function InventoryWorkspace() {
   const session = useSession();
   const client = useQueryClient();
-  const canRead = session.permissions.includes("products.read");
-  const canWrite = session.permissions.includes("products.write");
+  const canRead = session.permissions.includes("inventory.read");
+  const canWrite = session.permissions.includes("procurement.write");
   const [showSupplier, setShowSupplier] = useState(false);
   const [supplier, setSupplier] = useState({ code: "", name: "", contactName: "", email: "", phone: "", address: "", city: "" });
   const suppliers = useQuery({ queryKey: ["inventory-suppliers"], enabled: canRead, queryFn: () => apiFetch<Supplier[]>("/inventory/suppliers") });

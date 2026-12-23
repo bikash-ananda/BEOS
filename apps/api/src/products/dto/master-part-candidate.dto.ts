@@ -1,7 +1,15 @@
 import { Type } from 'class-transformer';
 import {
-  IsIn, IsInt, IsObject, IsOptional, IsString, IsUrl, Max, MaxLength,
-  Min, MinLength,
+  IsIn,
+  IsInt,
+  IsObject,
+  IsOptional,
+  IsString,
+  IsUrl,
+  Max,
+  MaxLength,
+  Min,
+  MinLength,
 } from 'class-validator';
 
 export class MasterPartCandidateListQueryDto {
@@ -45,49 +53,77 @@ export class MasterPartCandidateListQueryDto {
 }
 
 export class UpsertMasterPartCandidateDto {
-  @IsString() @MinLength(2) @MaxLength(120)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(120)
   manufacturer!: string;
 
-  @IsOptional() @IsString() @MaxLength(120)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
   brand?: string;
 
-  @IsString() @MinLength(1) @MaxLength(120)
+  @IsString()
+  @MinLength(1)
+  @MaxLength(120)
   mpn!: string;
 
-  @IsOptional() @IsString() @MaxLength(120)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
   model?: string;
 
-  @IsString() @MinLength(2) @MaxLength(180)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(180)
   name!: string;
 
-  @IsOptional() @IsString() @MaxLength(5000)
+  @IsOptional()
+  @IsString()
+  @MaxLength(5000)
   description?: string;
 
-  @IsString() @MinLength(2) @MaxLength(100)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(100)
   category!: string;
 
-  @IsOptional() @IsString() @MaxLength(40)
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
   productType?: string;
 
-  @IsOptional() @IsUrl({ protocols: ['https'], require_protocol: true }) @MaxLength(2000)
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(2000)
   imageUrl?: string;
 
-  @IsOptional() @IsUrl({ protocols: ['https'], require_protocol: true }) @MaxLength(2000)
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(2000)
   datasheetUrl?: string;
 
-  @IsOptional() @IsObject()
+  @IsOptional()
+  @IsObject()
   specifications?: Record<string, unknown>;
 
-  @IsString() @MinLength(2) @MaxLength(80)
+  @IsString()
+  @MinLength(2)
+  @MaxLength(80)
   sourceProvider!: string;
 
-  @IsOptional() @IsString() @MaxLength(180)
+  @IsOptional()
+  @IsString()
+  @MaxLength(180)
   sourceRecordId?: string;
 
-  @IsOptional() @IsUrl({ protocols: ['https'], require_protocol: true }) @MaxLength(2000)
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(2000)
   sourceUrl?: string;
 
-  @IsOptional() @IsIn(['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'])
+  @IsOptional()
+  @IsIn(['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'])
   licenceStatus?: 'UNKNOWN' | 'LINK_ONLY' | 'APPROVED' | 'RESTRICTED';
 }
 
@@ -95,7 +131,9 @@ export class ReviewMasterPartCandidateDto {
   @IsIn(['VERIFIED', 'REJECTED'])
   status!: 'VERIFIED' | 'REJECTED';
 
-  @IsOptional() @IsString() @MaxLength(1000)
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
   reviewNotes?: string;
 }
 

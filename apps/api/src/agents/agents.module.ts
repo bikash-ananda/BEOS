@@ -114,6 +114,16 @@ interface AgentBusinessContext {
     orderDate: string;
     items: Array<{ sku: string; productName: string | null; quantity: number }>;
   }>;
+  quotations: Array<{
+    quoteNo: string;
+    customerName: string | null;
+    status: string;
+    currency: string;
+    total: string;
+    validUntil: string | null;
+    createdAt: string;
+    items: Array<{ sku: string | null; description: string; quantity: number; unitPrice: string }>;
+  }>;
   invoices: Array<{
     invoiceNo: string;
     amount: string;
@@ -569,6 +579,7 @@ class AgentsService {
     const context: AgentBusinessContext = {
       projects: [],
       orders: [],
+      quotations: [],
       invoices: [],
       expenses: [],
       enquiries: [],
@@ -712,6 +723,56 @@ class AgentsService {
         currency: order.currency,
         orderDate: order.orderDate.toISOString(),
         items: order.items,
+      }));
+    }
+
+    if (
+      ['sales', 'customer-support'].includes(key) &&
+      user.permissions.includes(PERMISSION_KEYS.quotationsRead)
+    ) {
+      const quotations = await this.prisma.quotation.findMany({
+        orderBy: { createdAt: 'desc' },
+        take: 20,
+        select: {
+          quoteNo: true,
+          status: true,
+          currency: true,
+          total: true,
+          validUntil: true,
+          createdAt: true,
+          customer: {
+            select: {
+              ...(user.permissions.includes(PERMISSION_KEYS.customersRead)
+                ? { name: true }
+                : {}),
+            },
+          },
+          items: {
+            take: 20,
+            select: {
+              sku: true,
+              description: true,
+              quantity: true,
+              unitPrice: true,
+            },
+          },
+        },
+      });
+      context.quotations = quotations.map((quotation) => ({
+        quoteNo: quotation.quoteNo,
+        customerName:
+          'name' in quotation.customer ? quotation.customer.name : null,
+        status: quotation.status,
+        currency: quotation.currency,
+        total: quotation.total.toString(),
+        validUntil: quotation.validUntil?.toISOString() ?? null,
+        createdAt: quotation.createdAt.toISOString(),
+        items: quotation.items.map((item) => ({
+          sku: item.sku,
+          description: item.description,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice.toString(),
+        })),
       }));
     }
 

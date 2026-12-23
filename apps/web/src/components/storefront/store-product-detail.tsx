@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Package, Plus, ShieldCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText, Package, Plus, ShieldCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { apiFetch, jsonBody } from "@/lib/api";
 import { toast } from "sonner";
@@ -22,8 +22,6 @@ interface StoreProduct {
   mpn: string | null;
   origin: string | null;
   imageUrl: string | null;
-  imageSourceName: string | null;
-  imageSourceUrl: string | null;
   imageAttribution: string | null;
   specifications: Record<string, unknown> | null;
   unitPrice: string | number;
@@ -67,6 +65,22 @@ export default function StoreProductDetail({
     queryFn: () =>
       apiFetch<StoreProduct>(
         `/catalogue/products/${encodeURIComponent(slug)}?lang=${lang === "ne" ? "ne" : "en"}`,
+      ),
+  });
+  const productDocuments = useQuery<Array<{
+    id: string;
+    documentType: string;
+    title: string;
+    locale: string;
+    mimeType: string;
+    sizeBytes: number;
+    downloadUrl: string;
+  }>>({
+    queryKey: ["public-product-documents", slug, lang],
+    enabled: Boolean(product.data?.slug),
+    queryFn: () =>
+      apiFetch(
+        `/catalogue/products/${encodeURIComponent(slug)}/documents?lang=${lang === "ne" ? "ne" : "en"}`,
       ),
   });
   const stockLabel =
@@ -170,12 +184,6 @@ export default function StoreProductDetail({
             }).format(Number(item.unitPrice))}
           </strong>
           <p className="store-detail-stock" data-stock={item.stockStatus}>{stockLabel}</p>
-          {item.imageSourceName && item.imageSourceUrl && (
-            <p className="store-detail-source">
-              Image source: <a href={item.imageSourceUrl} target="_blank" rel="noopener noreferrer">{item.imageSourceName}</a>
-              {item.imageAttribution ? ` · ${item.imageAttribution}` : ""}
-            </p>
-          )}
           {item.description && (
             <p className="store-detail-description">{item.description}</p>
           )}
@@ -301,6 +309,28 @@ export default function StoreProductDetail({
                 </div>
               </form>
             </>
+          )}
+        </section>
+      )}
+
+      {(productDocuments.isError || (productDocuments.data?.length ?? 0) > 0) && (
+        <section className="store-specifications" aria-labelledby="store-documents-title">
+          <p className="store-eyebrow">{t("PRODUCT RESOURCES", "उत्पादनसम्बन्धी स्रोत सामग्री")}</p>
+          <h2 id="store-documents-title">{t("Datasheets and documents", "डेटासिट तथा कागजातहरू")}</h2>
+          {productDocuments.isError ? (
+            <p role="status">{t("Product documents are temporarily unavailable.", "उत्पादनका कागजातहरू अहिले उपलब्ध छैनन्।")}</p>
+          ) : (
+            <ul className="store-product-documents">
+              {(productDocuments.data ?? []).map((document) => (
+                <li key={document.id}>
+                  <FileText size={18} aria-hidden="true" />
+                  <a href={document.downloadUrl}>
+                    {document.title}
+                  </a>
+                  <span>{document.documentType.replace(/_/g, " ").toLowerCase()}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       )}

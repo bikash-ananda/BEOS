@@ -80,10 +80,7 @@ describe('Master part candidate workflow', () => {
       product: { findUnique: findProduct },
       $transaction: transaction,
     } as unknown as PrismaService;
-    const service = new ProductsService(
-      prisma,
-      { record } as unknown as AuditService,
-    );
+    const service = new ProductsService(prisma, { record } as unknown as AuditService);
 
     const result = await service.linkMasterPartCandidate(
       reviewer,

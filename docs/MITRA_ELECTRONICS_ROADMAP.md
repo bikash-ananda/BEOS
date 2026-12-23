@@ -620,3 +620,23 @@ Owner decision:
 3. Implement a dry-run importer and review UI using fixtures only, with no external credentials or production data.
 4. Add one provider adapter only after its terms and permissions are approved; then run a cross-category pilot.
 5. Implement staff search/select/link and stock-only receiving workflow, with end-to-end tests.
+
+
+### 2026-12-23 — Master Part Candidate schema, API and staff search/select UI implemented
+
+Implemented on `main`:
+- Prisma `MasterPartCandidate` model and PostgreSQL migration `20261223080000_add_master_part_candidates`.
+- Exact manufacturer + normalized MPN composite uniqueness; provider record identity uniqueness; review status (PENDING/VERIFIED/REJECTED/LINKED); internal provider/source/licence metadata; structured specifications; optional image and datasheet URLs; optional link to the canonical BEOS Product.
+- Staff API:
+  - `GET /api/v1/products/master-library` — paginated search by manufacturer, MPN, model, category and component name.
+  - `POST /api/v1/products/master-library` — protected provider/import upsert endpoint; new or refreshed candidates return to PENDING review.
+  - `PATCH /api/v1/products/master-library/:candidateId/review` — manager-only verify/reject action.
+  - `POST /api/v1/products/master-library/:candidateId/link` — links a VERIFIED candidate to an existing Product.
+- Staff UI route: `/products/master-library`, linked from Product Catalogue. Shows product image preview, manufacturer/MPN, specifications, datasheet/source links, licence/review state, product search/selection and manager review controls.
+- Linking fills only missing identity/technical fields. It does not alter SKU, selling/cost price, stock, reservations, purchase orders or stock ledger. It refuses mismatched manufacturer/MPN. An image is copied into the existing Product image URL only when licence status is APPROVED and a source product URL is present; images are never downloaded to the VPS.
+- Added service tests covering rejection of unverified candidates and ensuring linking does not mutate price or stock data.
+
+Important current boundary:
+- This is the data model, protected API and staff review/search/link workflow. It does **not** yet connect Mouser/DigiKey/TrustedParts, import the first external dataset, or contain 1,000 populated candidates. No provider account, API key, production migration, production deployment, inventory update or public product publication was performed.
+- Existing-product linking is implemented first. Creating a brand-new sellable Product still requires a company SKU and approved price/cost inputs; do not invent these values from a distributor feed.
+- Next gate: validate Prisma schema/migration, API and web type checks, lint, unit/integration tests and production builds in CI. Then implement the first approved provider adapter in read-only/dry-run mode and import a small cross-category pilot.

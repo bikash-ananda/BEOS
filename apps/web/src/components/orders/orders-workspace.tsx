@@ -25,8 +25,8 @@ export default function OrdersWorkspace() {
   const session = useSession();
   const client = useQueryClient();
   const [search, setSearch] = useState("");
-  const canRead = session.permissions.includes("products.read");
-  const canManage = session.permissions.includes("products.manage");
+  const canRead = session.permissions.includes("orders.read");
+  const canManage = session.permissions.includes("orders.manage");
   const canConfirmPayment = session.permissions.includes("accounting.approve");
   const orders = useQuery({
     queryKey: ["sales-orders"],

@@ -247,6 +247,31 @@ export class ProductsService {
     return product;
   }
 
+  async setActive(
+    user: AuthenticatedUser,
+    id: string,
+    isActive: boolean,
+    ip?: string,
+  ) {
+    await this.get(id);
+    const product = await this.prisma.product.update({
+      where: { id },
+      data: {
+        isActive,
+        ...(isActive ? {} : { isPublished: false }),
+      },
+    });
+    await this.audit.record({
+      action: isActive ? 'product.activated' : 'product.deactivated',
+      entityType: 'Product',
+      entityId: id,
+      userId: user.id,
+      ipAddress: ip,
+      metadata: { isActive, unpublishedOnDeactivation: !isActive },
+    });
+    return product;
+  }
+
   async publicList(query: ProductListQueryDto) {
     const search = query.search?.trim();
     const filters: Prisma.ProductWhereInput[] = [];

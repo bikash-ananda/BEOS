@@ -249,3 +249,14 @@
 
 .store-detail-source { margin: .5rem 0 0; color: #718496; font-size: .72rem; line-height: 1.5; overflow-wrap: anywhere; }
 .store-detail-source a { color: #1d6686; text-decoration: underline; text-underline-offset: .15em; }
+
+.store-detail-attribution { margin: .45rem 0 0; color: #718496; font-size: .7rem; line-height: 1.5; }
+.store-product-documents { display: grid; gap: .7rem; margin: 1.2rem 0 0; padding: 0; list-style: none; }
+.store-product-documents li { display: flex; align-items: center; gap: .65rem; border-top: 1px solid #edf1f4; padding: .8rem 0; color: #557084; font-size: .8rem; }
+.store-product-documents li svg { flex: 0 0 auto; color: #1b6685; }
+.store-product-documents li a { color: #1c5873; font-weight: 750; text-decoration: underline; text-underline-offset: .15em; overflow-wrap: anywhere; }
+.store-product-documents li span { margin-left: auto; color: #7b8c9a; font-size: .68rem; text-transform: capitalize; }
+@media (max-width: 520px) {
+  .store-product-documents li { align-items: flex-start; flex-wrap: wrap; }
+  .store-product-documents li span { margin-left: 2rem; }
+}

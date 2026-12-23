@@ -218,6 +218,55 @@ describe('ProductsService', () => {
       stockStatus: 'not_stocked',
     });
   });
+  it('does not expose internal image provenance in the public product detail response', async () => {
+    const findFirst = jest.fn(() =>
+      Promise.resolve({
+        id: 'product-public',
+        sku: 'BE-ESP32-01',
+        name: 'ESP32 Board',
+        nameNe: null,
+        slug: 'esp32-board',
+        description: 'Development board',
+        descriptionNe: null,
+        category: 'Controllers',
+        categoryNe: null,
+        productType: 'Component',
+        brand: 'Espressif',
+        manufacturer: 'Espressif Systems',
+        model: 'ESP32-DevKitC',
+        mpn: 'ESP32-DEVKITC',
+        origin: 'China',
+        imageUrl: 'https://assets.example.test/esp32.jpg',
+        imageAttribution: 'Manufacturer permission',
+        specifications: { voltage: '3.3 V' },
+        unitPrice: '1200',
+        currency: 'NPR',
+        warrantyMonths: 3,
+        reorderLevel: 0,
+        stocks: [],
+        reservations: [],
+      }),
+    );
+    const prisma = {
+      product: { findFirst },
+    } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {} as unknown as AuditService);
+
+    const result = await service.publicGet('esp32-board');
+
+    expect(result).toMatchObject({
+      imageUrl: 'https://assets.example.test/esp32.jpg',
+      imageAttribution: 'Manufacturer permission',
+    });
+    expect(result).not.toHaveProperty('imageSourceName');
+    expect(result).not.toHaveProperty('imageSourceUrl');
+    const args = findFirst.mock.calls[0]?.[0] as {
+      select: Record<string, unknown>;
+    };
+    expect(args.select).not.toHaveProperty('imageSourceName');
+    expect(args.select).not.toHaveProperty('imageSourceUrl');
+  });
+
   it('blocks publishing an image without recorded source provenance', async () => {
     const findUnique = jest.fn(() =>
       Promise.resolve({

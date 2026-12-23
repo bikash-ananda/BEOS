@@ -219,8 +219,9 @@ describe('ProductsService', () => {
     });
   });
   it('does not expose internal image provenance in the public product detail response', async () => {
-    const findFirst = jest.fn(() =>
-      Promise.resolve({
+    const findFirst = jest.fn((...args: unknown[]) => {
+      void args;
+      return Promise.resolve({
         id: 'product-public',
         sku: 'BE-ESP32-01',
         name: 'ESP32 Board',
@@ -245,8 +246,8 @@ describe('ProductsService', () => {
         reorderLevel: 0,
         stocks: [],
         reservations: [],
-      }),
-    );
+      });
+    });
     const prisma = {
       product: { findFirst },
     } as unknown as PrismaService;

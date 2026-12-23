@@ -442,3 +442,50 @@ Roll out AI in stages: (1) read-only, source-grounded product/datasheet answers;
 ### Safety and deployment boundary
 
 This audit and documentation update did not change production services, DNS, Caddy, environment secrets, live database records, payment providers, customer communications, or production deployment. All future implementation remains directly on main; use additive migrations and existing BEOS modules. Production deployment, production migrations, live payment activation, supplier purchases, and external customer messaging require separate explicit authorization.
+
+### 2026-12-23 — 1,000+ component catalogue and fast stock-entry requirement
+
+Owner requirement:
+- Mitra must be able to display and maintain a catalogue of at least 1,000 electronic components, with product images and complete, useful technical/commercial details.
+- Staff must be able to add newly received stock quickly without manually rebuilding the product record each time.
+
+Approved implementation direction (extend the existing Product and Inventory/Procurement domains; do not create parallel catalogues or stock tables):
+
+1. **Bulk catalogue onboarding**
+   - Support validated CSV/XLSX import using a downloadable template, column mapping, preview, row-level errors, duplicate detection, and a final staff confirmation before records are written.
+   - Match existing products using SKU first, then manufacturer + MPN/model; never silently overwrite a different product.
+   - Allow draft catalogue records with incomplete fields, but block publication until required identity, image/source, and category-specific technical fields are reviewed.
+   - Support staged batches, resumable processing, import history, and audit records so 1,000+ rows do not require one-at-a-time entry.
+2. **Image and document library**
+   - Support multiple product images, primary image selection, thumbnails, and datasheet/manual/pinout links or controlled uploads.
+   - Prefer manufacturer-authorized assets, official product pages, and supplier-provided media with recorded source/provenance and usage rights. Do not bulk-copy arbitrary web images or present a visually similar component as the exact part.
+   - Preserve source URL, attribution/licence status, verification status, and reviewer; show a clear placeholder where a verified image is not yet available.
+3. **Complete, category-aware product data**
+   - Reuse existing bilingual name/description, SKU, brand, manufacturer, model, MPN, origin, image, JSON specifications, unit, price, currency, warranty, and document relations.
+   - Add category-specific field templates and validation for boards, sensors, ICs, passives, power devices, motors/drivers, batteries, connectors, tools, and instruments. Preserve exact part numbers, units, tolerances, ratings, package, pinout/interface, operating limits, and manufacturer revision where available.
+   - Distinguish manufacturer-confirmed facts, supplier-provided data, staff-verified details, and unverified/imported claims. Missing values remain unknown; never infer electrical ratings from an image or product name.
+4. **Fast stock receiving**
+   - Separate the reusable product master record from each stock receipt. Receiving existing stock must not create a duplicate product.
+   - Provide a quick receive flow: scan/search SKU or MPN → select existing product → choose warehouse/bin → enter received quantity and unit cost → supplier/reference and received date → confirm.
+   - Support bulk receiving from a purchase-order delivery or CSV/XLSX, barcode/QR scanning where available, and an explicit “create draft product” path for genuinely new items.
+   - Update on-hand/available/incoming quantities only through the existing auditable stock ledger and receiving workflow. Preserve damaged, quarantined, reserved, and available quantities separately where supported.
+5. **Staff usability and safeguards**
+   - Provide searchable/filterable catalogue with image thumbnails, category, SKU/MPN, stock status, and low-stock indicators; product detail should expose full technical information and documents.
+   - Add duplicate warnings, unit validation, negative/invalid quantity protection, permission checks, and a preview/confirmation step for bulk changes.
+   - Public catalogue must show only approved/published fields and must never expose cost price, supplier terms, internal bin locations, or unverified claims.
+
+Acceptance gates:
+- Import at least 1,000 representative product rows in an isolated test environment with images/source references and category-specific specifications; report accepted, duplicate, and rejected rows.
+- Demonstrate that re-importing the same file is idempotent and does not duplicate products or stock.
+- Receive stock for existing products in a small number of steps; verify stock ledger, warehouse balances, and audit history.
+- Verify product images and datasheets open correctly, source/provenance is visible to staff, and public DTOs remain redacted.
+- Test permissions, malformed files, duplicate MPN/SKU, missing images, invalid units/ratings, and partial import recovery.
+
+Execution order:
+- First inspect the current staff product editor, media/document schema, inventory receiving UI/API, and import/export libraries already present in the repo.
+- Then implement the import preview/validation pipeline and category templates; do not begin by inserting a large unverified product dump.
+- Implement image provenance and staff media review before any automated image enrichment.
+- Complete quick stock receiving on top of the existing purchase-order/receiving/stock-ledger flow.
+- Build a curated, source-grounded initial catalogue of 1,000+ parts after the import pipeline passes acceptance tests.
+
+This is a catalogue and stock-management requirement, not authorization to purchase inventory, scrape copyrighted image collections, change production stock, or deploy to production.

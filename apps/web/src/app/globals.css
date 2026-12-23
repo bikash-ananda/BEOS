@@ -2357,3 +2357,41 @@ a {
   .project-portfolio-metric { padding: .65rem; }
   .project-portfolio-metric > small { font-size: .72rem; }
 }
+
+
+/* Manufacturer master part library */
+.products-heading-actions { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.master-library-back { display: inline-flex; align-items: center; gap: .45rem; border: 1px solid var(--line, #d9e2ec); border-radius: 10px; padding: .7rem .9rem; color: var(--foreground, #172b3a); text-decoration: none; font-weight: 600; }
+.master-part-list { display: grid; gap: 1rem; padding: 1rem; }
+.master-part-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1.1rem; padding: 1rem; border: 1px solid var(--line, #d9e2ec); border-radius: 14px; background: var(--surface, #fff); }
+.master-part-visual { min-height: 140px; display: grid; place-items: center; border-radius: 10px; background: #f3f6f9; overflow: hidden; }
+.master-part-visual img { width: 100%; height: 150px; object-fit: contain; }
+.master-part-no-image { color: #718096; font-size: .82rem; text-align: center; padding: .75rem; }
+.master-part-content { min-width: 0; display: grid; gap: .65rem; }
+.master-part-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.master-part-heading h3 { margin: 0; font-size: 1.05rem; }
+.master-part-heading p, .master-part-content > p { margin: .2rem 0 0; color: var(--muted, #64748b); }
+.master-part-mpn { color: var(--foreground, #172b3a) !important; }
+.master-part-specs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin: 0; }
+.master-part-specs div { min-width: 0; padding: .5rem; border-radius: 8px; background: var(--surface-muted, #f5f7fa); }
+.master-part-specs dt { color: var(--muted, #64748b); font-size: .72rem; text-transform: capitalize; }
+.master-part-specs dd { margin: .15rem 0 0; font-size: .84rem; overflow-wrap: anywhere; }
+.master-part-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; color: var(--muted, #64748b); font-size: .78rem; }
+.master-part-meta a { display: inline-flex; align-items: center; gap: .25rem; }
+.master-part-review-note { padding: .55rem .7rem; border-left: 3px solid #d69e2e; background: #fffaf0; }
+.master-part-link-row { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(200px, 1fr) auto; gap: .65rem; align-items: end; padding-top: .5rem; border-top: 1px solid var(--line, #d9e2ec); }
+.master-part-link-row label { display: grid; gap: .3rem; font-size: .8rem; font-weight: 600; }
+.master-part-link-row input, .master-part-link-row select { width: 100%; min-width: 0; border: 1px solid var(--line, #d9e2ec); border-radius: 8px; padding: .65rem; background: var(--surface, #fff); color: inherit; }
+.master-part-linked { display: inline-flex; align-items: center; gap: .4rem; color: #23734d !important; }
+.master-part-empty { padding: 3rem 1rem; text-align: center; }
+.master-part-empty h3 { margin: 0 0 .5rem; }
+.master-part-empty p { max-width: 38rem; margin: 0 auto; color: var(--muted, #64748b); }
+@media (max-width: 760px) {
+  .master-part-card { grid-template-columns: 1fr; }
+  .master-part-visual { min-height: 120px; }
+  .master-part-visual img { height: 130px; }
+  .master-part-specs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .master-part-link-row { grid-template-columns: 1fr; }
+  .master-part-heading { flex-direction: column; }
+  .products-heading-actions { width: 100%; }
+}

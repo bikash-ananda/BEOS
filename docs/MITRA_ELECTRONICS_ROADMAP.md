@@ -385,3 +385,60 @@ Next Phase 1 tasks:
 - **Verification pending:** latest host-routing changes have not yet completed a new CI run. Next verify TypeScript/lint, static export output paths, Caddy configuration syntax, browser navigation, page refresh/deep links, API and Socket.IO routing, language selection, and host-only employee cookies. Correct any failures before deployment.
 - **Not applied:** no DNS records, VPS Caddy configuration, production environment file, firewall, live containers, database, or production data have been changed. The outer host Caddy changes remain an operator/deployment action after verification and explicit deployment approval.
 - Subdomain implementation is therefore **in progress, not production-complete**. Customer authentication, resource-specific staff RBAC and complete commerce launch gates remain separate requirements.
+
+
+## 2026-12-23 — Owner direction and current-main implementation audit
+
+### Approved product direction
+
+Mitra Solution is to become an **AI Agents-powered Electronics R&D Procurement Marketplace** for Nepal, operated as a company-owned single-vendor store inside BEOS. The approved AI roles are Sales, Engineering/Product Discovery, BOM, Inventory Read, Pricing/Quotation Drafting, Procurement Research, Order Support, Customer Support, and SEO/Knowledge assistance. Implement them as bounded roles under one permission-aware orchestrator, not as separate backends or duplicate data stores.
+
+Roll out AI in stages: (1) read-only, source-grounded product/datasheet answers; (2) inventory-aware recommendations and BOM drafts; (3) RFQ/quotation drafts using approved prices and policies, with staff approval before sending; (4) order-support actions through existing authorized commerce APIs; (5) further operational automation only with idempotency, audit, limits, and explicit approval. Never let AI invent price, stock, technical ratings, compatibility, lead times, delivery promises, or payment status. No autonomous discounts, purchases, refunds, payment confirmations, or contractual/customer commitments without authorization.
+
+### Audit evidence — repository head
+
+- Audited canonical repository bikash-ananda/BEOS, branch main, head 7cb88a20fc5c960bf8c4de27b06e0c62795bae35 before this documentation update.
+- Latest GitHub Actions run associated with that head: run 51215900894, workflow “Deploy MITRA to production”. The validate job passed; build and deploy were skipped. The commit also reports a failing external Vercel status context. Therefore this run does **not** prove a new production deployment or a green Vercel deployment.
+- Existing modules are registered in apps/api/src/app.module.ts: Products, Quotations, Inventory, Orders, Customers, Enquiries, and PublicChat. Reuse these; do not recreate them.
+- Existing PublicChat is a public knowledge assistant using a local MCP bridge for search_public_company_knowledge. Its system policy explicitly prevents final price/availability claims and directs pricing or project decisions to a human/WhatsApp handoff. It is not yet a transactional sales/engineering/procurement agent system; no dedicated agent orchestrator is registered in the API module list.
+
+### Verified existing capability and gaps
+
+**Catalogue**
+- Product model and DTOs already include bilingual name/description, SKU, category/type, brand/manufacturer/model/MPN, origin/source, HTTPS image URL and provenance, structured specifications, unit/cost price, currency, warranty, publication state, and stock/product-document relations.
+- Public catalogue endpoints exist. Product document handling exists for controlled uploaded files; the roadmap's URL-first external manufacturer-resource path (datasheets/manuals/pinouts/firmware) remains outstanding.
+- Catalogue Phase 1 remains **in progress/unverified** until the complete staff/public workflow, external resources, authorization/privacy tests, and current-head CI acceptance pass.
+
+**Inventory and procurement**
+- Existing Prisma models and API include suppliers, supplier-product links, warehouses, purchase orders/items, receiving, stock ledger/movements, reservations, transfers, and reorder alerts. This is substantial implementation to audit and harden, not a greenfield gap.
+- Current inventory controller class is guarded by products.read; its supplier, purchase-order, stock-ledger, transfer and warehouse GET routes therefore share a broad product-read permission. This permission also reaches roles that need catalogue access but should not automatically see supplier/procurement internals. Introduce appropriately scoped inventory/procurement read permissions and test role separation before operational use.
+- Stock reservation, purchase receiving, transfers and adjustments require end-to-end reconciliation, concurrency, audit, and authorization tests before Phase 2 can be accepted.
+
+**Customer, RFQ and quotations**
+- Public enquiry intake exists; staff quotation APIs support draft, submit, approve/reject, mark-sent, and staff-recorded accept/decline transitions.
+- The inspected quotation controller is employee-permission protected. A customer-facing quotation review/acceptance portal and customer authentication/account boundary were not found in the inspected customer/store routes. Confirm route coverage in the full UI audit and add a customer-safe workflow without exposing employee workspace permissions.
+- Quotation conversion into an order must be implemented/verified without re-keying prices or customer details.
+
+**Storefront, checkout and orders**
+- A bilingual storefront, product detail, cart and checkout UI exist. Public checkout endpoint POST /public/orders exists and recalculates unit prices from active/published database products; it supports NPR only and creates order/payment records with a stock reservation in a serializable transaction.
+- Checkout currently hardcodes tax and shipping to zero. The customer-facing page calls its totals estimates and says stock/delivery will be reviewed by staff; this is an order-request workflow, not yet a fully priced/fulfilled online purchase.
+- Server checkout accepts only COD and BANK_TRANSFER. eSewa, Khalti and Fonepay are disabled in the UI; no verified live gateway integration or signed provider callback was established by this audit.
+- Public order tracking uses order number plus customer email. No customer account portal was found in the inspected routes.
+- Staff order listing is protected by products.read and returns customer contact details and payment records. This is too broad: add dedicated order-read/manage permissions and verify staff-role isolation.
+- Manual payment confirmation accepts a staff-supplied provider reference; it must not be confused with gateway verification. Payment provider callbacks, reconciliation, invoices, shipping charges/zones, fulfilment and refund workflows remain launch gates.
+
+### Priority gap register and execution order
+
+1. **P0 — Baseline and release evidence:** resolve the failing Vercel status or document whether Vercel is an obsolete/unused integration; ensure the current main validation/build checks are green. Do not treat a skipped deploy as a deployment.
+2. **P0 — Security/RBAC:** narrow inventory/procurement and order read permissions; add role tests proving sales, storekeeper, accountant and admin see only their required records.
+3. **P0 — Catalogue exit gate:** finish URL-first public manufacturer resources, product detail technical content, source verification, public DTO redaction and staff publication workflow; run API/UI tests.
+4. **P1 — Inventory acceptance:** verify receiving, reservations, transfers, stock ledger reconciliation, expiry/release, concurrent checkout, and audit evidence using isolated test data.
+5. **P1 — Customer/RFQ/quotation:** complete customer-safe enquiry and quotation review/acceptance, approval, and quotation-to-order conversion.
+6. **P1 — Checkout correctness:** define Nepal tax treatment, delivery zones/charges, stock/backorder policy, customer consent and order confirmation semantics; retain COD/bank transfer until merchant gateway onboarding and callback verification are complete.
+7. **P1 — Agentic AI foundations:** define agent registry, orchestrator contract, tool permissions, evidence/provenance, durable task/audit records, approval queue, retries/idempotency, and model-provider abstraction. Start read-only against verified catalogue/knowledge data; add stock and quotation tools only after their phase gates pass.
+8. **P2 — Sales agents:** implement Sales + Engineering/Product Discovery + BOM agents, then quotation drafting and customer support, with human approval before any external commitment.
+9. **P2 — Launch hardening:** security/privacy review, browser UAT, accessibility/performance, accounting/tax review, restore rehearsal, monitoring, rollback, and explicit production launch authorization.
+
+### Safety and deployment boundary
+
+This audit and documentation update did not change production services, DNS, Caddy, environment secrets, live database records, payment providers, customer communications, or production deployment. All future implementation remains directly on main; use additive migrations and existing BEOS modules. Production deployment, production migrations, live payment activation, supplier purchases, and external customer messaging require separate explicit authorization.

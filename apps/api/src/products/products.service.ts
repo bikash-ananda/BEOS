@@ -8,7 +8,11 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateProductSpecifications } from './product-specifications';
-import { ReviewMasterPartCandidateDto, UpsertMasterPartCandidateDto } from './dto/master-part-candidate.dto';
+import {
+  ReviewMasterPartCandidateDto,
+  UpsertMasterPartCandidateDto,
+  MasterPartCandidateListQueryDto,
+} from './dto/master-part-candidate.dto';
 import {
   CreateProductDto,
   ProductListQueryDto,
@@ -433,17 +437,26 @@ export class ProductsService {
     input: UpsertMasterPartCandidateDto,
     ip?: string,
   ) {
-    const normalize = (value: string) => value.trim().toLocaleUpperCase().replace(/\\s+/g, '');
+    const normalize = (value: string) =>
+      value.trim().toLocaleUpperCase().replace(/\s+/g, '');
     const manufacturerNormalized = normalize(input.manufacturer);
     const mpnNormalized = normalize(input.mpn);
+    const uniqueKey = {
+      manufacturerNormalized_mpnNormalized: {
+        manufacturerNormalized,
+        mpnNormalized,
+      },
+    };
     const existing = await this.prisma.masterPartCandidate.findUnique({
-      where: { manufacturerNormalized_mpnNormalized: { manufacturerNormalized, mpnNormalized } },
+      where: uniqueKey,
     });
     if (existing?.verificationStatus === 'LINKED') {
-      throw new ConflictException('This master part is already linked; create a reviewed revision rather than overwriting linked catalogue data');
+      throw new ConflictException(
+        'This master part is already linked; create a reviewed revision rather than overwriting linked catalogue data',
+      );
     }
     const candidate = await this.prisma.masterPartCandidate.upsert({
-      where: { manufacturerNormalized_mpnNormalized: { manufacturerNormalized, mpnNormalized } },
+      where: uniqueKey,
       create: {
         ...input,
         manufacturer: input.manufacturer.trim(),
@@ -456,20 +469,32 @@ export class ProductsService {
         sourceProvider: input.sourceProvider.trim(),
         licenceStatus: input.licenceStatus ?? 'UNKNOWN',
         verificationStatus: 'PENDING',
-        specifications: input.specifications as Prisma.InputJsonValue | undefined,
+        specifications: input.specifications as
+          | Prisma.InputJsonValue
+          | undefined,
       },
       update: {
         ...(input.brand !== undefined ? { brand: input.brand } : {}),
         ...(input.model !== undefined ? { model: input.model } : {}),
         name: input.name.trim(),
-        ...(input.description !== undefined ? { description: input.description } : {}),
+        ...(input.description !== undefined
+          ? { description: input.description }
+          : {}),
         category: input.category.trim(),
         productType: input.productType ?? 'Component',
         ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-        ...(input.datasheetUrl !== undefined ? { datasheetUrl: input.datasheetUrl } : {}),
-        ...(input.specifications !== undefined ? { specifications: input.specifications as Prisma.InputJsonValue } : {}),
+        ...(input.datasheetUrl !== undefined
+          ? { datasheetUrl: input.datasheetUrl }
+          : {}),
+        ...(input.specifications !== undefined
+          ? {
+              specifications: input.specifications as Prisma.InputJsonValue,
+            }
+          : {}),
         sourceProvider: input.sourceProvider.trim(),
-        ...(input.sourceRecordId !== undefined ? { sourceRecordId: input.sourceRecordId } : {}),
+        ...(input.sourceRecordId !== undefined
+          ? { sourceRecordId: input.sourceRecordId }
+          : {}),
         ...(input.sourceUrl !== undefined ? { sourceUrl: input.sourceUrl } : {}),
         licenceStatus: input.licenceStatus ?? 'UNKNOWN',
         verificationStatus: 'PENDING',
@@ -477,14 +502,23 @@ export class ProductsService {
       },
     });
     await this.audit.record({
-      action: existing ? 'product.master_part_refreshed' : 'product.master_part_imported',
+      action: existing
+        ? 'product.master_part_refreshed'
+        : 'product.master_part_imported',
       entityType: 'MasterPartCandidate',
       entityId: candidate.id,
       userId: user.id,
       ipAddress: ip,
-      metadata: { manufacturer: candidate.manufacturer, mpn: candidate.mpn, provider: candidate.sourceProvider },
+      metadata: {
+        manufacturer: candidate.manufacturer,
+        mpn: candidate.mpn,
+        provider: candidate.sourceProvider,
+      },
     });
-    return { id: candidate.id, verificationStatus: candidate.verificationStatus };
+    return {
+      id: candidate.id,
+      verificationStatus: candidate.verificationStatus,
+    };
   }
 
   async reviewMasterPartCandidate(
@@ -493,18 +527,30 @@ export class ProductsService {
     input: ReviewMasterPartCandidateDto,
     ip?: string,
   ) {
-    const existing = await this.prisma.masterPartCandidate.findUnique({ where: { id: candidateId } });
-    if (!existing) throw new NotFoundException('Master part candidate not found');
+    const existing = await this.prisma.masterPartCandidate.findUnique({
+      where: { id: candidateId },
+    });
+    if (!existing) {
+      throw new NotFoundException('Master part candidate not found');
+    }
     if (existing.verificationStatus === 'LINKED') {
-      throw new ConflictException('Linked master part candidates cannot be re-reviewed in place');
+      throw new ConflictException(
+        'Linked master part candidates cannot be re-reviewed in place',
+      );
     }
     const candidate = await this.prisma.masterPartCandidate.update({
       where: { id: candidateId },
-      data: { verificationStatus: input.status, reviewNotes: input.reviewNotes?.trim() || null },
+      data: {
+        verificationStatus: input.status,
+        reviewNotes: input.reviewNotes?.trim() || null,
+      },
       select: { id: true, verificationStatus: true, reviewNotes: true },
     });
     await this.audit.record({
-      action: input.status === 'VERIFIED' ? 'product.master_part_verified' : 'product.master_part_rejected',
+      action:
+        input.status === 'VERIFIED'
+          ? 'product.master_part_verified'
+          : 'product.master_part_rejected',
       entityType: 'MasterPartCandidate',
       entityId: candidateId,
       userId: user.id,
@@ -514,34 +560,71 @@ export class ProductsService {
     return candidate;
   }
 
-  async listMasterPartCandidates(query: import('./dto/master-part-candidate.dto').MasterPartCandidateListQueryDto) {
+  async listMasterPartCandidates(query: MasterPartCandidateListQueryDto) {
     const search = query.search?.trim();
     const where: Prisma.MasterPartCandidateWhereInput = {
-      ...(query.category ? { category: { contains: query.category, mode: 'insensitive' } } : {}),
-      ...(query.manufacturer ? { manufacturer: { contains: query.manufacturer, mode: 'insensitive' } } : {}),
-      ...(query.provider ? { sourceProvider: { contains: query.provider, mode: 'insensitive' } } : {}),
-      ...(query.status ? { verificationStatus: query.status } : { verificationStatus: { in: ['PENDING', 'VERIFIED', 'LINKED'] } }),
-      ...(search ? {
-        OR: [
-          { name: { contains: search, mode: 'insensitive' } },
-          { manufacturer: { contains: search, mode: 'insensitive' } },
-          { brand: { contains: search, mode: 'insensitive' } },
-          { mpn: { contains: search, mode: 'insensitive' } },
-          { model: { contains: search, mode: 'insensitive' } },
-          { category: { contains: search, mode: 'insensitive' } },
-        ],
-      } : {}),
+      ...(query.category
+        ? { category: { contains: query.category, mode: 'insensitive' } }
+        : {}),
+      ...(query.manufacturer
+        ? {
+            manufacturer: {
+              contains: query.manufacturer,
+              mode: 'insensitive',
+            },
+          }
+        : {}),
+      ...(query.provider
+        ? {
+            sourceProvider: {
+              contains: query.provider,
+              mode: 'insensitive',
+            },
+          }
+        : {}),
+      ...(query.status
+        ? { verificationStatus: query.status }
+        : {
+            verificationStatus: { in: ['PENDING', 'VERIFIED', 'LINKED'] },
+          }),
+      ...(search
+        ? {
+            OR: [
+              { name: { contains: search, mode: 'insensitive' } },
+              { manufacturer: { contains: search, mode: 'insensitive' } },
+              { brand: { contains: search, mode: 'insensitive' } },
+              { mpn: { contains: search, mode: 'insensitive' } },
+              { model: { contains: search, mode: 'insensitive' } },
+              { category: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
     };
     const [items, total] = await this.prisma.$transaction([
       this.prisma.masterPartCandidate.findMany({
         where,
         select: {
-          id: true, manufacturer: true, brand: true, mpn: true, model: true,
-          name: true, description: true, category: true, productType: true,
-          imageUrl: true, datasheetUrl: true, specifications: true,
-          sourceProvider: true, sourceRecordId: true, sourceUrl: true,
-          licenceStatus: true, verificationStatus: true, reviewNotes: true,
-          linkedProductId: true, createdAt: true, updatedAt: true,
+          id: true,
+          manufacturer: true,
+          brand: true,
+          mpn: true,
+          model: true,
+          name: true,
+          description: true,
+          category: true,
+          productType: true,
+          imageUrl: true,
+          datasheetUrl: true,
+          specifications: true,
+          sourceProvider: true,
+          sourceRecordId: true,
+          sourceUrl: true,
+          licenceStatus: true,
+          verificationStatus: true,
+          reviewNotes: true,
+          linkedProductId: true,
+          createdAt: true,
+          updatedAt: true,
         },
         orderBy: [{ manufacturer: 'asc' }, { mpn: 'asc' }],
         skip: (query.page - 1) * query.limit,
@@ -561,40 +644,65 @@ export class ProductsService {
     const candidate = await this.prisma.masterPartCandidate.findUnique({
       where: { id: candidateId },
     });
-    if (!candidate) throw new NotFoundException('Master part candidate not found');
-    if (candidate.verificationStatus !== 'VERIFIED') {
-      throw new ConflictException('Only verified master part candidates can be linked');
+    if (!candidate) {
+      throw new NotFoundException('Master part candidate not found');
     }
-    const product = await this.prisma.product.findUnique({ where: { id: productId } });
+    if (candidate.verificationStatus !== 'VERIFIED') {
+      throw new ConflictException(
+        'Only verified master part candidates can be linked',
+      );
+    }
+    const product = await this.prisma.product.findUnique({
+      where: { id: productId },
+    });
     if (!product) throw new NotFoundException('Product not found');
     if (candidate.linkedProductId && candidate.linkedProductId !== productId) {
-      throw new ConflictException('This master part is already linked to another product');
+      throw new ConflictException(
+        'This master part is already linked to another product',
+      );
     }
-    const normalize = (value: string) => value.trim().toLocaleLowerCase().replace(/\\s+/g, '');
+    const normalize = (value: string) =>
+      value.trim().toLocaleLowerCase().replace(/\s+/g, '');
     if (product.mpn && normalize(product.mpn) !== normalize(candidate.mpn)) {
-      throw new ConflictException('The selected product has a different MPN; variant mismatch prevented');
+      throw new ConflictException(
+        'The selected product has a different MPN; variant mismatch prevented',
+      );
     }
-    if (product.manufacturer && normalize(product.manufacturer) !== normalize(candidate.manufacturer)) {
-      throw new ConflictException('The selected product has a different manufacturer');
+    if (
+      product.manufacturer &&
+      normalize(product.manufacturer) !== normalize(candidate.manufacturer)
+    ) {
+      throw new ConflictException(
+        'The selected product has a different manufacturer',
+      );
     }
 
-    const imageAllowed = candidate.licenceStatus === 'APPROVED' && !!candidate.imageUrl && !!candidate.sourceUrl;
+    const imageAllowed =
+      candidate.licenceStatus === 'APPROVED' &&
+      !!candidate.imageUrl &&
+      !!candidate.sourceUrl;
     const updateData: Prisma.ProductUpdateInput = {
       ...(product.manufacturer ? {} : { manufacturer: candidate.manufacturer }),
       ...(product.brand || !candidate.brand ? {} : { brand: candidate.brand }),
       ...(product.mpn ? {} : { mpn: candidate.mpn }),
       ...(product.model || !candidate.model ? {} : { model: candidate.model }),
-      ...(product.description || !candidate.description ? {} : { description: candidate.description }),
-      ...(product.imageUrl || !imageAllowed ? {} : {
-        imageUrl: candidate.imageUrl,
-        imageSourceName: candidate.manufacturer,
-        imageSourceUrl: candidate.sourceUrl,
-        imageSourceVerifiedAt: null,
-        isPublished: false,
-      }),
-      ...(product.specifications ? {} : candidate.specifications
-        ? { specifications: candidate.specifications as Prisma.InputJsonValue }
-        : {}),
+      ...(product.description || !candidate.description
+        ? {}
+        : { description: candidate.description }),
+      ...(product.imageUrl || !imageAllowed
+        ? {}
+        : {
+            imageUrl: candidate.imageUrl,
+            imageSourceName: candidate.manufacturer,
+            imageSourceUrl: candidate.sourceUrl,
+            imageSourceVerifiedAt: null,
+            isPublished: false,
+          }),
+      ...(product.specifications
+        ? {}
+        : candidate.specifications
+          ? { specifications: candidate.specifications }
+          : {}),
     };
 
     await this.prisma.$transaction(async (tx) => {
@@ -610,9 +718,17 @@ export class ProductsService {
       entityId: candidateId,
       userId: user.id,
       ipAddress: ip,
-      metadata: { productId, manufacturer: candidate.manufacturer, mpn: candidate.mpn },
+      metadata: {
+        productId,
+        manufacturer: candidate.manufacturer,
+        mpn: candidate.mpn,
+      },
     });
-    return { candidateId, productId, imageApplied: imageAllowed && !product.imageUrl };
+    return {
+      candidateId,
+      productId,
+      imageApplied: imageAllowed && !product.imageUrl,
+    };
   }
 
   private makeSlug(value: string, suffix: string) {

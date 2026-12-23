@@ -68,6 +68,7 @@ export class ProductsService {
               { brand: { contains: search, mode: 'insensitive' } },
               { manufacturer: { contains: search, mode: 'insensitive' } },
               { model: { contains: search, mode: 'insensitive' } },
+              { mpn: { contains: search, mode: 'insensitive' } },
             ],
           }
         : {}),

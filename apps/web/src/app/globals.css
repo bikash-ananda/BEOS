@@ -2395,3 +2395,5 @@ a {
   .master-part-heading { flex-direction: column; }
   .products-heading-actions { width: 100%; }
 }
+
+.master-part-review-actions { display: flex; flex-wrap: wrap; gap: .55rem; }

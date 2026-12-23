@@ -121,7 +121,8 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
   },
   {
     key: PERMISSION_KEYS.productsCatalogueManage,
-    description: 'Publish, unpublish, activate and remove products from the public catalogue',
+    description:
+      'Publish, unpublish, activate and remove products from the public catalogue',
   },
   {
     key: PERMISSION_KEYS.inventoryRead,

@@ -119,7 +119,7 @@ export class ProductsController {
   }
 
   @Patch(':id/active')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @RequirePermissions(PERMISSION_KEYS.productsCatalogueManage)
   setActive(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
@@ -130,7 +130,7 @@ export class ProductsController {
   }
 
   @Post(':id/publish')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @RequirePermissions(PERMISSION_KEYS.productsCatalogueManage)
   publish(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
@@ -140,7 +140,7 @@ export class ProductsController {
   }
 
   @Post(':id/unpublish')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @RequirePermissions(PERMISSION_KEYS.productsCatalogueManage)
   unpublish(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,

@@ -23,7 +23,7 @@ interface StoreProduct {
   unitPrice: string | number;
   currency: string;
   warrantyMonths: number | null;
-  stockStatus: "in_stock" | "low_stock" | "out_of_stock" | "not_stocked";
+  stockStatus: "in_stock" | "out_of_stock" | "not_stocked";
 }
 interface StoreProductPage {
   items: StoreProduct[];
@@ -68,7 +68,6 @@ export default function Storefront({ lang }: { lang: string }) {
   const stockLabel = (product: StoreProduct) => {
     if (product.stockStatus === "not_stocked") return t("Available on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्");
     if (product.stockStatus === "out_of_stock") return t("Out of stock", "स्टकमा छैन");
-    if (product.stockStatus === "low_stock") return t("Low stock", "स्टक कम छ");
     return t("In stock", "स्टकमा उपलब्ध");
   };
 
@@ -126,7 +125,7 @@ export default function Storefront({ lang }: { lang: string }) {
                     </div>
                   </Link>
                   <div className="store-product-actions">
-                    <button type="button" className="store-add-to-quote" onClick={() => {
+                    <button type="button" className="store-add-to-quote" disabled={product.stockStatus !== "in_stock"} title={product.stockStatus === "out_of_stock" ? t("Out of stock", "स्टकमा छैन") : product.stockStatus === "not_stocked" ? t("Available on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्") : undefined} onClick={() => {
                       const accepted = addCheckoutItem({ id: product.id, sku: product.sku, name: product.name, slug: product.slug, unitPrice: Number(product.unitPrice), currency: product.currency });
                       if (accepted) toast.success(`${product.name} ${t("added to cart", "कार्टमा थपियो")}`);
                       else toast.error(t("The cart can contain up to 30 different products", "कार्टमा बढीमा ३० फरक उत्पादन राख्न सकिन्छ"));

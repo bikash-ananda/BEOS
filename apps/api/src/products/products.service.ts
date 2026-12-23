@@ -43,9 +43,7 @@ function publicStockAvailability(product: PublicStockSnapshot) {
     stockStatus:
       availableQuantity === 0
         ? ('out_of_stock' as const)
-        : availableQuantity <= product.reorderLevel
-          ? ('low_stock' as const)
-          : ('in_stock' as const),
+        : ('in_stock' as const),
   };
 }
 
@@ -490,7 +488,9 @@ export class ProductsService {
         sourceProvider: input.sourceProvider.trim(),
         licenceStatus: input.licenceStatus ?? 'UNKNOWN',
         verificationStatus: 'PENDING',
-        specifications: input.specifications as Prisma.InputJsonValue | undefined,
+        specifications: input.specifications as
+          | Prisma.InputJsonValue
+          | undefined,
       },
       update: {
         ...(input.brand !== undefined ? { brand: input.brand } : {}),

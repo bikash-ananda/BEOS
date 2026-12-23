@@ -296,7 +296,6 @@ export class UpdateProductDto {
   @Min(0)
   @Max(100000000)
   reorderLevel?: number;
-
 }
 
 export class SetProductActiveDto {

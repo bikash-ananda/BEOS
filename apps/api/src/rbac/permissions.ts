@@ -24,6 +24,7 @@ export const PERMISSION_KEYS = {
   productsRead: 'products.read',
   productsWrite: 'products.write',
   productsManage: 'products.manage',
+  productsCatalogueManage: 'products.catalogue.manage',
   inventoryRead: 'inventory.read',
   inventoryWrite: 'inventory.write',
   inventoryManage: 'inventory.manage',
@@ -116,7 +117,11 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
   },
   {
     key: PERMISSION_KEYS.productsManage,
-    description: 'Publish and unpublish products on the public storefront',
+    description: 'Manage product master data and product documents',
+  },
+  {
+    key: PERMISSION_KEYS.productsCatalogueManage,
+    description: 'Publish, unpublish, activate and remove products from the public catalogue',
   },
   {
     key: PERMISSION_KEYS.inventoryRead,
@@ -297,6 +302,8 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     permissions: [
       PERMISSION_KEYS.workspaceAccess,
       PERMISSION_KEYS.productsRead,
+      PERMISSION_KEYS.productsWrite,
+      PERMISSION_KEYS.productsCatalogueManage,
       PERMISSION_KEYS.inventoryRead,
       PERMISSION_KEYS.inventoryWrite,
       PERMISSION_KEYS.inventoryManage,
@@ -356,6 +363,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
           ? [
               PERMISSION_KEYS.productsRead,
               PERMISSION_KEYS.productsWrite,
+              PERMISSION_KEYS.productsCatalogueManage,
               PERMISSION_KEYS.inventoryRead,
               PERMISSION_KEYS.inventoryWrite,
               PERMISSION_KEYS.procurementRead,

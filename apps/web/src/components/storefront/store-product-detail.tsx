@@ -27,7 +27,7 @@ interface StoreProduct {
   unitPrice: string | number;
   currency: string;
   warrantyMonths: number | null;
-  stockStatus: "in_stock" | "low_stock" | "out_of_stock" | "not_stocked";
+  stockStatus: "in_stock" | "out_of_stock" | "not_stocked";
 }
 
 interface EnquiryForm {
@@ -96,9 +96,7 @@ export default function StoreProductDetail({
       ? t("Availability on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्")
       : product.data?.stockStatus === "out_of_stock"
         ? t("Out of stock", "स्टकमा छैन")
-        : product.data?.stockStatus === "low_stock"
-          ? t("Low stock", "स्टक कम छ")
-          : t("In stock", "स्टकमा उपलब्ध");
+        : t("In stock", "स्टकमा उपलब्ध");
 
   const enquiry = useMutation({
     mutationFn: (value: EnquiryForm) => {
@@ -210,6 +208,8 @@ export default function StoreProductDetail({
             <button
               className="store-enquiry-button"
               type="button"
+              disabled={item.stockStatus !== "in_stock"}
+              title={item.stockStatus === "out_of_stock" ? t("Out of stock", "स्टकमा छैन") : item.stockStatus === "not_stocked" ? t("Available on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्") : undefined}
               onClick={() => {
                 const accepted = addCheckoutItem({
                   id: item.id,

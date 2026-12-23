@@ -23,11 +23,22 @@ describe('Mitra commerce role permissions', () => {
 
   it('limits Storekeeper to operational inventory access without purchase approval', () => {
     const permissions = role('Storekeeper')?.permissions ?? [];
+    expect(permissions).toContain(PERMISSION_KEYS.productsRead);
+    expect(permissions).toContain(PERMISSION_KEYS.productsWrite);
+    expect(permissions).toContain(PERMISSION_KEYS.productsCatalogueManage);
     expect(permissions).toContain(PERMISSION_KEYS.inventoryRead);
     expect(permissions).toContain(PERMISSION_KEYS.inventoryWrite);
     expect(permissions).toContain(PERMISSION_KEYS.procurementRead);
     expect(permissions).not.toContain(PERMISSION_KEYS.procurementApprove);
     expect(permissions).not.toContain(PERMISSION_KEYS.inventoryManage);
+  });
+
+  it('gives Inventory Manager catalogue correction and visibility controls', () => {
+    const permissions = role('Inventory Manager')?.permissions ?? [];
+    expect(permissions).toContain(PERMISSION_KEYS.productsRead);
+    expect(permissions).toContain(PERMISSION_KEYS.productsWrite);
+    expect(permissions).toContain(PERMISSION_KEYS.productsCatalogueManage);
+    expect(permissions).not.toContain(PERMISSION_KEYS.productsManage);
   });
 
   it('separates procurement approval from routine inventory receiving', () => {

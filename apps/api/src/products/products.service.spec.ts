@@ -176,12 +176,45 @@ describe('ProductsService', () => {
     const result = await service.publicList({ page: 1, limit: 25 });
 
     expect(result.items[0]).toMatchObject({
-      stockStatus: 'low_stock',
+      stockStatus: 'in_stock',
     });
     expect(result.items[0]).not.toHaveProperty('stocks');
     expect(result.items[0]).not.toHaveProperty('reservations');
     expect(result.items[0]).not.toHaveProperty('reorderLevel');
     expect(result.items[0]).not.toHaveProperty('costPrice');
+  });
+
+  it('reports physical products with no available stock as out of stock', async () => {
+    const rows = [
+      {
+        id: 'product-empty',
+        sku: 'BE-ESP32-EMPTY',
+        name: 'ESP32 Board',
+        nameNe: null,
+        description: null,
+        descriptionNe: null,
+        category: 'Controllers',
+        categoryNe: null,
+        productType: 'Component',
+        reorderLevel: 10,
+        stocks: [{ quantity: 5 }],
+        reservations: [{ quantity: 5 }],
+      },
+    ];
+    const findMany = jest.fn(() => Promise.resolve(rows));
+    const count = jest.fn(() => Promise.resolve(1));
+    const transaction = jest.fn((operations: Promise<unknown>[]) =>
+      Promise.all(operations),
+    );
+    const prisma = {
+      product: { findMany, count },
+      $transaction: transaction,
+    } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {} as unknown as AuditService);
+
+    const result = await service.publicList({ page: 1, limit: 25 });
+
+    expect(result.items[0]).toMatchObject({ stockStatus: 'out_of_stock' });
   });
 
   it('does not report service products as zero-stock physical inventory', async () => {
@@ -219,7 +252,7 @@ describe('ProductsService', () => {
     });
   });
   it('does not expose internal image provenance in the public product detail response', async () => {
-    const findFirst = jest.fn((...args: unknown[]) => {
+    const findFirst = jest.fn((args: { select: Record<string, unknown> }) => {
       void args;
       return Promise.resolve({
         id: 'product-public',
@@ -258,12 +291,14 @@ describe('ProductsService', () => {
     expect(result).toMatchObject({
       imageUrl: 'https://assets.example.test/esp32.jpg',
       imageAttribution: 'Manufacturer permission',
+      unitPrice: '1200',
+      currency: 'NPR',
+      specifications: { voltage: '3.3 V' },
+      stockStatus: 'out_of_stock',
     });
     expect(result).not.toHaveProperty('imageSourceName');
     expect(result).not.toHaveProperty('imageSourceUrl');
-    const args = findFirst.mock.calls[0]?.[0] as {
-      select: Record<string, unknown>;
-    };
+    const args = findFirst.mock.calls[0]?.[0];
     expect(args.select).not.toHaveProperty('imageSourceName');
     expect(args.select).not.toHaveProperty('imageSourceUrl');
   });

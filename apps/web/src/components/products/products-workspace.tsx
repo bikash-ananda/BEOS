@@ -116,6 +116,7 @@ export default function ProductsWorkspace() {
   const canRead = user.permissions.includes("products.read");
   const canWrite = user.permissions.includes("products.write");
   const canManage = user.permissions.includes("products.manage");
+  const canManageCatalogue = user.permissions.includes("products.catalogue.manage");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
@@ -252,8 +253,8 @@ export default function ProductsWorkspace() {
                       <td className="customer-actions">
                         {canWrite && <Button type="button" variant="quiet" onClick={() => openEdit(product)}>Edit</Button>}
                         <Button type="button" variant="quiet" onClick={() => setDocumentsFor(product)}><FileText /> Documents</Button>
-                        {canManage && product.isActive && <Button type="button" variant="quiet" disabled={publication.isPending} onClick={() => publication.mutate({ id: product.id, publish: !product.isPublished })}>{product.isPublished ? "Unpublish" : "Publish"}</Button>}
-                        {canManage && <Button type="button" variant="quiet" disabled={activation.isPending} onClick={() => activation.mutate({ id: product.id, isActive: !product.isActive })}>{product.isActive ? "Deactivate" : "Activate"}</Button>}
+                        {canManageCatalogue && product.isActive && <Button type="button" variant="quiet" disabled={publication.isPending} onClick={() => publication.mutate({ id: product.id, publish: !product.isPublished })}>{product.isPublished ? "Unpublish" : "Publish"}</Button>}
+                        {canManageCatalogue && <Button type="button" variant="quiet" disabled={activation.isPending} onClick={() => activation.mutate({ id: product.id, isActive: !product.isActive })}>{product.isActive ? "Deactivate" : "Activate"}</Button>}
                       </td>
                     </tr>
                   ))}

@@ -17,9 +17,9 @@ describe('IdentitySeedService bootstrapAdmin', () => {
   });
 });
 
-
 describe('Mitra commerce role permissions', () => {
-  const role = (name: string) => SYSTEM_ROLES.find((item) => item.name === name);
+  const role = (name: string) =>
+    SYSTEM_ROLES.find((item) => item.name === name);
 
   it('limits Storekeeper to operational inventory access without purchase approval', () => {
     const permissions = role('Storekeeper')?.permissions ?? [];

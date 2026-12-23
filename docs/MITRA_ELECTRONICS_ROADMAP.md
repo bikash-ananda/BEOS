@@ -710,3 +710,11 @@ Next sequence:
 - Added these records to the Agent API result and workspace UI so staff can see the evidence supplied to the model.
 - These integrations are read-only; no invoices, payments, orders, enquiries or external communications are changed by agents.
 - Full CI and RBAC/data-isolation verification remain required before this batch is accepted.
+
+### 2026-12-23 — Scoped project execution context for specialist agents
+
+- Engineering Assistant, Manufacturing/R&D and Business Analyst can now use project records visible to the requesting employee: project managers and assigned members only, unless the user has project-wide management permission (still limited to their branch when assigned).
+- Context includes project status/priority, planned dates, milestones and work tasks.
+- Project budget lines and project expenses are included only when the requester also has `projects.finance`.
+- Agent Workspace shows the projects supplied as evidence. No project, milestone, task, budget or expense records are mutated.
+- Complete CI, authorization tests and UAT remain required before acceptance.

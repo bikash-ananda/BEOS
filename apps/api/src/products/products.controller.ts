@@ -17,6 +17,7 @@ import {
   CreateProductDto,
   ProductListQueryDto,
   UpdateProductDto,
+  SetProductActiveDto,
 } from './dto/product.dto';
 import { ProductsService } from './products.service';
 import {
@@ -115,6 +116,17 @@ export class ProductsController {
     @Req() request: Request,
   ) {
     return this.products.update(user, id, input, request.ip);
+  }
+
+  @Patch(':id/active')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  setActive(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id') id: string,
+    @Body() input: SetProductActiveDto,
+    @Req() request: Request,
+  ) {
+    return this.products.setActive(user, id, input.isActive, request.ip);
   }
 
   @Post(':id/publish')

@@ -90,6 +90,20 @@ interface AgentCommerceContext {
 }
 
 interface AgentBusinessContext {
+  projects: Array<{
+    code: string;
+    name: string;
+    type: string;
+    status: string;
+    priority: string;
+    description: string | null;
+    plannedStart: string | null;
+    plannedEnd: string | null;
+    milestones: Array<{ name: string; status: string; dueDate: string | null }>;
+    tasks: Array<{ title: string; status: string; priority: string; dueAt: string | null }>;
+    budgetLines: Array<{ category: string; description: string; plannedAmount: string }>;
+    expenses: Array<{ category: string; description: string; amount: string; status: string }>;
+  }>;
   orders: Array<{
     orderNo: string;
     customerName: string | null;
@@ -553,11 +567,115 @@ class AgentsService {
     user: AuthenticatedUser,
   ): Promise<AgentBusinessContext> {
     const context: AgentBusinessContext = {
+      projects: [],
       orders: [],
       invoices: [],
       expenses: [],
       enquiries: [],
     };
+
+    if (
+      ['engineering', 'manufacturing-rd', 'business-analyst'].includes(key) &&
+      user.permissions.includes(PERMISSION_KEYS.projectsRead)
+    ) {
+      const canReadAllProjects = user.permissions.includes(
+        PERMISSION_KEYS.projectsManage,
+      );
+      const projects = await this.prisma.project.findMany({
+        where: {
+          archivedAt: null,
+          ...(user.branch?.id ? { branchId: user.branch.id } : {}),
+          ...(canReadAllProjects
+            ? {}
+            : {
+                OR: [
+                  { managerId: user.id },
+                  { members: { some: { userId: user.id } } },
+                ],
+              }),
+        },
+        orderBy: { updatedAt: 'desc' },
+        take: 20,
+        select: {
+          code: true,
+          name: true,
+          type: true,
+          status: true,
+          priority: true,
+          description: true,
+          plannedStart: true,
+          plannedEnd: true,
+          milestones: {
+            orderBy: { sortOrder: 'asc' },
+            take: 10,
+            select: { name: true, status: true, dueDate: true },
+          },
+          tasks: {
+            orderBy: { updatedAt: 'desc' },
+            take: 15,
+            select: { title: true, status: true, priority: true, dueAt: true },
+          },
+          ...(user.permissions.includes(PERMISSION_KEYS.projectsFinance)
+            ? {
+                budgetLines: {
+                  take: 20,
+                  select: {
+                    category: true,
+                    description: true,
+                    plannedAmount: true,
+                  },
+                },
+                expenses: {
+                  orderBy: { incurredOn: 'desc' },
+                  take: 20,
+                  select: {
+                    category: true,
+                    description: true,
+                    amount: true,
+                    status: true,
+                  },
+                },
+              }
+            : {}),
+        },
+      });
+      context.projects = projects.map((project) => ({
+        code: project.code,
+        name: project.name,
+        type: project.type,
+        status: project.status,
+        priority: project.priority,
+        description: project.description,
+        plannedStart: project.plannedStart?.toISOString() ?? null,
+        plannedEnd: project.plannedEnd?.toISOString() ?? null,
+        milestones: project.milestones.map((milestone) => ({
+          name: milestone.name,
+          status: milestone.status,
+          dueDate: milestone.dueDate?.toISOString() ?? null,
+        })),
+        tasks: project.tasks.map((task) => ({
+          title: task.title,
+          status: task.status,
+          priority: task.priority,
+          dueAt: task.dueAt?.toISOString() ?? null,
+        })),
+        budgetLines: 'budgetLines' in project
+          ? project.budgetLines.map((line) => ({
+              category: line.category,
+              description: line.description,
+              plannedAmount: line.plannedAmount.toString(),
+            }))
+          : [],
+        expenses: 'expenses' in project
+          ? project.expenses.map((expense) => ({
+              category: expense.category,
+              description: expense.description,
+              amount: expense.amount.toString(),
+              status: expense.status,
+            }))
+          : [],
+      }));
+    }
 
     if (
       ['sales', 'customer-support'].includes(key) &&

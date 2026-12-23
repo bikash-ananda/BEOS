@@ -426,6 +426,107 @@ export class ProductsService {
     };
   }
 
+  async listMasterPartCandidates(query: import('./dto/master-part-candidate.dto').MasterPartCandidateListQueryDto) {
+    const search = query.search?.trim();
+    const where: Prisma.MasterPartCandidateWhereInput = {
+      ...(query.category ? { category: { contains: query.category, mode: 'insensitive' } } : {}),
+      ...(query.manufacturer ? { manufacturer: { contains: query.manufacturer, mode: 'insensitive' } } : {}),
+      ...(query.provider ? { sourceProvider: { contains: query.provider, mode: 'insensitive' } } : {}),
+      ...(query.status ? { verificationStatus: query.status } : { verificationStatus: { in: ['PENDING', 'VERIFIED'] } }),
+      ...(search ? {
+        OR: [
+          { name: { contains: search, mode: 'insensitive' } },
+          { manufacturer: { contains: search, mode: 'insensitive' } },
+          { brand: { contains: search, mode: 'insensitive' } },
+          { mpn: { contains: search, mode: 'insensitive' } },
+          { model: { contains: search, mode: 'insensitive' } },
+          { category: { contains: search, mode: 'insensitive' } },
+        ],
+      } : {}),
+    };
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.masterPartCandidate.findMany({
+        where,
+        select: {
+          id: true, manufacturer: true, brand: true, mpn: true, model: true,
+          name: true, description: true, category: true, productType: true,
+          imageUrl: true, datasheetUrl: true, specifications: true,
+          sourceProvider: true, sourceRecordId: true, sourceUrl: true,
+          licenceStatus: true, verificationStatus: true, reviewNotes: true,
+          linkedProductId: true, createdAt: true, updatedAt: true,
+        },
+        orderBy: [{ manufacturer: 'asc' }, { mpn: 'asc' }],
+        skip: (query.page - 1) * query.limit,
+        take: query.limit,
+      }),
+      this.prisma.masterPartCandidate.count({ where }),
+    ]);
+    return { items, total, page: query.page, limit: query.limit };
+  }
+
+  async linkMasterPartCandidate(
+    user: AuthenticatedUser,
+    candidateId: string,
+    productId: string,
+    ip?: string,
+  ) {
+    const candidate = await this.prisma.masterPartCandidate.findUnique({
+      where: { id: candidateId },
+    });
+    if (!candidate) throw new NotFoundException('Master part candidate not found');
+    if (candidate.verificationStatus !== 'VERIFIED') {
+      throw new ConflictException('Only verified master part candidates can be linked');
+    }
+    const product = await this.prisma.product.findUnique({ where: { id: productId } });
+    if (!product) throw new NotFoundException('Product not found');
+    if (candidate.linkedProductId && candidate.linkedProductId !== productId) {
+      throw new ConflictException('This master part is already linked to another product');
+    }
+    const normalize = (value: string) => value.trim().toLocaleLowerCase().replace(/\\s+/g, '');
+    if (product.mpn && normalize(product.mpn) !== normalize(candidate.mpn)) {
+      throw new ConflictException('The selected product has a different MPN; variant mismatch prevented');
+    }
+    if (product.manufacturer && normalize(product.manufacturer) !== normalize(candidate.manufacturer)) {
+      throw new ConflictException('The selected product has a different manufacturer');
+    }
+
+    const imageAllowed = candidate.licenceStatus === 'APPROVED' && !!candidate.imageUrl && !!candidate.sourceUrl;
+    const updateData: Prisma.ProductUpdateInput = {
+      ...(product.manufacturer ? {} : { manufacturer: candidate.manufacturer }),
+      ...(product.brand || !candidate.brand ? {} : { brand: candidate.brand }),
+      ...(product.mpn ? {} : { mpn: candidate.mpn }),
+      ...(product.model || !candidate.model ? {} : { model: candidate.model }),
+      ...(product.description || !candidate.description ? {} : { description: candidate.description }),
+      ...(product.imageUrl || !imageAllowed ? {} : {
+        imageUrl: candidate.imageUrl,
+        imageSourceName: candidate.manufacturer,
+        imageSourceUrl: candidate.sourceUrl,
+        imageSourceVerifiedAt: null,
+        isPublished: false,
+      }),
+      ...(product.specifications ? {} : candidate.specifications
+        ? { specifications: candidate.specifications as Prisma.InputJsonValue }
+        : {}),
+    };
+
+    await this.prisma.$transaction(async (tx) => {
+      await tx.product.update({ where: { id: productId }, data: updateData });
+      await tx.masterPartCandidate.update({
+        where: { id: candidateId },
+        data: { linkedProductId: productId, verificationStatus: 'LINKED' },
+      });
+    });
+    await this.audit.record({
+      action: 'product.master_part_linked',
+      entityType: 'MasterPartCandidate',
+      entityId: candidateId,
+      userId: user.id,
+      ipAddress: ip,
+      metadata: { productId, manufacturer: candidate.manufacturer, mpn: candidate.mpn },
+    });
+    return { candidateId, productId, imageApplied: imageAllowed && !product.imageUrl };
+  }
+
   private makeSlug(value: string, suffix: string) {
     const base = value
       .normalize('NFKD')

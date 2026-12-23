@@ -79,7 +79,15 @@ export default function StoreProductDetail({
     queryKey: ["public-product-documents", slug, lang],
     enabled: Boolean(product.data?.slug),
     queryFn: () =>
-      apiFetch(
+      apiFetch<Array<{
+        id: string;
+        documentType: string;
+        title: string;
+        locale: string;
+        mimeType: string;
+        sizeBytes: number;
+        downloadUrl: string;
+      }>>(
         `/catalogue/products/${encodeURIComponent(slug)}/documents?lang=${lang === "ne" ? "ne" : "en"}`,
       ),
   });
@@ -184,6 +192,9 @@ export default function StoreProductDetail({
             }).format(Number(item.unitPrice))}
           </strong>
           <p className="store-detail-stock" data-stock={item.stockStatus}>{stockLabel}</p>
+          {item.imageAttribution && (
+            <p className="store-detail-attribution">{item.imageAttribution}</p>
+          )}
           {item.description && (
             <p className="store-detail-description">{item.description}</p>
           )}

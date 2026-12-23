@@ -1,7 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service';
 import { IdentitySeedService } from './identity-seed.service';
-import { PERMISSION_KEYS, SYSTEM_ROLES } from './permissions';
+import {
+  PERMISSION_KEYS,
+  SYSTEM_PERMISSIONS,
+  SYSTEM_ROLES,
+} from './permissions';
 
 describe('IdentitySeedService bootstrapAdmin', () => {
   it('reserves the Super Admin role for the designated administrator email', async () => {
@@ -66,7 +70,6 @@ describe('Mitra commerce role permissions', () => {
 
 describe('AI agent workspace permissions', () => {
   it('registers agents.use as a system permission', () => {
-    const { SYSTEM_PERMISSIONS } = require('./permissions') as typeof import('./permissions');
     expect(SYSTEM_PERMISSIONS.map(({ key }) => key)).toContain(PERMISSION_KEYS.agentsUse);
   });
 

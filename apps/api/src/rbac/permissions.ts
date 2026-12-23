@@ -318,6 +318,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     description: 'Manage supplier purchasing and purchase approvals',
     permissions: [
       PERMISSION_KEYS.workspaceAccess,
+      PERMISSION_KEYS.agentsUse,
       PERMISSION_KEYS.productsRead,
       PERMISSION_KEYS.inventoryRead,
       PERMISSION_KEYS.procurementRead,

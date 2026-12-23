@@ -23,9 +23,14 @@ model AITask {
   output        Json?
   createdById   String?
   requiresApproval Boolean @default(false)
+  parentTaskId  String?
+  parentTask    AITask?  @relation("AITaskDelegation", fields: [parentTaskId], references: [id], onDelete: SetNull)
+  childTasks    AITask[] @relation("AITaskDelegation")
   createdAt     DateTime         @default(now())
   completedAt   DateTime?
   conversations AIConversation[]
+
+  @@index([parentTaskId, createdAt])
 }
 
 model AIConversation {

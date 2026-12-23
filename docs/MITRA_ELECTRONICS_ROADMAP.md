@@ -693,3 +693,11 @@ Next sequence:
 - Product workspace hides cost-price entry from unauthorized staff and omits it from API payloads; accounting users can enter it.
 - Added service tests for denying unauthorized cost writes and allowing accounting-authorized cost access.
 - Migration and code require complete CI and security/UAT verification before production rollout.
+
+
+### 2026-12-23 — Specialist agent handoffs and live commerce context
+
+- Added an internal Agentic Workspace with permission-filtered specialist registry, task submission, recent task history and result provenance.
+- Product-aware agents now receive live catalogue, published sale price, stock-on-hand, active reservations, computed availability and (for procurement) supplier catalogue links. Cost price is only selected for the Pricing Agent when the user has `accounting.read`.
+- The Orchestrator routes matching requests to up to four permitted specialist agents, creates child tasks linked to the parent task, and synthesises their results. Handoffs are advisory only.
+- No stock mutation, price changes, purchase order placement, payments, publication or external messages are enabled. Human approval remains mandatory for such actions.

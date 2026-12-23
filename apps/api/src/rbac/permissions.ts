@@ -363,6 +363,9 @@ export const SYSTEM_ROLES: ReadonlyArray<{
         name === 'Technician'
           ? [PERMISSION_KEYS.projectsRead]
           : []),
+        ...(name === 'Engineer' || name === 'Technician'
+          ? [PERMISSION_KEYS.productsRead, PERMISSION_KEYS.inventoryRead]
+          : []),
         ...(name === 'Storekeeper'
           ? [
               PERMISSION_KEYS.productsRead,

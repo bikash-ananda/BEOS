@@ -93,7 +93,12 @@ export class ProductsService {
       }),
       this.prisma.product.count({ where }),
     ]);
-    return { items: items.map((item) => this.redactCostPrice(item, user)), total, page: query.page, limit: query.limit };
+    return {
+      items: items.map((item) => this.redactCostPrice(item, user)),
+      total,
+      page: query.page,
+      limit: query.limit,
+    };
   }
 
   async get(id: string, user?: AuthenticatedUser) {
@@ -113,8 +118,13 @@ export class ProductsService {
   }
 
   async create(user: AuthenticatedUser, input: CreateProductDto, ip?: string) {
-    if (input.costPrice !== undefined && !user.permissions.includes('accounting.write')) {
-      throw new ForbiddenException('Accounting write permission is required to set product cost price');
+    if (
+      input.costPrice !== undefined &&
+      !user.permissions.includes('accounting.write')
+    ) {
+      throw new ForbiddenException(
+        'Accounting write permission is required to set product cost price',
+      );
     }
     if (input.specifications) {
       validateProductSpecifications(input.category, input.specifications);
@@ -122,7 +132,7 @@ export class ProductsService {
     try {
       const product = await this.prisma.product.create({
         data: {
-          ...input,
+          ...candidateInput,
           sku: input.sku.trim().toUpperCase(),
           name: input.name.trim(),
           nameNe: input.nameNe?.trim() || undefined,
@@ -157,8 +167,13 @@ export class ProductsService {
     input: UpdateProductDto,
     ip?: string,
   ) {
-    if (input.costPrice !== undefined && !user.permissions.includes('accounting.write')) {
-      throw new ForbiddenException('Accounting write permission is required to change product cost price');
+    if (
+      input.costPrice !== undefined &&
+      !user.permissions.includes('accounting.write')
+    ) {
+      throw new ForbiddenException(
+        'Accounting write permission is required to change product cost price',
+      );
     }
     const existing = await this.get(id);
     if (input.specifications) {
@@ -482,6 +497,11 @@ export class ProductsService {
         'This master part is already linked; create a reviewed revision rather than overwriting linked catalogue data',
       );
     }
+    const { specifications, ...candidateInput } = input;
+    const jsonSpecifications: Prisma.InputJsonObject | undefined =
+      specifications === undefined
+        ? undefined
+        : JSON.parse(JSON.stringify(specifications));
     const candidate = await this.prisma.masterPartCandidate.upsert({
       where: uniqueKey,
       create: {
@@ -496,8 +516,8 @@ export class ProductsService {
         sourceProvider: input.sourceProvider.trim(),
         licenceStatus: input.licenceStatus ?? 'UNKNOWN',
         verificationStatus: 'PENDING',
-        ...(input.specifications !== undefined
-          ? { specifications: input.specifications as Prisma.InputJsonObject }
+        ...(jsonSpecifications !== undefined
+          ? { specifications: jsonSpecifications }
           : {}),
       },
       update: {
@@ -760,9 +780,13 @@ export class ProductsService {
     };
   }
 
-  private redactCostPrice<T extends { costPrice?: unknown }>(product: T, user: AuthenticatedUser) {
+  private redactCostPrice<T extends { costPrice?: unknown }>(
+    product: T,
+    user: AuthenticatedUser,
+  ) {
     if (user.permissions.includes('accounting.read')) return product;
-    const { costPrice: _privateCostPrice, ...safeProduct } = product;
+    const safeProduct = { ...product };
+    delete safeProduct.costPrice;
     return safeProduct;
   }
 

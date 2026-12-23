@@ -701,3 +701,12 @@ Next sequence:
 - Product-aware agents now receive live catalogue, published sale price, stock-on-hand, active reservations, computed availability and (for procurement) supplier catalogue links. Cost price is only selected for the Pricing Agent when the user has `accounting.read`.
 - The Orchestrator routes matching requests to up to four permitted specialist agents, creates child tasks linked to the parent task, and synthesises their results. Handoffs are advisory only.
 - No stock mutation, price changes, purchase order placement, payments, publication or external messages are enabled. Human approval remains mandatory for such actions.
+
+### 2026-12-23 — Permission-scoped business records for agents
+
+- Extended Sales and Customer Support agents with recent order status, payment status, order totals and item summaries; customer names are included only when the user also has `customers.read`.
+- Extended Finance and Business Analyst agents with recent invoices and expenses, filtered to the user's assigned branch when one is present and gated by `accounting.read`.
+- Extended Lead Research with recent enquiry qualification context while excluding enquiry email addresses, IP hashes and user-agent metadata from the model context.
+- Added these records to the Agent API result and workspace UI so staff can see the evidence supplied to the model.
+- These integrations are read-only; no invoices, payments, orders, enquiries or external communications are changed by agents.
+- Full CI and RBAC/data-isolation verification remain required before this batch is accepted.

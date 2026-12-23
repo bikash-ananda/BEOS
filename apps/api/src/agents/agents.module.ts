@@ -132,6 +132,12 @@ interface AgentBusinessContext {
     issueDate: string;
     dueDate: string;
   }>;
+  payments: Array<{
+    invoiceNo: string;
+    amount: string;
+    paymentDate: string;
+    paymentMethod: string;
+  }>;
   expenses: Array<{
     expenseNo: string;
     description: string;
@@ -581,6 +587,7 @@ class AgentsService {
       orders: [],
       quotations: [],
       invoices: [],
+      payments: [],
       expenses: [],
       enquiries: [],
     };
@@ -781,7 +788,7 @@ class AgentsService {
       user.permissions.includes(PERMISSION_KEYS.accountingRead)
     ) {
       const branchFilter = user.branch?.id ? { branchId: user.branch.id } : {};
-      const [invoices, expenses] = await Promise.all([
+      const [invoices, expenses, payments] = await Promise.all([
         this.prisma.invoice.findMany({
           where: branchFilter,
           orderBy: { issueDate: 'desc' },
@@ -808,6 +815,19 @@ class AgentsService {
             createdAt: true,
           },
         }),
+        this.prisma.payment.findMany({
+          where: user.branch?.id
+            ? { invoice: { branchId: user.branch.id } }
+            : {},
+          orderBy: { paymentDate: 'desc' },
+          take: 30,
+          select: {
+            amount: true,
+            paymentDate: true,
+            paymentMethod: true,
+            invoice: { select: { invoiceNo: true } },
+          },
+        }),
       ]);
       context.invoices = invoices.map((invoice) => ({
         invoiceNo: invoice.invoiceNo,
@@ -824,6 +844,12 @@ class AgentsService {
         category: expense.category,
         status: expense.status,
         createdAt: expense.createdAt.toISOString(),
+      }));
+      context.payments = payments.map((payment) => ({
+        invoiceNo: payment.invoice.invoiceNo,
+        amount: payment.amount.toString(),
+        paymentDate: payment.paymentDate.toISOString(),
+        paymentMethod: payment.paymentMethod,
       }));
     }
 

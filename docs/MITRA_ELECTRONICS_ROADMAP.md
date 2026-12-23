@@ -674,3 +674,12 @@ Next sequence:
   - Deactivation automatically unpublishes the product; reactivation leaves it as a draft and never republishes automatically.
   - Added audit events and service tests for both directions.
   - Added manager activation/deactivation controls to the staff product register.
+
+
+### 2026-12-23 — Category-aware specification coverage expansion
+
+- Expanded the existing category specification validator for transistors/BJTs, integrated circuits, connectors, relays, LEDs, switches, motor drivers and development boards.
+- Added positive and negative validation tests for representative electrical ratings, interface lists and connector pin counts.
+- Preserved the draft workflow: missing fields remain allowed; manufacturer-specific extension keys remain accepted; validation checks data shape/positive numeric values and is not an engineering certification.
+- No product records, stock, prices, provider credentials or production data were changed.
+- CI for the parent commit dd50d7137d6a0d3ff024f865cd86cc6568684e67 was still running when this slice was prepared; this new slice requires its own complete CI run before acceptance.

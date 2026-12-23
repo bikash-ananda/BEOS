@@ -106,6 +106,103 @@ export const PRODUCT_SPECIFICATION_SCHEMAS: ReadonlyArray<{
       formFactor: 'text',
     },
   },
+
+  {
+    category: 'Transistor',
+    aliases: ['transistor', 'bjt'],
+    fields: {
+      transistorType: 'text',
+      polarity: 'text',
+      collectorEmitterVoltage: 'value',
+      collectorCurrent: 'value',
+      dcCurrentGain: 'value',
+      package: 'text',
+    },
+  },
+  {
+    category: 'Integrated Circuit',
+    aliases: ['integrated circuit', 'logic ic', 'op amp'],
+    fields: {
+      function: 'text',
+      supplyVoltage: 'value',
+      operatingTemperature: 'value',
+      channelCount: 'value',
+      package: 'text',
+      interface: 'text-or-list',
+    },
+  },
+  {
+    category: 'Connector',
+    aliases: ['connector', 'terminal block'],
+    fields: {
+      connectorType: 'text',
+      pinCount: 'value',
+      pitch: 'value',
+      ratedVoltage: 'value',
+      ratedCurrent: 'value',
+      mountingType: 'text',
+    },
+  },
+  {
+    category: 'Relay',
+    aliases: ['relay'],
+    fields: {
+      relayType: 'text',
+      coilVoltage: 'value',
+      contactConfiguration: 'text',
+      contactVoltage: 'value',
+      contactCurrent: 'value',
+    },
+  },
+  {
+    category: 'LED',
+    aliases: ['led', 'light emitting diode'],
+    fields: {
+      color: 'text',
+      forwardVoltage: 'value',
+      forwardCurrent: 'value',
+      luminousIntensity: 'value',
+      wavelength: 'value',
+      package: 'text',
+    },
+  },
+  {
+    category: 'Switch',
+    aliases: ['switch', 'push button'],
+    fields: {
+      switchType: 'text',
+      contactConfiguration: 'text',
+      ratedVoltage: 'value',
+      ratedCurrent: 'value',
+      actuationForce: 'value',
+    },
+  },
+  {
+    category: 'Motor Driver',
+    aliases: ['motor driver', 'h-bridge', 'stepper driver'],
+    fields: {
+      driverType: 'text',
+      motorChannels: 'value',
+      motorVoltage: 'value',
+      continuousCurrentPerChannel: 'value',
+      peakCurrentPerChannel: 'value',
+      logicVoltage: 'value',
+      interface: 'text-or-list',
+    },
+  },
+  {
+    category: 'Development Board',
+    aliases: ['development board', 'controller board'],
+    fields: {
+      mainController: 'text',
+      operatingVoltage: 'value',
+      inputVoltage: 'value',
+      flashMemory: 'value',
+      ram: 'value',
+      wirelessConnectivity: 'text-or-list',
+      interfaces: 'list',
+    },
+  },
 ];
 
 function matchesRule(value: unknown, rule: SpecificationRule): boolean {

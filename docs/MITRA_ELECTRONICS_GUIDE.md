@@ -97,7 +97,7 @@ The following are outside the current approved scope:
 - A separate Mitra application/backend/database or premature microservices.
 - A replacement for all BEOS company operations, HR, accounting or general ERP capabilities.
 - Unrelated projects, domains, websites, devices or business modules.
-- A foundation AI model trained from zero, speculative AI agents, or AI features before the underlying product and operational data are reliable.
+- A foundation AI model trained from zero, unbounded autonomous agents, or AI actions before the underlying product and operational data are reliable. Bounded, permission-scoped Mitra AI Agents for product discovery, engineering assistance, BOM preparation, sales support, quotation drafting, and customer support are approved product capabilities; introduce them in stages, grounded in verified catalogue/stock/quotation/order data, with human approval for commitments and external or financial actions.
 - Payment gateways, live checkout, refunds, courier integrations or financial automation before the required phases and verification.
 - International commerce, multi-country tax/export workflows or unsupported currencies.
 - A native mobile application before the web/API business workflow is stable and separately prioritized.
@@ -157,3 +157,19 @@ The repository's general BEOS `PRODUCT.md` describes the parent employee platfor
 A deliverable is done only when it advances the approved objective, works end-to-end for its intended user, persists real data, enforces server-side authorization, protects private information, has appropriate audit coverage, passes relevant automated tests and builds, and is documented with evidence. If any of these are unknown, report the work as partial or unverified—not complete.
 
 **Default instruction:** Stay within the approved Mitra Electronics objective, finish the current phase properly, and ask before expanding scope.
+
+
+## 13. Owner-approved Agentic AI direction — 2026-12-23
+
+Mitra Solution is to become an **AI Agents-powered Electronics R&D Procurement Marketplace** for Nepal, while remaining a company-owned, single-vendor store inside BEOS. Customers should be able to describe a research, robotics, AI, IoT, electronics or automation project and receive source-grounded product discovery, compatibility guidance, a draft Bill of Materials (BOM), stock-aware alternatives, and quotation/order assistance.
+
+Approved bounded agent roles include Sales, Engineering/Product Discovery, BOM, Inventory Read, Pricing/Quotation Drafting, Procurement Research, Order Support, Customer Support, and SEO/Knowledge assistance. These are logical roles coordinated by one permission-aware orchestrator; do not create a separate backend, duplicate business records, or grant agents unrestricted database access.
+
+Agent rollout is data-gated:
+1. Read-only answers from approved product records and manufacturer documents.
+2. Stock-aware recommendations and BOM drafts using authoritative inventory data.
+3. Quotation and RFQ drafts using current approved prices and policies; staff approval before sending or committing.
+4. Order-support actions using existing commerce APIs and customer authorization.
+5. Later operational automation only with explicit permissions, idempotency, audit trails, spend/rate limits, and approval gates.
+
+AI must not invent stock, price, technical ratings, compatibility, supplier lead times, shipping promises, certifications, or payment status. Technical safety/compatibility decisions require manufacturer evidence and/or qualified engineering review. No autonomous discounts, supplier purchases, refunds, payment confirmation, contract acceptance, or customer-facing commitments without the applicable human authorization.

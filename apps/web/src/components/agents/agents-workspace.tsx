@@ -28,6 +28,22 @@ interface AgentResult {
   status: string;
   answer: string;
   sources: { documentId: string; title: string; score: number }[];
+  products: {
+    id: string;
+    sku: string;
+    name: string;
+    salePrice: string;
+    currency: string;
+    availableQuantity: number;
+    stockStatus: string;
+  }[];
+  suppliers: {
+    productId: string;
+    supplier: string;
+    leadTimeDays: number | null;
+    minimumOrderQty: number | null;
+    isPreferred: boolean;
+  }[];
 }
 
 export default function AgentsWorkspace() {
@@ -130,6 +146,8 @@ export default function AgentsWorkspace() {
       <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Completed advisory task</p><h2 className="mt-1 text-lg font-semibold text-slate-900">{result.agent.name}</h2></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{result.status}</span></div>
       <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">{result.answer}</div>
       {result.sources.length ? <div className="mt-5 border-t border-slate-100 pt-4"><h3 className="text-sm font-semibold text-slate-800">Knowledge sources</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600">{result.sources.map((source) => <li key={source.documentId}>{source.title}</li>)}</ul></div> : null}
+      {result.products.length ? <div className="mt-5 border-t border-slate-100 pt-4"><h3 className="text-sm font-semibold text-slate-800">Live catalogue matches</h3><div className="mt-2 grid gap-2 sm:grid-cols-2">{result.products.map((product) => <div key={product.id} className="rounded-xl bg-slate-50 p-3"><p className="text-sm font-semibold text-slate-800">{product.name}</p><p className="text-xs text-slate-500">{product.sku} · {product.salePrice} {product.currency}</p><p className="mt-1 text-xs text-slate-600">Available: {product.availableQuantity} · {product.stockStatus.replace("_", " ")}</p></div>)}</div></div> : null}
+      {result.suppliers.length ? <div className="mt-5 border-t border-slate-100 pt-4"><h3 className="text-sm font-semibold text-slate-800">Supplier catalogue matches</h3><ul className="mt-2 space-y-1 text-xs text-slate-600">{result.suppliers.map((supplier, index) => <li key={supplier.productId + supplier.supplier + index}>{supplier.supplier} · {supplier.leadTimeDays == null ? "Lead time unknown" : supplier.leadTimeDays + " days"} · {supplier.minimumOrderQty == null ? "MOQ unknown" : "MOQ " + supplier.minimumOrderQty}{supplier.isPreferred ? " · Preferred" : ""}</li>)}</ul></div> : null}
     </section> : null}
 
     <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">

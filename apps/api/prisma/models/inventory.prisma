@@ -39,6 +39,7 @@ model Product {
   reservations    StockReservation[]
   transferItems   StockTransferItem[]
   orderItems      OrderItem[]
+  masterPartCandidates MasterPartCandidate[]
 
   @@index([category])
   @@index([isActive, isPublished])
@@ -217,4 +218,45 @@ model StockTransferItem {
 
   @@unique([transferId, productId])
   @@index([productId])
+}
+
+
+enum MasterPartCandidateStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  LINKED
+}
+
+model MasterPartCandidate {
+  id                    String   @id @default(cuid())
+  manufacturer          String
+  manufacturerNormalized String
+  brand                 String?
+  mpn                   String
+  mpnNormalized         String
+  model                 String?
+  name                  String
+  description           String?
+  category              String
+  productType           String   @default("Component")
+  imageUrl              String?
+  datasheetUrl          String?
+  specifications        Json?
+  sourceProvider        String
+  sourceRecordId        String?
+  sourceUrl             String?
+  licenceStatus         String   @default("UNKNOWN")
+  verificationStatus    MasterPartCandidateStatus @default(PENDING)
+  reviewNotes           String?
+  linkedProductId       String?
+  linkedProduct         Product? @relation(fields: [linkedProductId], references: [id], onDelete: SetNull)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@unique([manufacturerNormalized, mpnNormalized])
+  @@unique([sourceProvider, sourceRecordId])
+  @@index([verificationStatus, category])
+  @@index([manufacturerNormalized, mpnNormalized])
+  @@index([name])
 }

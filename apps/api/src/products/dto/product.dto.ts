@@ -297,9 +297,11 @@ export class UpdateProductDto {
   @Max(100000000)
   reorderLevel?: number;
 
-  @IsOptional()
+}
+
+export class SetProductActiveDto {
   @IsBoolean()
-  isActive?: boolean;
+  isActive!: boolean;
 }
 
 export class ProductListQueryDto {

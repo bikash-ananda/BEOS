@@ -517,3 +517,41 @@ Acceptance gates:
 - Verify product detail and bulk import continue to work when storage provider is unavailable; show a graceful missing-asset state and retry path.
 - Demonstrate export/migration of stored assets and metadata to another S3-compatible provider.
 - Confirm free-tier usage and over-quota behavior before enabling production uploads. No provider account, paid plan, production secret, or production deployment is created/changed without owner approval.
+
+
+### 2026-12-23 — Manufacturer-enriched master component library and stock-only staff workflow
+
+Owner clarification:
+- Build a reusable, pre-populated **Electronic Components Master Library** before asking staff to enter products one by one.
+- The library should contain genuine manufacturer product photographs and structured technical specifications for 1,000+ common electronic components, boards, modules, sensors, ICs, passives, power devices, motors/drivers, connectors, tools, and instruments.
+- Staff should not have to manually write product titles, descriptions, or technical specifications for a product already present in the master library. Staff should search/select the correct manufacturer part and maintain only Mitra's operational stock state (in stock / out of stock, and quantity when applicable), with price and other commercial fields handled in the existing authorized workflow.
+- The owner does not require source citations/attribution to be displayed in the customer-facing catalogue. This does not waive the need for internal provenance, verification, or image/data usage rights.
+
+Required design:
+1. **Separate global component master from Mitra's sellable inventory record.** The master entry represents the canonical manufacturer part (manufacturer, MPN, model/revision, normalized category, technical specifications, genuine product image, and available technical documents). The existing BEOS Product record remains the company-specific sellable item (SKU, price, publication state, warranty, and relations to existing stock/warehouse/ledger records). Link them by a stable master-part identifier; do not create a parallel stock ledger or duplicate Product when staff adds stock.
+2. **Prebuilt catalogue ingestion.** Create an automated, repeatable enrichment/import pipeline that can assemble records from approved manufacturer product pages, official datasheets, and licensed/authorized component catalogue datasets or APIs. Normalize manufacturer names, MPNs, units, category attributes, and image variants; deduplicate by manufacturer + exact MPN, retaining package/revision distinctions where meaningful. Never infer identity or electrical ratings from a visually similar image.
+3. **Genuine images and data quality.** Use the exact part's manufacturer image where the source and reuse terms permit. If an image cannot be legally reused or exact identity cannot be verified, retain an official product-page/datasheet link internally and show a neutral placeholder rather than copying an arbitrary image. Parse technical specifications from official datasheets/product records where possible; preserve units, tolerances, package, pinout/interface, operating ranges, revision, and unknown values. Do not fabricate missing fields or silently translate technical identifiers.
+4. **Internal provenance, not customer-facing source clutter.** Keep source URL/provider, retrieval date, licence/permission status, checksum, parser/import version, confidence, and review state in internal metadata for traceability and refresh. The public product page need not display source citations unless the owner later asks for them.
+5. **Human review by exception.** Automatically stage high-confidence records with exact manufacturer + MPN match and authorized media. Route ambiguous MPN collisions, conflicting specifications, uncertain images, missing usage rights, and low-confidence extraction to a staff review queue. Do not publish uncertain records as verified.
+6. **Fast staff workflow.** Staff searches/scans MPN, barcode, or component name; selects the exact master part; confirms or creates the linked Mitra Product/SKU only if it does not already exist; then updates stock availability and quantity through the existing inventory receiving/stock ledger workflow. Existing products must be reused. Stock status must be derived from inventory quantities/policy rather than a manually editable flag that can contradict the ledger. Permit an explicit out-of-stock state only where the business policy supports it.
+7. **External asset storage.** Store reusable public images and approved documents in the approved external object-storage/CDN adapter (Cloudflare R2 remains the preferred candidate subject to account/quota/rights review), not persistently on the Azure VPS. Store only URLs/object keys and metadata in BEOS. Do not create a new database or microservice.
+8. **Refresh and lifecycle.** Support scheduled/manual refresh of manufacturer data with change detection and review before overwriting staff-approved content. Preserve the previous verified version and audit changes. Manufacturer discontinuation/obsolescence must not automatically delete Mitra stock or historical orders.
+9. **Rights and practical constraints.** “Publicly visible” does not automatically mean “free to copy or redistribute.” Use datasets/APIs and images only under their applicable licence/terms; do not scrape or mirror restricted assets. Prefer manufacturer-hosted image URLs where permitted, while accounting for hotlink restrictions and URL stability. Do not claim that 1,000+ records or images are ready until an actual dataset has been ingested, deduplicated, rights-checked, and tested.
+
+Acceptance gates:
+- Demonstrate at least 1,000 distinct manufacturer-part master records with exact MPNs, useful category-specific specifications, and genuine images or an honest placeholder/official link where reuse is not permitted.
+- Audit a sample across multiple categories against the manufacturer datasheet/product page; report field accuracy and image-to-MPN match rate.
+- Prove duplicate manufacturer/MPN imports are idempotent and package/revision distinctions are retained.
+- Prove staff can find a master part and update stock without retyping technical details or creating duplicate products/stock movements.
+- Prove stock availability shown publicly matches the existing inventory ledger and defined availability policy.
+- Prove internal provenance/rights metadata is retained while customer-facing source citations are omitted by default.
+- Prove uncertain/conflicting data is held for review and cannot be published as verified.
+- Prove assets are served from external storage/CDN and no persistent product-asset copy is added to the VPS.
+
+Execution order:
+1. Inspect current Product, ProductDocument/media, category/specification, inventory receiving, and staff catalogue UI before choosing the master-part schema.
+2. Evaluate lawful, machine-readable manufacturer/catalogue datasets and APIs; create a source/rights matrix before ingestion.
+3. Implement the master-part mapping and import/enrichment pipeline with deterministic deduplication and row-level review.
+4. Ingest and validate a small cross-category pilot, then scale to 1,000+ after accuracy and rights gates pass.
+5. Implement staff search/select + stock-only workflow and end-to-end tests.
+6. Do not change live stock, create provider accounts/secrets, or deploy without explicit approval.

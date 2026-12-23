@@ -1,7 +1,11 @@
 import { BadRequestException } from '@nestjs/common';
 import type { PrismaService } from '../prisma/prisma.service';
 import { IdentitySeedService } from './identity-seed.service';
-import { PERMISSION_KEYS, SYSTEM_PERMISSIONS, SYSTEM_ROLES } from './permissions';
+import {
+  PERMISSION_KEYS,
+  SYSTEM_PERMISSIONS,
+  SYSTEM_ROLES,
+} from './permissions';
 
 describe('IdentitySeedService bootstrapAdmin', () => {
   it('reserves the Super Admin role for the designated administrator email', async () => {

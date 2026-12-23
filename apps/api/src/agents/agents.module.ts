@@ -1,4 +1,5 @@
 /* eslint-disable prettier/prettier */
+import type { Prisma } from '@prisma/client';
 import {
   Body,
   Controller,
@@ -687,7 +688,7 @@ class AgentsService {
       ]);
       const sourceSummary = sources.map((source) => ({
         documentId: source.documentId,
-        title: source.title,
+        title: source.title ?? 'Untitled source',
         score: source.score,
       }));
 
@@ -704,7 +705,7 @@ class AgentsService {
               suppliers: commerceContext.suppliers,
               delegates: delegated,
               mode: 'advisory',
-            },
+            } as Prisma.InputJsonValue,
             completedAt: new Date(),
           },
         });

@@ -37,6 +37,7 @@ export default function MasterPartLibraryWorkspace() {
   const client = useQueryClient();
   const canRead = session.permissions.includes("products.read");
   const canWrite = session.permissions.includes("products.write");
+  const canManage = session.permissions.includes("products.manage");
   const [search, setSearch] = useState("");
   const [productSearch, setProductSearch] = useState("");
   const [selectedProducts, setSelectedProducts] = useState<Record<string, string>>({});
@@ -60,6 +61,20 @@ export default function MasterPartLibraryWorkspace() {
       const params = new URLSearchParams({ page: "1", limit: "30", search: deferredProductSearch.trim() });
       return apiFetch<{ items: Product[]; total: number }>(`/products?${params.toString()}`);
     },
+  });
+
+  const reviewCandidate = useMutation({
+    mutationFn: ({ candidateId, status }: { candidateId: string; status: "VERIFIED" | "REJECTED" }) =>
+      apiFetch(`/products/master-library/${candidateId}/review`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+      }),
+    onSuccess: async () => {
+      toast.success("Master part review saved");
+      await client.invalidateQueries({ queryKey: ["master-part-candidates"] });
+    },
+    onError: (error: Error) => toast.error(error.message),
   });
 
   const linkCandidate = useMutation({
@@ -145,6 +160,14 @@ export default function MasterPartLibraryWorkspace() {
                       {candidate.sourceUrl && <a href={candidate.sourceUrl} target="_blank" rel="noreferrer">Internal source record <ExternalLink size={13} /></a>}
                     </div>
                     {candidate.verificationStatus === "PENDING" && candidate.reviewNotes && <p className="master-part-review-note">{candidate.reviewNotes}</p>}
+                    {candidate.verificationStatus === "PENDING" && canManage && (
+                      <div className="master-part-review-actions">
+                        <Button type="button" variant="secondary" disabled={reviewCandidate.isPending}
+                          onClick={() => reviewCandidate.mutate({ candidateId: candidate.id, status: "REJECTED" })}>Reject candidate</Button>
+                        <Button type="button" disabled={reviewCandidate.isPending}
+                          onClick={() => reviewCandidate.mutate({ candidateId: candidate.id, status: "VERIFIED" })}>Verify exact part</Button>
+                      </div>
+                    )}
                     {candidate.verificationStatus === "LINKED" ? (
                       <p className="master-part-linked"><CheckCircle2 size={15} /> Already linked to Mitra product {candidate.linkedProductId}</p>
                     ) : (

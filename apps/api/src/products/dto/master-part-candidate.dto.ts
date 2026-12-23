@@ -1,4 +1,5 @@
-import { IsIn, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min, MinLength } from 'class-validator';
 
 export class MasterPartCandidateListQueryDto {
   @IsOptional()
@@ -27,9 +28,17 @@ export class MasterPartCandidateListQueryDto {
   provider?: string;
 
   @IsOptional()
-  @IsString()
-  @MaxLength(120)
-  cursor?: string;
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  page = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1)
+  @Max(50)
+  limit = 20;
 }
 
 export class LinkMasterPartCandidateDto {

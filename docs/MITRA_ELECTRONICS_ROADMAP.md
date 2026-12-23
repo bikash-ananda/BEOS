@@ -640,3 +640,29 @@ Important current boundary:
 - This is the data model, protected API and staff review/search/link workflow. It does **not** yet connect Mouser/DigiKey/TrustedParts, import the first external dataset, or contain 1,000 populated candidates. No provider account, API key, production migration, production deployment, inventory update or public product publication was performed.
 - Existing-product linking is implemented first. Creating a brand-new sellable Product still requires a company SKU and approved price/cost inputs; do not invent these values from a distributor feed.
 - Next gate: validate Prisma schema/migration, API and web type checks, lint, unit/integration tests and production builds in CI. Then implement the first approved provider adapter in read-only/dry-run mode and import a small cross-category pilot.
+
+
+### 2026-12-23 — Phase 1 catalogue privacy and public resource integration batch
+
+Implemented on `main`:
+- Refined the public product-detail response to omit internal image-source provider/name and source URL fields. The public detail page no longer renders internal source-record links; the optional approved attribution text remains available for legal attribution where required.
+- Added a regression test proving internal image-source metadata is absent from the public product-detail query and response.
+- Connected the existing public product-document list/download endpoints to the bilingual storefront product-detail page. Only documents explicitly marked public and attached to active, published products are listed; private files remain excluded by the existing service query.
+- Added responsive document-resource styling and Nepali/English labels. The public resource UI uses the existing secure document-download endpoint rather than exposing storage keys or paths.
+- Corrected the Master Part specification cast formatting after the first CI run identified the formatter's expected single-line form.
+
+Current relevant commit:
+- `16240618f6e40313a5a0f63e806cc28c5193b5a6` — latest `main` HEAD for this batch.
+
+Integrated review findings / remaining Phase 1 gates:
+- The existing Master Part Library schema, staff search/review/link API and staff UI are present, but the library is still empty. No manufacturer/distributor provider is connected, no external dataset has been ingested, and the 1,000-record acceptance gate is not met.
+- Product documents currently attach existing workspace FileRecord objects. The new storefront integration does not duplicate files, but the external manufacturer URL/link-only resource workflow and external object-storage/CDN policy still need a dedicated review before large-scale product-resource ingestion.
+- The public resource endpoint's existing access predicate is `isPublic=true` plus product `isActive=true` and `isPublished=true`; staff publishing remains server-protected by `products.manage`.
+- The latest complete CI run on commit `3e93851aaff09aaee4c5e9d8a7fc4e21d53f6052` failed only because API Prettier lint expected the specification cast on one line. Prisma validation, web lint, both type checks, API and web unit tests, isolated migrations, API integration tests, both production builds and Compose validation passed in that run. A follow-up formatter correction and this integrated batch are now committed; the complete CI must be run against the new HEAD before this batch is accepted.
+- No production deployment, production migration, external provider account/key creation, bulk import, inventory mutation or customer communication was performed.
+
+Next sequence:
+1. Run one complete CI against the integrated batch HEAD and fix any remaining failures as a group.
+2. If green, perform the Phase 1 UAT/security review for staff publication, private-file denial, bilingual resource rendering, and public DTO redaction.
+3. Decide/approve the first lawful provider integration and external resource hosting model before connecting credentials or ingesting manufacturer content.
+4. Complete the product category/specification filter and lifecycle-management gaps, then formally close Phase 1 before Phase 2 inventory/procurement work.

@@ -91,6 +91,8 @@ describe('ProductsService', () => {
     };
     expect(args.where).toEqual({ isActive: true, isPublished: true });
     expect(args.select).not.toHaveProperty('costPrice');
+    expect(args.select).not.toHaveProperty('imageSourceName');
+    expect(args.select).not.toHaveProperty('imageSourceUrl');
     expect(transaction).toHaveBeenCalledTimes(1);
   });
 

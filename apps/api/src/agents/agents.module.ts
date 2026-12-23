@@ -705,7 +705,7 @@ class AgentsService {
               suppliers: commerceContext.suppliers,
               delegates: delegated,
               mode: 'advisory',
-            } as Prisma.InputJsonValue,
+            } as unknown as Prisma.InputJsonValue,
             completedAt: new Date(),
           },
         });

@@ -8,6 +8,7 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateProductSpecifications } from './product-specifications';
+import { ReviewMasterPartCandidateDto, UpsertMasterPartCandidateDto } from './dto/master-part-candidate.dto';
 import {
   CreateProductDto,
   ProductListQueryDto,
@@ -424,6 +425,92 @@ export class ProductsService {
           ? categoryNe || publicProduct.category
           : publicProduct.category,
     };
+  }
+
+  async upsertMasterPartCandidate(
+    user: AuthenticatedUser,
+    input: UpsertMasterPartCandidateDto,
+    ip?: string,
+  ) {
+    const normalize = (value: string) => value.trim().toLocaleUpperCase().replace(/\\s+/g, '');
+    const manufacturerNormalized = normalize(input.manufacturer);
+    const mpnNormalized = normalize(input.mpn);
+    const existing = await this.prisma.masterPartCandidate.findUnique({
+      where: { manufacturerNormalized_mpnNormalized: { manufacturerNormalized, mpnNormalized } },
+    });
+    if (existing?.verificationStatus === 'LINKED') {
+      throw new ConflictException('This master part is already linked; create a reviewed revision rather than overwriting linked catalogue data');
+    }
+    const candidate = await this.prisma.masterPartCandidate.upsert({
+      where: { manufacturerNormalized_mpnNormalized: { manufacturerNormalized, mpnNormalized } },
+      create: {
+        ...input,
+        manufacturer: input.manufacturer.trim(),
+        manufacturerNormalized,
+        mpn: input.mpn.trim(),
+        mpnNormalized,
+        name: input.name.trim(),
+        category: input.category.trim(),
+        productType: input.productType ?? 'Component',
+        sourceProvider: input.sourceProvider.trim(),
+        licenceStatus: input.licenceStatus ?? 'UNKNOWN',
+        verificationStatus: 'PENDING',
+        specifications: input.specifications as Prisma.InputJsonValue | undefined,
+      },
+      update: {
+        brand: input.brand ?? null,
+        model: input.model ?? null,
+        name: input.name.trim(),
+        description: input.description ?? null,
+        category: input.category.trim(),
+        productType: input.productType ?? 'Component',
+        imageUrl: input.imageUrl ?? null,
+        datasheetUrl: input.datasheetUrl ?? null,
+        specifications: input.specifications as Prisma.InputJsonValue | undefined,
+        sourceProvider: input.sourceProvider.trim(),
+        sourceRecordId: input.sourceRecordId ?? null,
+        sourceUrl: input.sourceUrl ?? null,
+        licenceStatus: input.licenceStatus ?? 'UNKNOWN',
+        verificationStatus: 'PENDING',
+        reviewNotes: null,
+      },
+    });
+    await this.audit.record({
+      action: existing ? 'product.master_part_refreshed' : 'product.master_part_imported',
+      entityType: 'MasterPartCandidate',
+      entityId: candidate.id,
+      userId: user.id,
+      ipAddress: ip,
+      metadata: { manufacturer: candidate.manufacturer, mpn: candidate.mpn, provider: candidate.sourceProvider },
+    });
+    return { id: candidate.id, verificationStatus: candidate.verificationStatus };
+  }
+
+  async reviewMasterPartCandidate(
+    user: AuthenticatedUser,
+    candidateId: string,
+    input: ReviewMasterPartCandidateDto,
+    ip?: string,
+  ) {
+    const existing = await this.prisma.masterPartCandidate.findUnique({ where: { id: candidateId } });
+    if (!existing) throw new NotFoundException('Master part candidate not found');
+    if (existing.verificationStatus === 'LINKED') {
+      throw new ConflictException('Linked master part candidates cannot be re-reviewed in place');
+    }
+    const candidate = await this.prisma.masterPartCandidate.update({
+      where: { id: candidateId },
+      data: { verificationStatus: input.status, reviewNotes: input.reviewNotes?.trim() || null },
+      select: { id: true, verificationStatus: true, reviewNotes: true },
+    });
+    await this.audit.record({
+      action: input.status === 'VERIFIED' ? 'product.master_part_verified' : 'product.master_part_rejected',
+      entityType: 'MasterPartCandidate',
+      entityId: candidateId,
+      userId: user.id,
+      ipAddress: ip,
+      metadata: { status: input.status },
+    });
+    return candidate;
   }
 
   async listMasterPartCandidates(query: import('./dto/master-part-candidate.dto').MasterPartCandidateListQueryDto) {

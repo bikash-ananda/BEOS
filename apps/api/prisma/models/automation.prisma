@@ -1,5 +1,6 @@
 model AIAgent {
   id          String   @id @default(cuid())
+  key         String?  @unique
   name        String
   description String?
   model       String // gpt-4, claude, etc.
@@ -18,6 +19,10 @@ model AITask {
   description   String?
   status        String // Pending, Running, Completed, Failed
   result        String?
+  input         Json?
+  output        Json?
+  createdById   String?
+  requiresApproval Boolean @default(false)
   createdAt     DateTime         @default(now())
   completedAt   DateTime?
   conversations AIConversation[]

@@ -27,6 +27,7 @@ import { ProductsModule } from './products/products.module';
 import { QuotationsModule } from './quotations/quotations.module';
 import { InventoryModule } from './inventory/inventory.module';
 import { OrdersModule } from './orders/orders.module';
+import { AgentsModule } from './agents/agents.module';
 
 @Module({
   imports: [
@@ -87,6 +88,7 @@ import { OrdersModule } from './orders/orders.module';
     QuotationsModule,
     InventoryModule,
     OrdersModule,
+    AgentsModule,
     RbacModule,
     AuthModule,
     AdministrationModule,

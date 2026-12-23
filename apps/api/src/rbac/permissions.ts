@@ -52,6 +52,7 @@ export const PERMISSION_KEYS = {
   hrCompensation: 'hr.compensation',
   knowledgeRead: 'knowledge.read',
   knowledgeManage: 'knowledge.manage',
+  agentsUse: 'agents.use',
 } as const;
 
 export type PermissionKey =

@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { FileText, Package, Plus, Search } from "lucide-react";
 import { useDeferredValue, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { useSession } from "@/components/session-boundary";
 import { Button, EmptyState, PermissionState, QueryGate } from "@/components/ui";
@@ -205,7 +206,7 @@ export default function ProductsWorkspace() {
           <h1>Product catalogue</h1>
           <p>Manage Bikash Engineering products, components and equipment for sales and the public store.</p>
         </div>
-        {canWrite && <Button onClick={openCreate}><Plus /> Add product</Button>}
+        <div className="products-heading-actions"><Link href="/products/master-library" className="master-library-back">Manufacturer master library</Link>{canWrite && <Button onClick={openCreate}><Plus /> Add product</Button>}</div>
       </section>
 
       <section className="scope-register customer-register" aria-labelledby="products-register-heading">

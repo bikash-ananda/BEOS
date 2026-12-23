@@ -71,7 +71,7 @@ export default function AgentsWorkspace() {
     enabled: allowed,
   });
   const run = useMutation({
-    mutationFn: () => apiFetch<AgentResult>("/agents/" + selected + "/run", {
+    mutationFn: () => apiFetch<AgentResult>(`/agents/${selected}/run`, {
       method: "POST",
       ...jsonBody({ prompt: prompt.trim() }),
     }),

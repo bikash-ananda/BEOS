@@ -89,14 +89,24 @@ describe('ProductsService', () => {
   it('returns cost price only to users with accounting read permission', async () => {
     const accountant: AuthenticatedUser = {
       ...writer,
-      permissions: [...writer.permissions, 'accounting.read', 'accounting.write'],
+      permissions: [
+        ...writer.permissions,
+        'accounting.read',
+        'accounting.write',
+      ],
     };
     const create = jest.fn(() =>
-      Promise.resolve({ id: 'product-cost', sku: 'BE-COST-02', costPrice: '70' }),
+      Promise.resolve({
+        id: 'product-cost',
+        sku: 'BE-COST-02',
+        costPrice: '70',
+      }),
     );
     const service = new ProductsService(
       { product: { create } } as unknown as PrismaService,
-      { record: jest.fn(() => Promise.resolve(undefined)) } as unknown as AuditService,
+      {
+        record: jest.fn(() => Promise.resolve(undefined)),
+      } as unknown as AuditService,
     );
 
     const result = await service.create(accountant, {

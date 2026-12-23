@@ -41,7 +41,10 @@ export class ProductsController {
   ) {}
 
   @Get()
-  list(@CurrentUser() user: AuthenticatedUser, @Query() query: ProductListQueryDto) {
+  list(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query() query: ProductListQueryDto,
+  ) {
     return this.products.list(user, query);
   }
 

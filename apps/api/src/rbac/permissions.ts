@@ -234,6 +234,10 @@ export const SYSTEM_PERMISSIONS: ReadonlyArray<{
     key: PERMISSION_KEYS.knowledgeManage,
     description: 'Manage company knowledge documents',
   },
+  {
+    key: PERMISSION_KEYS.agentsUse,
+    description: 'Use permission-scoped internal AI agents',
+  },
 ];
 
 const allPermissions = SYSTEM_PERMISSIONS.map(({ key }) => key);
@@ -257,6 +261,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     name: 'Manager',
     description: 'Workspace and employee administration access',
     permissions: [
+      PERMISSION_KEYS.agentsUse,
       PERMISSION_KEYS.workspaceAccess,
       PERMISSION_KEYS.usersManage,
       PERMISSION_KEYS.invitationsManage,
@@ -340,6 +345,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
         PERMISSION_KEYS.meetingsWrite,
         PERMISSION_KEYS.tasksRead,
         PERMISSION_KEYS.tasksWrite,
+        PERMISSION_KEYS.agentsUse,
         PERMISSION_KEYS.knowledgeRead,
         ...(name === 'Accountant'
           ? [

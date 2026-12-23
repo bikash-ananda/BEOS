@@ -498,10 +498,16 @@ export class ProductsService {
       );
     }
     const { specifications, ...candidateInput } = input;
-    const jsonSpecifications: Prisma.InputJsonObject | undefined =
+    const parsedSpecifications: unknown =
       specifications === undefined
         ? undefined
         : JSON.parse(JSON.stringify(specifications));
+    const jsonSpecifications =
+      parsedSpecifications !== null &&
+      typeof parsedSpecifications === 'object' &&
+      !Array.isArray(parsedSpecifications)
+        ? (parsedSpecifications as Prisma.InputJsonObject)
+        : undefined;
     const candidate = await this.prisma.masterPartCandidate.upsert({
       where: uniqueKey,
       create: {

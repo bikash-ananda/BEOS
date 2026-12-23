@@ -71,19 +71,36 @@ describe('Master part candidate workflow', () => {
       product: { update: productUpdate },
       masterPartCandidate: { update: candidateUpdate },
     };
-    const transaction = jest.fn((callback: (client: typeof tx) => Promise<unknown>) => callback(tx));
+    const transaction = jest.fn(
+      (callback: (client: typeof tx) => Promise<unknown>) => callback(tx),
+    );
     const record = jest.fn().mockResolvedValue(undefined);
     const prisma = {
       masterPartCandidate: { findUnique: findCandidate },
       product: { findUnique: findProduct },
       $transaction: transaction,
     } as unknown as PrismaService;
-    const service = new ProductsService(prisma, { record } as unknown as AuditService);
+    const service = new ProductsService(
+      prisma,
+      { record } as unknown as AuditService,
+    );
 
-    const result = await service.linkMasterPartCandidate(reviewer, 'candidate-2', 'product-1');
+    const result = await service.linkMasterPartCandidate(
+      reviewer,
+      'candidate-2',
+      'product-1',
+    );
 
-    expect(result).toEqual({ candidateId: 'candidate-2', productId: 'product-1', imageApplied: false });
-    const updateData = productUpdate.mock.calls[0][0].data;
+    expect(result).toEqual({
+      candidateId: 'candidate-2',
+      productId: 'product-1',
+      imageApplied: false,
+    });
+    const updateData = (
+      productUpdate.mock.calls as unknown as Array<
+        [{ data: Record<string, unknown> }]
+      >
+    )[0][0].data;
     expect(updateData).toMatchObject({
       manufacturer: 'Espressif Systems',
       brand: 'Espressif',
@@ -93,8 +110,10 @@ describe('Master part candidate workflow', () => {
     expect(updateData).not.toHaveProperty('unitPrice');
     expect(updateData).not.toHaveProperty('costPrice');
     expect(updateData).not.toHaveProperty('stocks');
-    expect(candidateUpdate).toHaveBeenCalledWith(expect.objectContaining({
-      data: { linkedProductId: 'product-1', verificationStatus: 'LINKED' },
-    }));
+    expect(candidateUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: { linkedProductId: 'product-1', verificationStatus: 'LINKED' },
+      }),
+    );
   });
 });

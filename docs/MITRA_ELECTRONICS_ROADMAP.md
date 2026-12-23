@@ -666,3 +666,11 @@ Next sequence:
 2. If green, perform the Phase 1 UAT/security review for staff publication, private-file denial, bilingual resource rendering, and public DTO redaction.
 3. Decide/approve the first lawful provider integration and external resource hosting model before connecting credentials or ingesting manufacturer content.
 4. Complete the product category/specification filter and lifecycle-management gaps, then formally close Phase 1 before Phase 2 inventory/procurement work.
+
+
+- Additional Phase 1 lifecycle slice in the same batch:
+  - Removed `isActive` from the general product-edit DTO so product writers cannot deactivate products through the ordinary edit endpoint.
+  - Added a dedicated manager-only `PATCH /api/v1/products/:id/active` endpoint guarded by `products.manage`.
+  - Deactivation automatically unpublishes the product; reactivation leaves it as a draft and never republishes automatically.
+  - Added audit events and service tests for both directions.
+  - Added manager activation/deactivation controls to the staff product register.

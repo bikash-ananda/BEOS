@@ -132,7 +132,7 @@ export class ProductsService {
     try {
       const product = await this.prisma.product.create({
         data: {
-          ...candidateInput,
+          ...input,
           sku: input.sku.trim().toUpperCase(),
           name: input.name.trim(),
           nameNe: input.nameNe?.trim() || undefined,
@@ -505,7 +505,7 @@ export class ProductsService {
     const candidate = await this.prisma.masterPartCandidate.upsert({
       where: uniqueKey,
       create: {
-        ...input,
+        ...candidateInput,
         manufacturer: input.manufacturer.trim(),
         manufacturerNormalized,
         mpn: input.mpn.trim(),

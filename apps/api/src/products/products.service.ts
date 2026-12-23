@@ -295,8 +295,6 @@ export class ProductsService {
           mpn: true,
           origin: true,
           imageUrl: true,
-          imageSourceName: true,
-          imageSourceUrl: true,
           imageAttribution: true,
           specifications: true,
           unitPrice: true,

@@ -267,6 +267,61 @@ describe('ProductsService', () => {
     expect(args.select).not.toHaveProperty('imageSourceUrl');
   });
 
+  it('deactivates a product, removes it from publication and records an audit event', async () => {
+    const findUnique = jest.fn(() =>
+      Promise.resolve({ id: 'product-lifecycle', isActive: true }),
+    );
+    const update = jest.fn(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: 'product-lifecycle', ...data }),
+    );
+    const record = jest.fn(() => Promise.resolve(undefined));
+    const prisma = {
+      product: { findUnique, update },
+    } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {
+      record,
+    } as unknown as AuditService);
+
+    const result = await service.setActive(writer, 'product-lifecycle', false);
+
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 'product-lifecycle' },
+      data: { isActive: false, isPublished: false },
+    });
+    expect(result.isActive).toBe(false);
+    expect(result.isPublished).toBe(false);
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'product.deactivated',
+        entityType: 'Product',
+        entityId: 'product-lifecycle',
+      }),
+    );
+  });
+
+  it('reactivates a product without automatically republishing it', async () => {
+    const findUnique = jest.fn(() =>
+      Promise.resolve({ id: 'product-lifecycle', isActive: false }),
+    );
+    const update = jest.fn(({ data }: { data: Record<string, unknown> }) =>
+      Promise.resolve({ id: 'product-lifecycle', isPublished: false, ...data }),
+    );
+    const prisma = {
+      product: { findUnique, update },
+    } as unknown as PrismaService;
+    const service = new ProductsService(prisma, {
+      record: jest.fn(() => Promise.resolve(undefined)),
+    } as unknown as AuditService);
+
+    const result = await service.setActive(writer, 'product-lifecycle', true);
+
+    expect(update).toHaveBeenCalledWith({
+      where: { id: 'product-lifecycle' },
+      data: { isActive: true },
+    });
+    expect(result.isPublished).toBe(false);
+  });
+
   it('blocks publishing an image without recorded source provenance', async () => {
     const findUnique = jest.fn(() =>
       Promise.resolve({

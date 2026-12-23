@@ -426,7 +426,7 @@ class PublicOrdersController {
 }
 
 @Controller('orders')
-@RequirePermissions(PERMISSION_KEYS.productsRead)
+@RequirePermissions(PERMISSION_KEYS.ordersRead)
 class OrdersController {
   constructor(private readonly orders: OrdersService) {}
 
@@ -434,7 +434,7 @@ class OrdersController {
   list() { return this.orders.listStaff(); }
 
   @Patch(':id/status')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @RequirePermissions(PERMISSION_KEYS.ordersManage)
   updateStatus(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() input: OrderStatusInput, @Req() req: Request) {
     return this.orders.updateStatus(user, id, input.status, req.ip);
   }

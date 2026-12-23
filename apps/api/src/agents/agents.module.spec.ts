@@ -14,12 +14,7 @@ describe('Mitra agent delegation', () => {
         'Prepare a BOM for ESP32 parts, check stock and supplier options',
         permissions,
       ),
-    ).toEqual([
-      'product-discovery',
-      'bom',
-      'procurement',
-      'inventory',
-    ]);
+    ).toEqual(['product-discovery', 'bom', 'procurement', 'inventory']);
   });
 
   it('does not delegate to specialists whose data permissions are missing', () => {

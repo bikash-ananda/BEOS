@@ -44,6 +44,63 @@ class RunAgentDto {
   language?: 'en' | 'ne';
 }
 
+interface AgentProductMatch {
+  id: string;
+  sku: string;
+  name: string;
+  category: string;
+  productType: string;
+  brand: string | null;
+  manufacturer: string | null;
+  model: string | null;
+  mpn: string | null;
+  salePrice: string;
+  currency: string;
+  stockOnHand: number;
+  reservedQuantity: number;
+  availableQuantity: number;
+  stockStatus: string;
+  warehouses: string[];
+  costPrice?: string | null;
+}
+
+interface AgentSupplierMatch {
+  productId: string;
+  supplier: string;
+  city: string | null;
+  country: string;
+  supplierSku: string | null;
+  leadTimeDays: number | null;
+  minimumOrderQty: number | null;
+  isPreferred: boolean;
+}
+
+interface AgentDelegateResult {
+  key: string;
+  name: string;
+  taskId: string | null;
+  status: string;
+  answer: string;
+}
+
+interface AgentCommerceContext {
+  products: AgentProductMatch[];
+  suppliers: AgentSupplierMatch[];
+}
+
+interface AgentRunResult {
+  taskId: string;
+  agent: { key: string; name: string };
+  status: string;
+  mode: string;
+  requiresHumanApprovalForActions: boolean;
+  answer: string;
+  sources: Array<{ documentId: string; title: string; score: number }>;
+  products: AgentProductMatch[];
+  suppliers: AgentSupplierMatch[];
+  delegates: AgentDelegateResult[];
+}
+
 interface AgentDefinition {
   key: string;
   name: string;
@@ -301,7 +358,7 @@ class AgentsService {
     key: string,
     prompt: string,
     user: AuthenticatedUser,
-  ) {
+  ): Promise<AgentCommerceContext> {
     if (!user.permissions.includes(PERMISSION_KEYS.productsRead)) {
       return { products: [], suppliers: [] };
     }
@@ -473,7 +530,7 @@ class AgentsService {
     dto: RunAgentDto,
     user: AuthenticatedUser,
     parentTaskId?: string,
-  ) {
+  ): Promise<AgentRunResult> {
     const definition = AGENTS.find((agent) => agent.key === key);
     if (!definition) {
       throw new NotFoundException('AI agent not found');
@@ -526,46 +583,50 @@ class AgentsService {
     });
 
     try {
-      const delegated =
+      const delegated: AgentDelegateResult[] = [];
+      const delegateKeys =
         key === 'orchestrator'
-          ? await Promise.all(
-              selectAgentDelegates(prompt, user.permissions).map(
-                async (delegateKey) => {
-                  const specialist = AGENTS.find(
-                    (item) => item.key === delegateKey,
-                  );
-                  if (!specialist) return null;
-                  try {
-                    const result = await this.run(
-                      delegateKey,
-                      { prompt, language: dto.language },
-                      user,
-                      task.id,
-                    );
-                    return {
-                      key: delegateKey,
-                      name: specialist.name,
-                      taskId: result.taskId,
-                      status: result.status,
-                      answer: result.answer,
-                    };
-                  } catch (error) {
-                    return {
-                      key: delegateKey,
-                      name: specialist.name,
-                      taskId: null,
-                      status: 'Failed',
-                      answer: error instanceof Error ? error.message : 'Agent failed',
-                    };
-                  }
-                },
-              ),
-            )
+          ? selectAgentDelegates(prompt, user.permissions)
           : [];
+
+      for (const delegateKey of delegateKeys) {
+        const specialist = AGENTS.find(
+          (item) => item.key === delegateKey,
+        );
+        if (!specialist) continue;
+
+        try {
+          const result = await this.run(
+            delegateKey,
+            { prompt, language: dto.language },
+            user,
+            task.id,
+          );
+          delegated.push({
+            key: delegateKey,
+            name: specialist.name,
+            taskId: result.taskId,
+            status: result.status,
+            answer: result.answer,
+          });
+        } catch (error) {
+          delegated.push({
+            key: delegateKey,
+            name: specialist.name,
+            taskId: null,
+            status: 'Failed',
+            answer:
+              error instanceof Error ? error.message : 'Agent failed',
+          });
+        }
+      }
+
       const delegateEvidence = delegated
-        .filter((item): item is NonNullable<typeof item> => item !== null)
-        .map((item) => '[' + item.name + ' · ' + item.status + ']\n' + item.answer)
-        .join('\n\n');
+        .map(
+          (item) =>
+            '[' + item.name + ' · ' + item.status + ']\\n' + item.answer,
+        )
+        .join('\\n\\n');
       const commerceContext = await this.loadCommerceContext(
         key,
         prompt,

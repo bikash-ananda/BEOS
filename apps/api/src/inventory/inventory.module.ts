@@ -687,15 +687,16 @@ class InventoryService {
 }
 
 @Controller('inventory')
-@RequirePermissions(PERMISSION_KEYS.productsRead)
+@RequirePermissions(PERMISSION_KEYS.inventoryRead)
 class InventoryController {
   constructor(private readonly inventory: InventoryService) {}
 
   @Get('suppliers')
+  @RequirePermissions(PERMISSION_KEYS.procurementRead)
   suppliers() { return this.inventory.listSuppliers(); }
 
   @Post('suppliers')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.procurementWrite)
   createSupplier(@CurrentUser() user: AuthenticatedUser, @Body() input: SupplierInput, @Req() req: Request) {
     return this.inventory.createSupplier(user, input, req.ip);
   }
@@ -704,40 +705,41 @@ class InventoryController {
   warehouses() { return this.inventory.listWarehouses(); }
 
   @Post('warehouses')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @RequirePermissions(PERMISSION_KEYS.inventoryManage)
   createWarehouse(@CurrentUser() user: AuthenticatedUser, @Body() input: WarehouseInput, @Req() req: Request) {
     return this.inventory.createWarehouse(user, input, req.ip);
   }
 
   @Post('supplier-products')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.procurementWrite)
   linkSupplierProduct(@CurrentUser() user: AuthenticatedUser, @Body() input: SupplierProductInput, @Req() req: Request) {
     return this.inventory.linkSupplierProduct(user, input, req.ip);
   }
 
   @Post('stock-adjustments')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @RequirePermissions(PERMISSION_KEYS.inventoryManage)
   adjustStock(@CurrentUser() user: AuthenticatedUser, @Body() input: StockAdjustmentInput, @Req() req: Request) {
     return this.inventory.adjustStock(user, input, req.ip);
   }
 
   @Get('purchase-orders')
+  @RequirePermissions(PERMISSION_KEYS.procurementRead)
   purchaseOrders() { return this.inventory.listPurchaseOrders(); }
 
   @Post('purchase-orders')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.procurementWrite)
   createPurchase(@CurrentUser() user: AuthenticatedUser, @Body() input: PurchaseInput, @Req() req: Request) {
     return this.inventory.createPurchaseOrder(user, input, req.ip);
   }
 
   @Post('purchase-orders/:id/place')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.procurementApprove)
   placePurchase(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() req: Request) {
     return this.inventory.placePurchaseOrder(user, id, req.ip);
   }
 
   @Post('purchase-orders/:id/receive')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.inventoryWrite)
   receivePurchase(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Body() input: ReceiveInput, @Req() req: Request) {
     return this.inventory.receivePurchaseOrder(user, id, input, req.ip);
   }
@@ -749,31 +751,31 @@ class InventoryController {
   transfers() { return this.inventory.listTransfers(); }
 
   @Post('reservations')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.inventoryWrite)
   reserve(@CurrentUser() user: AuthenticatedUser, @Body() input: ReservationInput, @Req() req: Request) {
     return this.inventory.reserve(user, input, req.ip);
   }
 
   @Post('reservations/:id/release')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.inventoryWrite)
   release(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() req: Request) {
     return this.inventory.releaseReservation(user, id, req.ip);
   }
 
   @Post('transfers')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.inventoryWrite)
   createTransfer(@CurrentUser() user: AuthenticatedUser, @Body() input: TransferInput, @Req() req: Request) {
     return this.inventory.createTransfer(user, input, req.ip);
   }
 
   @Post('transfers/:id/dispatch')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.inventoryWrite)
   dispatchTransfer(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() req: Request) {
     return this.inventory.dispatchTransfer(user, id, req.ip);
   }
 
   @Post('transfers/:id/receive')
-  @RequirePermissions(PERMISSION_KEYS.productsWrite)
+  @RequirePermissions(PERMISSION_KEYS.inventoryWrite)
   receiveTransfer(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string, @Req() req: Request) {
     return this.inventory.receiveTransfer(user, id, req.ip);
   }

@@ -489,3 +489,31 @@ Execution order:
 - Build a curated, source-grounded initial catalogue of 1,000+ parts after the import pipeline passes acceptance tests.
 
 This is a catalogue and stock-management requirement, not authorization to purchase inventory, scrape copyrighted image collections, change production stock, or deploy to production.
+
+### 2026-12-23 — External free storage policy for public catalogue assets
+
+Owner decision:
+- Do not use the Azure VPS filesystem as the primary store for public catalogue images, datasheets, manuals, pinouts, or other reusable public product assets.
+- Prefer free external object storage/CDN tiers, while keeping the BEOS database as the source of truth for product identity, commercial data, inventory, and asset metadata.
+
+Provider evaluation (checked 2026-12-23; free quotas can change):
+- **Cloudflare R2 Standard** is the preferred first candidate for product images and public documents: current free tier lists 10 GB-month storage, 1 million Class A operations/month, 10 million Class B operations/month, and no egress charge. The free allowance applies to Standard storage, not Infrequent Access. See https://developers.cloudflare.com/r2/pricing/.
+- **Supabase Storage Free** currently lists 1 GB file storage and 5 GB egress, alongside a 500 MB database quota; free projects may pause after one week of inactivity. This is a possible small secondary/test option, not the default catalogue asset store. See https://supabase.com/pricing and https://supabase.com/docs/guides/storage/pricing.
+- **Cloudinary Free** currently lists 25 monthly credits shared across transformations, storage, and bandwidth. Useful for testing image transformations, but its credit model should be measured before adopting it for the full catalogue. See https://cloudinary.com/pricing.
+
+Architecture and controls:
+1. Keep product master, SKU/MPN, category, verified technical specifications, public price, stock ledger, warehouse balances, and asset metadata in the existing BEOS PostgreSQL database. Do not move transactional inventory/order data into a public free file store.
+2. Store public product images and approved public documents in external object storage. Save stable object keys, canonical public URLs, MIME type, size, checksum, source/provenance, licence/permission status, verification status, and primary-image flag in the existing product media/document relations.
+3. Use an S3-compatible storage adapter so the application is not hard-wired to one vendor. Cloudflare R2 is the initial candidate; provider credentials stay in server-side secrets. Do not expose secret keys in the browser or repository.
+4. Use direct-to-storage presigned uploads for authorized staff where supported; validate file size/type, sanitize names, checksum uploads, and require review before public publication. Do not proxy large files through the VPS API unless necessary.
+5. Public reads should use public, cacheable object URLs/CDN delivery. Staff-only documents must remain private and use short-lived signed URLs; never make every uploaded file public by default.
+6. For manufacturer datasheets and other files already hosted publicly, prefer linking to the official source rather than copying the file. Only mirror assets when reuse/redistribution rights are clear and provenance is recorded.
+7. Add usage monitoring and quota alerts; define a provider migration/export path. Free-tier quotas are not an uptime or durability guarantee, so retain source URLs/checksums and avoid making the only copy of critical business records dependent on a free service.
+8. Keep only temporary upload buffers/cache and essential application data on the VPS; enforce cleanup and size limits. Do not add a new database, storage daemon, or microservice for this feature.
+
+Acceptance gates:
+- Upload and serve representative images/documents from the external provider with no persistent asset copy on the VPS.
+- Verify public/private access boundaries, MIME/size validation, checksum, CDN caching, and staff review.
+- Verify product detail and bulk import continue to work when storage provider is unavailable; show a graceful missing-asset state and retry path.
+- Demonstrate export/migration of stored assets and metadata to another S3-compatible provider.
+- Confirm free-tier usage and over-quota behavior before enabling production uploads. No provider account, paid plan, production secret, or production deployment is created/changed without owner approval.

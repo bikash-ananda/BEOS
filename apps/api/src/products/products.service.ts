@@ -157,8 +157,7 @@ export class ProductsService {
     }
     const { specifications, ...fields } = input;
     const imageSourceChanged =
-      (input.imageUrl !== undefined &&
-        input.imageUrl !== existing.imageUrl) ||
+      (input.imageUrl !== undefined && input.imageUrl !== existing.imageUrl) ||
       (input.imageSourceName !== undefined &&
         input.imageSourceName !== existing.imageSourceName) ||
       (input.imageSourceUrl !== undefined &&

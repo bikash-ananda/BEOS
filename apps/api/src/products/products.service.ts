@@ -489,7 +489,7 @@ export class ProductsService {
         licenceStatus: input.licenceStatus ?? 'UNKNOWN',
         verificationStatus: 'PENDING',
         ...(input.specifications !== undefined
-          ? { specifications: input.specifications as Prisma.InputJsonValue }
+          ? { specifications: input.specifications as Prisma.InputJsonObject }
           : {}),
       },
       update: {
@@ -507,7 +507,7 @@ export class ProductsService {
           : {}),
         ...(input.specifications !== undefined
           ? {
-              specifications: input.specifications as Prisma.InputJsonValue,
+              specifications: input.specifications as Prisma.InputJsonObject,
             }
           : {}),
         sourceProvider: input.sourceProvider.trim(),

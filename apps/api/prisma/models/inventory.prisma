@@ -22,7 +22,7 @@ model Product {
   imageSourceVerifiedAt DateTime?
   specifications Json?
   unitPrice      Decimal
-  costPrice      Decimal
+  costPrice      Decimal?
   currency       String          @default("NPR")
   warrantyMonths Int?
   reorderLevel   Int             @default(10)

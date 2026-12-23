@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -54,7 +55,7 @@ export class ProductsService {
     private readonly audit: AuditService,
   ) {}
 
-  async list(query: ProductListQueryDto) {
+  async list(user: AuthenticatedUser, query: ProductListQueryDto) {
     const search = query.search?.trim();
     const where: Prisma.ProductWhereInput = {
       ...(query.category ? { category: query.category } : {}),
@@ -92,10 +93,10 @@ export class ProductsService {
       }),
       this.prisma.product.count({ where }),
     ]);
-    return { items, total, page: query.page, limit: query.limit };
+    return { items: items.map((item) => this.redactCostPrice(item, user)), total, page: query.page, limit: query.limit };
   }
 
-  async get(id: string) {
+  async get(id: string, user?: AuthenticatedUser) {
     const product = await this.prisma.product.findUnique({
       where: { id },
       include: {
@@ -108,10 +109,13 @@ export class ProductsService {
       },
     });
     if (!product) throw new NotFoundException('Product not found');
-    return product;
+    return user ? this.redactCostPrice(product, user) : product;
   }
 
   async create(user: AuthenticatedUser, input: CreateProductDto, ip?: string) {
+    if (input.costPrice !== undefined && !user.permissions.includes('accounting.write')) {
+      throw new ForbiddenException('Accounting write permission is required to set product cost price');
+    }
     if (input.specifications) {
       validateProductSpecifications(input.category, input.specifications);
     }
@@ -128,6 +132,7 @@ export class ProductsService {
           slug: this.makeSlug(input.slug ?? input.name, input.sku),
           currency: input.currency ?? 'NPR',
           productType: input.productType ?? 'Component',
+          costPrice: input.costPrice ?? null,
           specifications: input.specifications as
             Prisma.InputJsonValue | undefined,
         },
@@ -140,7 +145,7 @@ export class ProductsService {
         ipAddress: ip,
         metadata: { sku: product.sku, name: product.name },
       });
-      return product;
+      return this.redactCostPrice(product, user);
     } catch (error) {
       this.rethrowConflict(error);
     }
@@ -152,6 +157,9 @@ export class ProductsService {
     input: UpdateProductDto,
     ip?: string,
   ) {
+    if (input.costPrice !== undefined && !user.permissions.includes('accounting.write')) {
+      throw new ForbiddenException('Accounting write permission is required to change product cost price');
+    }
     const existing = await this.get(id);
     if (input.specifications) {
       validateProductSpecifications(
@@ -204,7 +212,7 @@ export class ProductsService {
         ipAddress: ip,
         metadata: { fields: Object.keys(input) },
       });
-      return product;
+      return this.redactCostPrice(product, user);
     } catch (error) {
       this.rethrowConflict(error);
     }
@@ -242,7 +250,7 @@ export class ProductsService {
       userId: user.id,
       ipAddress: ip,
     });
-    return product;
+    return this.redactCostPrice(product, user);
   }
 
   async setActive(
@@ -267,7 +275,7 @@ export class ProductsService {
       ipAddress: ip,
       metadata: { isActive, unpublishedOnDeactivation: !isActive },
     });
-    return product;
+    return this.redactCostPrice(product, user);
   }
 
   async publicList(query: ProductListQueryDto) {
@@ -750,6 +758,12 @@ export class ProductsService {
       productId,
       imageApplied: imageAllowed && !product.imageUrl,
     };
+  }
+
+  private redactCostPrice<T extends { costPrice?: unknown }>(product: T, user: AuthenticatedUser) {
+    if (user.permissions.includes('accounting.read')) return product;
+    const { costPrice: _privateCostPrice, ...safeProduct } = product;
+    return safeProduct;
   }
 
   private makeSlug(value: string, suffix: string) {

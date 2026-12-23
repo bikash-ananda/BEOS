@@ -41,8 +41,8 @@ export class ProductsController {
   ) {}
 
   @Get()
-  list(@Query() query: ProductListQueryDto) {
-    return this.products.list(query);
+  list(@CurrentUser() user: AuthenticatedUser, @Query() query: ProductListQueryDto) {
+    return this.products.list(user, query);
   }
 
   @Post('master-library')
@@ -93,8 +93,8 @@ export class ProductsController {
   }
 
   @Get(':id')
-  get(@Param('id') id: string) {
-    return this.products.get(id);
+  get(@CurrentUser() user: AuthenticatedUser, @Param('id') id: string) {
+    return this.products.get(id, user);
   }
 
   @Post()

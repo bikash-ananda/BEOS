@@ -35,7 +35,7 @@ interface Product {
   imageAttribution: string | null;
   specifications: Record<string, unknown> | null;
   unitPrice: string | number;
-  costPrice: string | number;
+  costPrice?: string | number | null;
   currency: string;
   warrantyMonths: number | null;
   reorderLevel: number;
@@ -103,7 +103,7 @@ function toForm(product: Product): ProductForm {
     imageSourceUrl: product.imageSourceUrl ?? "",
     imageAttribution: product.imageAttribution ?? "",
     specifications: JSON.stringify(product.specifications ?? {}, null, 2),
-    unitPrice: String(product.unitPrice), costPrice: String(product.costPrice),
+    unitPrice: String(product.unitPrice), costPrice: product.costPrice == null ? '' : String(product.costPrice),
     currency: product.currency as ProductForm["currency"],
     warrantyMonths: product.warrantyMonths == null ? "" : String(product.warrantyMonths),
     reorderLevel: String(product.reorderLevel),
@@ -117,6 +117,8 @@ export default function ProductsWorkspace() {
   const canWrite = user.permissions.includes("products.write");
   const canManage = user.permissions.includes("products.manage");
   const canManageCatalogue = user.permissions.includes("products.catalogue.manage");
+  const canReadCost = user.permissions.includes("accounting.read");
+  const canWriteCost = user.permissions.includes("accounting.write");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
@@ -163,7 +165,8 @@ export default function ProductsWorkspace() {
         imageSourceName: value.imageSourceName.trim() || undefined,
         imageSourceUrl: value.imageSourceUrl.trim() || undefined,
         imageAttribution: value.imageAttribution.trim() || undefined,
-        specifications, unitPrice: Number(value.unitPrice), costPrice: Number(value.costPrice),
+        specifications, unitPrice: Number(value.unitPrice),
+        ...(canWriteCost && value.costPrice.trim() ? { costPrice: Number(value.costPrice) } : {}),
         currency: value.currency,
         warrantyMonths: value.warrantyMonths ? Number(value.warrantyMonths) : undefined,
         reorderLevel: Number(value.reorderLevel || 0),
@@ -304,7 +307,8 @@ export default function ProductsWorkspace() {
                 <label>Official product/source page URL (HTTPS)<input type="url" maxLength={2000} placeholder="https://www.manufacturer.com/product-page" value={form.imageSourceUrl} onChange={(e) => setForm({ ...form, imageSourceUrl: e.target.value })} /><small>Used for source verification and attribution. Publishing with an image requires this source information.</small></label>
                 <label>Image attribution / licence note<input maxLength={500} placeholder="Attribution or licence terms, if required" value={form.imageAttribution} onChange={(e) => setForm({ ...form, imageAttribution: e.target.value })} /></label>
                 <label>Sale price *<input required type="number" min="0" step="0.01" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: e.target.value })} /></label>
-                <label>Cost price *<input required type="number" min="0" step="0.01" value={form.costPrice} onChange={(e) => setForm({ ...form, costPrice: e.target.value })} /></label>
+                {canWriteCost && <label>Cost price (internal)<input type="number" min="0" step="0.01" value={form.costPrice} onChange={(e) => setForm({ ...form, costPrice: e.target.value })} /></label>}
+                {!canWriteCost && canReadCost && editing && <label>Cost price (read-only)<input type="text" value={form.costPrice || "Not entered"} readOnly /></label>}
                 <label>Currency<select value={form.currency} onChange={(e) => setForm({ ...form, currency: e.target.value as ProductForm["currency"] })}><option value="NPR">NPR</option><option value="USD">USD</option><option value="INR">INR</option><option value="EUR">EUR</option></select></label>
                 <label>Warranty (months)<input type="number" min="0" max="600" value={form.warrantyMonths} onChange={(e) => setForm({ ...form, warrantyMonths: e.target.value })} /></label>
                 <label>Reorder level<input type="number" min="0" value={form.reorderLevel} onChange={(e) => setForm({ ...form, reorderLevel: e.target.value })} /></label>

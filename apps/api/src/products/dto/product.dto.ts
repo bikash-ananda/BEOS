@@ -140,10 +140,11 @@ export class CreateProductDto {
   @Min(0)
   unitPrice!: number;
 
+  @IsOptional()
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
-  costPrice!: number;
+  costPrice?: number;
 
   @IsOptional()
   @IsString()

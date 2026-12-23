@@ -1,0 +1,140 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Bot, Clock3, LoaderCircle, ShieldCheck, Sparkles } from "lucide-react";
+import { useState } from "react";
+import { useSession } from "@/components/session-boundary";
+import { apiFetch, jsonBody } from "@/lib/api";
+
+interface Agent {
+  key: string;
+  name: string;
+  description: string;
+  purpose: string;
+  requiresApproval: boolean;
+  mode: string;
+  executionEnabled: boolean;
+}
+interface AgentTask {
+  id: string;
+  title: string;
+  status: string;
+  createdAt: string;
+  agent: { key: string; name: string };
+}
+interface AgentResult {
+  taskId: string;
+  agent: { key: string; name: string };
+  status: string;
+  answer: string;
+  sources: { documentId: string; title: string; score: number }[];
+}
+
+export default function AgentsWorkspace() {
+  const session = useSession();
+  const client = useQueryClient();
+  const allowed = session.permissions.includes("agents.use");
+  const [selected, setSelected] = useState("orchestrator");
+  const [prompt, setPrompt] = useState("");
+  const [result, setResult] = useState<AgentResult | null>(null);
+  const agents = useQuery({
+    queryKey: ["agents"],
+    queryFn: () => apiFetch<Agent[]>("/agents"),
+    enabled: allowed,
+  });
+  const tasks = useQuery({
+    queryKey: ["agents", "tasks"],
+    queryFn: () => apiFetch<AgentTask[]>("/agents/tasks"),
+    enabled: allowed,
+  });
+  const run = useMutation({
+    mutationFn: () => apiFetch<AgentResult>("/agents/" + selected + "/run", {
+      method: "POST",
+      ...jsonBody({ prompt: prompt.trim() }),
+    }),
+    onSuccess: async (value) => {
+      setResult(value);
+      setPrompt("");
+      await client.invalidateQueries({ queryKey: ["agents", "tasks"] });
+    },
+  });
+  const active = agents.data?.find((agent) => agent.key === selected);
+
+  if (!allowed) {
+    return <section className="rounded-3xl border border-slate-200 bg-white p-8">
+      <ShieldCheck className="mb-3 h-8 w-8 text-slate-500" />
+      <h1 className="text-xl font-semibold text-slate-900">AI Agent access required</h1>
+      <p className="mt-2 text-sm text-slate-600">Ask an administrator to grant the agents.use permission to your role.</p>
+    </section>;
+  }
+
+  return <div className="space-y-6">
+    <header className="rounded-3xl border border-slate-800 bg-gradient-to-br from-slate-950 to-blue-950 p-6 text-white shadow-sm sm:p-8">
+      <div className="flex items-start gap-4">
+        <span className="rounded-2xl bg-white/10 p-3"><Sparkles className="h-7 w-7" /></span>
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-blue-200">MITRA · AGENTIC WORKSPACE</p>
+          <h1 className="mt-2 text-2xl font-semibold sm:text-3xl">Your specialist AI team</h1>
+          <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-200">Select an agent, describe the task and receive a traceable result grounded in the company knowledge you are permitted to access.</p>
+        </div>
+      </div>
+      <div className="mt-6 flex flex-wrap gap-2 text-xs text-slate-200">
+        <span className="rounded-full border border-white/20 px-3 py-1.5">15 specialist roles</span>
+        <span className="rounded-full border border-white/20 px-3 py-1.5">Permission-scoped knowledge</span>
+        <span className="rounded-full border border-white/20 px-3 py-1.5">Approval-gated sensitive actions</span>
+      </div>
+    </header>
+
+    <section>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div><h2 className="text-lg font-semibold text-slate-900">Available agents</h2><p className="text-sm text-slate-500">Only agents permitted by your role are displayed.</p></div>
+        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">{agents.data?.length ?? 0} available</span>
+      </div>
+      {agents.isLoading ? <p className="rounded-2xl border bg-white p-5 text-sm text-slate-500">Loading agents…</p> : null}
+      {agents.isError ? <p role="alert" className="rounded-2xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">Unable to load agents. Please refresh or check your access.</p> : null}
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {agents.data?.map((agent) => <button key={agent.key} type="button" onClick={() => { setSelected(agent.key); setResult(null); }} className={"rounded-2xl border p-4 text-left transition hover:shadow-md " + (selected === agent.key ? "border-blue-500 bg-blue-50 ring-2 ring-blue-100" : "border-slate-200 bg-white")}>
+          <div className="flex items-start justify-between gap-3"><span className="rounded-xl bg-slate-100 p-2 text-slate-700"><Bot className="h-5 w-5" /></span>{agent.requiresApproval ? <span className="rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-800">Approval required</span> : null}</div>
+          <h3 className="mt-3 font-semibold text-slate-900">{agent.name}</h3>
+          <p className="mt-1 text-xs font-medium uppercase tracking-wide text-slate-500">{agent.purpose}</p>
+          <p className="mt-2 text-sm leading-5 text-slate-600">{agent.description}</p>
+        </button>)}
+      </div>
+    </section>
+
+    <section className="grid gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <h2 className="text-lg font-semibold text-slate-900">Start a task</h2>
+        <p className="mt-1 text-sm text-slate-500">{active ? "Working with " + active.name : "Choose an available agent."}</p>
+        <label htmlFor="agent-prompt" className="mt-5 block text-sm font-medium text-slate-700">Describe the task</label>
+        <textarea id="agent-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={8000} rows={5} placeholder="Describe your requirement, project, product or business question…" className="mt-2 w-full resize-y rounded-2xl border border-slate-300 bg-white p-4 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100" />
+        {run.isError ? <p role="alert" className="mt-2 text-sm text-rose-700">{run.error instanceof Error ? run.error.message : "Agent task failed."}</p> : null}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-xs text-slate-500"><ShieldCheck className="h-4 w-4" />Sensitive actions remain approval-gated.</p>
+          <button type="button" disabled={!active || prompt.trim().length < 2 || run.isPending} onClick={() => run.mutate()} className="inline-flex items-center gap-2 rounded-xl bg-[#153d70] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#1b579b] disabled:cursor-not-allowed disabled:opacity-50">
+            {run.isPending ? <LoaderCircle className="h-4 w-4 animate-spin" /> : null}Run agent
+          </button>
+        </div>
+      </div>
+      <aside className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h2 className="font-semibold text-slate-900">Execution boundaries</h2>
+        <ul className="mt-3 space-y-3 text-sm text-slate-600">
+          <li>✓ Knowledge is filtered by your permissions and workspace scope.</li>
+          <li>✓ Stock, price, purchase, payment and customer-message mutations are disabled.</li>
+          <li>✓ Sensitive actions require a separately approved workflow.</li>
+        </ul>
+      </aside>
+    </section>
+
+    {result ? <section className="rounded-3xl border border-blue-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Completed advisory task</p><h2 className="mt-1 text-lg font-semibold text-slate-900">{result.agent.name}</h2></div><span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">{result.status}</span></div>
+      <div className="mt-4 whitespace-pre-wrap text-sm leading-7 text-slate-700">{result.answer}</div>
+      {result.sources.length ? <div className="mt-5 border-t border-slate-100 pt-4"><h3 className="text-sm font-semibold text-slate-800">Knowledge sources</h3><ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-slate-600">{result.sources.map((source) => <li key={source.documentId}>{source.title}</li>)}</ul></div> : null}
+    </section> : null}
+
+    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="mb-4 flex items-center justify-between"><div><h2 className="font-semibold text-slate-900">Your recent tasks</h2><p className="text-sm text-slate-500">Only your own task history is shown.</p></div><Clock3 className="h-5 w-5 text-slate-400" /></div>
+      {tasks.isLoading ? <p className="text-sm text-slate-500">Loading history…</p> : tasks.data?.length ? <div className="divide-y divide-slate-100">{tasks.data.map((task) => <div key={task.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-medium text-slate-800">{task.title}</p><p className="mt-1 text-xs text-slate-500">{task.agent.name} · {new Date(task.createdAt).toLocaleString()}</p></div><span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-700">{task.status}</span></div>)}</div> : <p className="text-sm text-slate-500">No tasks yet. Choose an agent and start your first task.</p>}
+    </section>
+  </div>;
+}

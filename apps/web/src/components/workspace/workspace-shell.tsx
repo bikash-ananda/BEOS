@@ -2,6 +2,7 @@
 
 import {
   Bell,
+  Bot,
   Calculator,
   BriefcaseBusiness,
   Building2,
@@ -43,6 +44,7 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
   const canReadMeetings = user.permissions.includes("meetings.read");
   const canReadTasks = user.permissions.includes("tasks.read");
   const canReadWork = canReadMeetings || canReadTasks;
+  const canUseAgents = user.permissions.includes("agents.use");
   const canReadProjects = user.permissions.includes("projects.read");
   const canReadAccounting = user.permissions.includes("accounting.read");
   const canReadPeople = user.permissions.includes("hr.read");
@@ -162,6 +164,16 @@ export function WorkspaceShell({ children }: { children: ReactNode }) {
                 : canReadMeetings
                   ? "Meetings"
                   : "Tasks"}
+            </Link>
+          )}
+          {canUseAgents && (
+            <Link
+              className={pathname.startsWith("/agents") ? "active" : ""}
+              href="/agents"
+              onClick={() => setOpen(false)}
+            >
+              <Bot />
+              AI Agents
             </Link>
           )}
           {canReadProjects && (

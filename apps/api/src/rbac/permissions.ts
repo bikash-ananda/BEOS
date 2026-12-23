@@ -303,6 +303,7 @@ export const SYSTEM_ROLES: ReadonlyArray<{
     description: 'Manage warehouse stock, receiving and transfers',
     permissions: [
       PERMISSION_KEYS.workspaceAccess,
+      PERMISSION_KEYS.agentsUse,
       PERMISSION_KEYS.productsRead,
       PERMISSION_KEYS.productsWrite,
       PERMISSION_KEYS.productsCatalogueManage,

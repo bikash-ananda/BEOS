@@ -62,3 +62,17 @@ describe('Mitra commerce role permissions', () => {
     expect(permissions).not.toContain(PERMISSION_KEYS.ordersManage);
   });
 });
+
+
+describe('AI agent workspace permissions', () => {
+  it('registers agents.use as a system permission', () => {
+    const { SYSTEM_PERMISSIONS } = require('./permissions') as typeof import('./permissions');
+    expect(SYSTEM_PERMISSIONS.map(({ key }) => key)).toContain(PERMISSION_KEYS.agentsUse);
+  });
+
+  it('grants AI workspace entry to all standard employee and operations roles', () => {
+    for (const role of SYSTEM_ROLES) {
+      expect(role.permissions).toContain(PERMISSION_KEYS.agentsUse);
+    }
+  });
+});

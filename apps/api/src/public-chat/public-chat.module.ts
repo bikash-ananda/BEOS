@@ -11,6 +11,7 @@ import { PublicKnowledgeService } from './public-knowledge.service';
 @Module({
   imports: [PrismaModule],
   controllers: [PublicChatController],
+  exports: [PublicChatModelService],
   providers: [
     OllamaService,
     DeepSeekService,

@@ -8,14 +8,13 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
 import { AuditModule } from '../audit/audit.module';
+import { PrismaModule } from '../prisma/prisma.module';
+import { PublicChatModule } from '../public-chat/public-chat.module';
 import { AuditService } from '../audit/audit.service';
 import { KnowledgeModule } from '../knowledge/knowledge.module';
 import { RetrievalService } from '../knowledge/rag/retrieval.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { PERMISSION_KEYS, type PermissionKey } from '../rbac/permissions';
-import { OllamaService } from '../public-chat/ollama.service';
-import { DeepSeekService } from '../public-chat/deepseek.service';
-import { PublicChatModelService } from '../public-chat/public-chat-model.service';
 
 class RunAgentDto {
   @IsString() @MinLength(2) @MaxLength(8000) prompt!: string;
@@ -156,8 +155,8 @@ class AgentsController {
 
 import { Module } from '@nestjs/common';
 @Module({
-  imports: [AuditModule, KnowledgeModule],
+  imports: [AuditModule, KnowledgeModule, PrismaModule, PublicChatModule],
   controllers: [AgentsController],
-  providers: [AgentsService, OllamaService, DeepSeekService, PublicChatModelService],
+  providers: [AgentsService],
 })
 export class AgentsModule {}

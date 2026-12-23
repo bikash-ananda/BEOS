@@ -24,7 +24,7 @@ import {
   UpdateProductDocumentDto,
 } from './dto/product-document.dto';
 import { ProductDocumentsService } from './product-documents.service';
-import { LinkMasterPartCandidateDto, MasterPartCandidateListQueryDto } from './dto/master-part-candidate.dto';
+import { LinkMasterPartCandidateDto, MasterPartCandidateListQueryDto, ReviewMasterPartCandidateDto, UpsertMasterPartCandidateDto } from './dto/master-part-candidate.dto';
 
 @Controller('products')
 @RequirePermissions(PERMISSION_KEYS.productsRead)
@@ -37,6 +37,27 @@ export class ProductsController {
   @Get()
   list(@Query() query: ProductListQueryDto) {
     return this.products.list(query);
+  }
+
+  @Post('master-library')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  upsertMasterPartCandidate(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() input: UpsertMasterPartCandidateDto,
+    @Req() request: Request,
+  ) {
+    return this.products.upsertMasterPartCandidate(user, input, request.ip);
+  }
+
+  @Patch('master-library/:candidateId/review')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  reviewMasterPartCandidate(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('candidateId') candidateId: string,
+    @Body() input: ReviewMasterPartCandidateDto,
+    @Req() request: Request,
+  ) {
+    return this.products.reviewMasterPartCandidate(user, candidateId, input, request.ip);
   }
 
   @Get('master-library')

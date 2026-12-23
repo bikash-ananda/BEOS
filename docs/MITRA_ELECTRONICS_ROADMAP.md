@@ -683,3 +683,13 @@ Next sequence:
 - Preserved the draft workflow: missing fields remain allowed; manufacturer-specific extension keys remain accepted; validation checks data shape/positive numeric values and is not an engineering certification.
 - No product records, stock, prices, provider credentials or production data were changed.
 - CI for the parent commit dd50d7137d6a0d3ff024f865cd86cc6568684e67 was still running when this slice was prepared; this new slice requires its own complete CI run before acceptance.
+
+
+### 2026-12-23 — Product cost privacy and accounting boundary
+
+- Made product cost price nullable so Stock/Sales staff can create and maintain public catalogue details without inventing a cost value; migration only drops the database NOT NULL constraint.
+- Added server-side permission checks: only `accounting.write` can set/change cost price; only `accounting.read` can receive it in staff product list/detail and mutation responses.
+- Public storefront responses continue to select only sale price and never include cost price or supplier/source internals.
+- Product workspace hides cost-price entry from unauthorized staff and omits it from API payloads; accounting users can enter it.
+- Added service tests for denying unauthorized cost writes and allowing accounting-authorized cost access.
+- Migration and code require complete CI and security/UAT verification before production rollout.

@@ -42,7 +42,6 @@ describe('ProductsService', () => {
       productSource: 'IN_HOUSE_ASSEMBLED',
       productType: 'Module',
       unitPrice: 2500,
-      costPrice: 1800,
     });
 
     const data = (createCalls[0] as { data: Record<string, unknown> }).data;
@@ -57,6 +56,7 @@ describe('ProductsService', () => {
       currency: 'NPR',
       productType: 'Module',
     });
+    expect(data.costPrice).toBeNull();
     expect(data).not.toHaveProperty('isPublished');
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -65,6 +65,49 @@ describe('ProductsService', () => {
         entityId: 'product-1',
       }),
     );
+  });
+
+  it('rejects cost-price writes from product writers without accounting permission', async () => {
+    const create = jest.fn();
+    const service = new ProductsService(
+      { product: { create } } as unknown as PrismaService,
+      { record: jest.fn() } as unknown as AuditService,
+    );
+
+    await expect(
+      service.create(writer, {
+        sku: 'BE-COST-01',
+        name: 'Cost Protected Part',
+        category: 'Components',
+        unitPrice: 100,
+        costPrice: 70,
+      }),
+    ).rejects.toThrow('Accounting write permission is required');
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('returns cost price only to users with accounting read permission', async () => {
+    const accountant: AuthenticatedUser = {
+      ...writer,
+      permissions: [...writer.permissions, 'accounting.read', 'accounting.write'],
+    };
+    const create = jest.fn(() =>
+      Promise.resolve({ id: 'product-cost', sku: 'BE-COST-02', costPrice: '70' }),
+    );
+    const service = new ProductsService(
+      { product: { create } } as unknown as PrismaService,
+      { record: jest.fn(() => Promise.resolve(undefined)) } as unknown as AuditService,
+    );
+
+    const result = await service.create(accountant, {
+      sku: 'BE-COST-02',
+      name: 'Finance Controlled Part',
+      category: 'Components',
+      unitPrice: 100,
+      costPrice: 70,
+    });
+
+    expect(result).toHaveProperty('costPrice', '70');
   });
 
   it('keeps unpublished and inactive products out of the public catalogue', async () => {

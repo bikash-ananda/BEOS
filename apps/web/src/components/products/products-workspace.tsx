@@ -179,6 +179,19 @@ export default function ProductsWorkspace() {
     onError: (error: Error) => toast.error(error.message),
   });
 
+  const activation = useMutation({
+    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
+      apiFetch<Product>(`/products/${id}/active`, {
+        method: "PATCH",
+        ...jsonBody({ isActive }),
+      }),
+    onSuccess: async (_, variables) => {
+      toast.success(variables.isActive ? "Product activated as draft" : "Product deactivated and unpublished");
+      await client.invalidateQueries({ queryKey: ["products"] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
   const publication = useMutation({
     mutationFn: ({ id, publish }: { id: string; publish: boolean }) =>
       apiFetch<Product>(`/products/${id}/${publish ? "publish" : "unpublish"}`, { method: "POST" }),
@@ -240,6 +253,7 @@ export default function ProductsWorkspace() {
                         {canWrite && <Button type="button" variant="quiet" onClick={() => openEdit(product)}>Edit</Button>}
                         <Button type="button" variant="quiet" onClick={() => setDocumentsFor(product)}><FileText /> Documents</Button>
                         {canManage && product.isActive && <Button type="button" variant="quiet" disabled={publication.isPending} onClick={() => publication.mutate({ id: product.id, publish: !product.isPublished })}>{product.isPublished ? "Unpublish" : "Publish"}</Button>}
+                        {canManage && <Button type="button" variant="quiet" disabled={activation.isPending} onClick={() => activation.mutate({ id: product.id, isActive: !product.isActive })}>{product.isActive ? "Deactivate" : "Activate"}</Button>}
                       </td>
                     </tr>
                   ))}

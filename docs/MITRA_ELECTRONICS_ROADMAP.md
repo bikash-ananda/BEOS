@@ -555,3 +555,68 @@ Execution order:
 4. Ingest and validate a small cross-category pilot, then scale to 1,000+ after accuracy and rights gates pass.
 5. Implement staff search/select + stock-only workflow and end-to-end tests.
 6. Do not change live stock, create provider accounts/secrets, or deploy without explicit approval.
+
+
+### 2026-12-23 — Manufacturer Master Library: source research and implementation contract
+
+Owner decision:
+- Build a pre-populated, searchable electronics component master library so staff do not manually author manufacturer descriptions, photographs, or technical specifications for every catalogue item.
+- Staff should normally search/select the exact part and maintain only Mitra's own commercial fields: in-stock/out-of-stock status through the existing inventory workflow, received quantity, selling price, and internal SKU where needed.
+- Manufacturer identity, MPN, model, canonical product description, structured specifications, product image URL, datasheet URL, lifecycle/compliance attributes and related manufacturer metadata should be prefilled when a reliable source provides them.
+- Customers do not need to see data-source attribution. Internal provenance, provider record identifiers, source URL, retrieval time, licence/terms status and verification state must remain stored for audit, correction and takedown handling.
+
+#### Research findings (official/public provider documentation reviewed 2026-12-23)
+
+1. **Mouser Search API — first integration candidate.**
+   - Official documentation advertises access to more than 8 million products, manufacturer part number/name, description, category, image URL, datasheet URL, packaging, compliance/lifecycle fields and availability/pricing.
+   - Published limits: up to 50 results per call, 30 calls/minute and 1,000 calls/day. API access requires a My Mouser account and API request/access key.
+   - Official references: https://www.mouser.com/en/api-search/ and https://api.mouser.com/api/docs/ui/index?urls.primaryName=api%2Fdocs%2FV2
+   - Important: API access does not automatically grant unrestricted republication or permanent copying of every image/data field. Review the current API Terms and obtain any required permission before exposing data publicly or copying assets.
+
+2. **DigiKey API — second integration candidate.**
+   - Official developer portal provides product search/information and requires a My DigiKey account plus developer registration/token.
+   - Its API User Agreement permits display for defined purposes; display on a downstream public website requires prior approval, and the agreement requires clear attribution. This does not match the owner's preference for a customer-facing catalogue without visible source attribution unless DigiKey explicitly approves a compliant arrangement. Do not import/publish DigiKey images or data until this permission is resolved.
+   - Official references: https://developer.digikey.com/ and https://developer.digikey.com/api-user-agreement
+
+3. **TrustedParts / ECIA — authorized distributor discovery candidate.**
+   - Official API documentation describes a sponsored API that is free in almost all circumstances, with access to authorized distributor offers for more than 37 million unique part numbers and around 3,000 manufacturers.
+   - Standard responses include part numbers, descriptions, manufacturer, product URLs and datasheet links. Product specifications and images are optional/approval-dependent; public website data syndication may require a separate agreement.
+   - Treat it as an authorized-source/distributor discovery layer, not automatically as a reusable unrestricted image/specification dump.
+   - Official reference: https://www.trustedparts.com/en/docs/api/trustedparts-api
+
+4. **Manufacturer-owned sources remain the authority for exact technical truth.**
+   - Where a distributor response includes a direct manufacturer datasheet/product URL, use it to cross-check the exact MPN and revision. Manufacturer documents remain preferred for ratings, pinouts, safety limits and lifecycle notices.
+   - Example official manufacturer documentation: https://documentation.espressif.com/ESP32_datasheet_en.pdf
+   - Do not use generic search thumbnails, scraped marketplace images, guessed model matches, or unofficial product photos as exact product images.
+
+#### Implementation contract
+
+- Add a provider-neutral ingestion/enrichment adapter layer inside the existing BEOS API/application boundary; do not create a second database, microservice, or persistent image archive.
+- Provider credentials, when approved and obtained, must be server-side secrets only. Never place API keys in browser code, Git, logs, public DTOs or seeded files.
+- First run in read-only discovery/dry-run mode. Normalize and deduplicate by manufacturer + exact MPN (case/whitespace normalization only where safe); retain provider IDs and raw provider payload only if terms permit. Never merge different suffixes, packages, revisions or variants as the same product.
+- Create/update a **Master Part candidate**, not a live sellable Product automatically. Staff confirms identity, package/variant, image match, source-use permission and category mapping before linking it to an existing Product or creating a new Product.
+- Do not overwrite Mitra SKU, price, cost, stock, supplier terms, reorder level, publication state or internal product source with provider data.
+- Do not set stock from a distributor's stock response. Mitra's in-stock/out-of-stock state must be derived only from the existing Mitra Stock/StockMovement/StockReservation records.
+- Store source and verification metadata internally, but omit it from customer-facing UI/API unless a legal attribution or licence requires display. If attribution is mandatory, the record is not eligible for publication without a compliant presentation.
+- Prefer direct official manufacturer image/document URLs. Do not download images or datasheets to the VPS. No image proxy, local cache, bulk scraping or binary commits.
+- Where provider terms allow only link-out, store product/datasheet URLs and metadata; do not mirror content. Where rights are unclear, keep the candidate internal and require staff review.
+- Implement import batches with preview, row-level validation, duplicate/conflict report, resumable idempotent execution, audit log and rollback/disable strategy. Never auto-publish imported candidates.
+- Keep unknown specifications null/unknown; preserve original units and exact part-number strings. Validate category schema shape but do not treat it as engineering certification.
+
+#### Pilot and acceptance gates
+
+1. Build a source adapter contract and provider capability/terms matrix before credentials are requested.
+2. Use a small manually selected pilot across passives, semiconductors, microcontrollers, sensors, connectors and modules. No 1,000-item bulk ingestion until exact-MPN matching, image accuracy and rights checks pass.
+3. Measure exact-MPN match rate, field completeness, image-to-part match, datasheet reachability, duplicates, variant collisions and terms/permission status.
+4. Verify that importing candidates creates no stock and no duplicate live Product; staff selection links the candidate to one canonical Product.
+5. Verify that staff stock updates use the existing inventory receiving/ledger workflow and public availability reflects only Mitra's own inventory.
+6. Verify that customer responses contain no internal source/provenance fields unless attribution is legally required.
+7. No API account/key request, paid subscription, provider agreement, production data mutation, deployment or public publishing is authorized by this research entry. Obtain owner approval for provider onboarding and any terms requiring company acceptance.
+
+#### Next implementation sequence
+
+1. Inspect and document the existing Product, ProductDocument, external-resource, Stock and staff product-workspace models/UI at the current main SHA.
+2. Design the minimal Master Part candidate/provider-import schema against the existing Product domain; avoid duplicate Product and media/file storage.
+3. Implement a dry-run importer and review UI using fixtures only, with no external credentials or production data.
+4. Add one provider adapter only after its terms and permissions are approved; then run a cross-category pilot.
+5. Implement staff search/select/link and stock-only receiving workflow, with end-to-end tests.

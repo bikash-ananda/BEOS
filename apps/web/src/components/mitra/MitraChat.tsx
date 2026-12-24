@@ -360,7 +360,7 @@ export default function MitraChat() {
                     <div className="whitespace-pre-wrap">{message.text}</div>
                     {message.role === "assistant" && message.text === ui.offline && (
                       <div className="mt-3 flex flex-wrap gap-2 text-xs font-bold">
-                        <a className="rounded-full bg-[#102b45] px-3 py-2 text-white" href="mailto:bikashengineering100@gmail.com">bikashengineering100@gmail.com</a>
+                        <a className="rounded-full bg-[#102b45] px-3 py-2 text-white" href="mailto:mitra.org.np@gmail.com">mitra.org.np@gmail.com</a>
                         <a className="rounded-full bg-emerald-700 px-3 py-2 text-white" href="https://wa.me/9779768004157" target="_blank" rel="noreferrer">WhatsApp</a>
                       </div>
                     )}

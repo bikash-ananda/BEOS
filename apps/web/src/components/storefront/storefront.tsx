@@ -36,7 +36,12 @@ interface StoreProductPage {
 function StoreProductImage({ product }: { product: StoreProduct }) {
   const [failed, setFailed] = useState(false);
   if (!product.imageUrl || failed) {
-    return <Package size={42} strokeWidth={1.2} />;
+    return (
+      <div className="store-image-unavailable">
+        <Package size={42} strokeWidth={1.2} />
+        <span>Product photo unavailable</span>
+      </div>
+    );
   }
   return (
     <img

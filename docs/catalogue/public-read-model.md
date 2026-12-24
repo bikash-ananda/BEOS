@@ -21,6 +21,18 @@ from BEOS for each requested page or detail. Errors in the enabled read path
 are surfaced to the caller; turn the flag off to restore the original read
 path if a release needs to be rolled back.
 
+## Manager review queue
+
+The Manufacturer master library includes an **Import pending Supabase
+records** action for staff with `products.manage`. It copies only PENDING
+candidate metadata to the private BEOS review queue. Repeated imports refresh
+pending entries and preserve BEOS review decisions already made. Importing does
+not verify, publish, price, link or stock a record. The action requires
+`SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in the API's private runtime
+environment; the service-role key is never sent to the browser. If the key is
+not configured, the admin action returns a configuration error and the public
+catalogue remains available.
+
 ## Release checks
 
 1. Confirm unverified directory records remain out of stock with no price.

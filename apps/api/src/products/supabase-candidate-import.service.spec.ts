@@ -1,0 +1,151 @@
+import type { AuthenticatedUser } from '../auth/auth-user';
+import type { AuditService } from '../audit/audit.service';
+import type { PrismaService } from '../prisma/prisma.service';
+import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
+
+const reviewer: AuthenticatedUser = {
+  id: 'reviewer-1',
+  email: 'reviewer@example.com',
+  fullName: 'Catalogue Reviewer',
+  branch: null,
+  department: null,
+  roles: ['Product Manager'],
+  permissions: ['products.read', 'products.manage'],
+  sessionFamilyId: 'session-1',
+};
+
+const row = {
+  manufacturer: 'Example Devices',
+  manufacturer_normalized: 'EXAMPLEDEVICES',
+  brand: null,
+  mpn: 'EX-100',
+  mpn_normalized: 'EX-100',
+  model: null,
+  name: 'Example Device EX-100',
+  description: null,
+  category: 'Components',
+  product_type: 'Component',
+  image_url: null,
+  datasheet_url: 'https://example.com/ex-100.pdf',
+  specifications: { footprint: 'DIP-8' },
+  source_provider: 'Approved library',
+  source_record_id: 'record-1',
+  source_url: 'https://example.com/ex-100',
+  licence_status: 'APPROVED',
+  review_status: 'PENDING',
+};
+
+describe('SupabaseCandidateImportService', () => {
+  const originalUrl = process.env.SUPABASE_URL;
+  const originalKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    if (originalUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalUrl;
+    if (originalKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = originalKey;
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it('adds pending records to the review queue without approving or publishing them', async () => {
+    process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co/';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
+    const findUnique = jest.fn().mockResolvedValue(null);
+    let createdData: unknown;
+    const create = jest.fn(({ data }: { data: unknown }) => {
+      createdData = data;
+      return Promise.resolve({ id: 'candidate-1' });
+    });
+    const update = jest.fn();
+    const record = jest.fn().mockResolvedValue(undefined);
+    const prisma = {
+      masterPartCandidate: { findUnique, create, update },
+    } as unknown as PrismaService;
+    const service = new SupabaseCandidateImportService(prisma, {
+      record,
+    } as unknown as AuditService);
+    const fetchMock = jest
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify([row])))
+      .mockResolvedValueOnce(new Response('[]'));
+    global.fetch = fetchMock;
+
+    await expect(service.importPending(reviewer, '127.0.0.1')).resolves.toEqual(
+      { read: 1, created: 1, refreshed: 0, preserved: 0 },
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(createdData).toMatchObject({
+      manufacturer: row.manufacturer,
+      mpn: row.mpn,
+      verificationStatus: 'PENDING',
+      licenceStatus: 'APPROVED',
+    });
+    expect(update).not.toHaveBeenCalled();
+    expect(record).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'product.master_part_supabase_imported',
+        userId: reviewer.id,
+        metadata: { read: 1, created: 1, refreshed: 0, preserved: 0 },
+      }),
+    );
+  });
+
+  it('refreshes pending records and preserves reviewed records', async () => {
+    process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
+    const findUnique = jest
+      .fn()
+      .mockResolvedValueOnce({ id: 'pending-1', verificationStatus: 'PENDING' })
+      .mockResolvedValueOnce({
+        id: 'verified-1',
+        verificationStatus: 'VERIFIED',
+      });
+    let updatedData: unknown;
+    const update = jest.fn(({ data }: { data: unknown }) => {
+      updatedData = data;
+      return Promise.resolve({ id: 'pending-1' });
+    });
+    const create = jest.fn();
+    const prisma = {
+      masterPartCandidate: { findUnique, create, update },
+    } as unknown as PrismaService;
+    const service = new SupabaseCandidateImportService(prisma, {
+      record: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService);
+    global.fetch = jest
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify([
+            row,
+            { ...row, mpn: 'EX-101', mpn_normalized: 'EX-101' },
+          ]),
+        ),
+      )
+      .mockResolvedValueOnce(new Response('[]'));
+
+    await expect(service.importPending(reviewer)).resolves.toEqual({
+      read: 2,
+      created: 0,
+      refreshed: 1,
+      preserved: 1,
+    });
+    expect(updatedData).toMatchObject({ verificationStatus: 'PENDING' });
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('requires server-only Supabase credentials', async () => {
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const service = new SupabaseCandidateImportService(
+      {} as PrismaService,
+      {} as AuditService,
+    );
+
+    await expect(service.importPending(reviewer)).rejects.toThrow(
+      'Supabase candidate import is not configured on the server',
+    );
+  });
+});

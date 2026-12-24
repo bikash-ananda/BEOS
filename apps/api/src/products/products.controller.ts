@@ -26,6 +26,7 @@ import {
   UpdateProductDocumentDto,
 } from './dto/product-document.dto';
 import { ProductDocumentsService } from './product-documents.service';
+import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
 import {
   LinkMasterPartCandidateDto,
   MasterPartCandidateListQueryDto,
@@ -40,6 +41,7 @@ export class ProductsController {
     private readonly products: ProductsService,
     private readonly documents: ProductDocumentsService,
     private readonly catalogueSync?: CatalogueSyncService,
+    private readonly candidateImport?: SupabaseCandidateImportService,
   ) {}
 
   @Get()
@@ -79,6 +81,15 @@ export class ProductsController {
   @Get('master-library')
   listMasterPartCandidates(@Query() query: MasterPartCandidateListQueryDto) {
     return this.products.listMasterPartCandidates(query);
+  }
+
+  @Post('master-library/import-supabase')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  importSupabaseCandidates(
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() request: Request,
+  ) {
+    return this.candidateImport?.importPending(user, request.ip);
   }
 
   @Post('master-library/:candidateId/link')

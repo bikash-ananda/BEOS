@@ -1,7 +1,13 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, ExternalLink, Search } from 'lucide-react';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  RefreshCw,
+  Search,
+} from 'lucide-react';
 import Link from 'next/link';
 import { useDeferredValue, useState } from 'react';
 import { toast } from 'sonner';
@@ -140,6 +146,22 @@ export default function MasterPartLibraryWorkspace() {
     },
     onError: (error: Error) => toast.error(error.message),
   });
+  const importSupabaseCandidates = useMutation({
+    mutationFn: () =>
+      apiFetch<{
+        read: number;
+        created: number;
+        refreshed: number;
+        preserved: number;
+      }>('/products/master-library/import-supabase', { method: 'POST' }),
+    onSuccess: async (result) => {
+      toast.success(
+        `Queue updated: ${result.created} added, ${result.refreshed} refreshed, ${result.preserved} reviewed records preserved`,
+      );
+      await client.invalidateQueries({ queryKey: ['master-part-candidates'] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
 
   const reviewCandidate = useMutation({
     mutationFn: ({
@@ -255,10 +277,31 @@ export default function MasterPartLibraryWorkspace() {
             changed here.
           </p>
         </div>
-        <Link href="/products" className="master-library-back">
-          <ArrowLeft size={16} /> Product catalogue
-        </Link>
+        <div className="products-heading-actions">
+          {canManage && (
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={importSupabaseCandidates.isPending}
+              onClick={() => importSupabaseCandidates.mutate()}
+            >
+              <RefreshCw size={16} />
+              {importSupabaseCandidates.isPending
+                ? 'Importing pending records…'
+                : 'Import pending Supabase records'}
+            </Button>
+          )}
+          <Link href="/products" className="master-library-back">
+            <ArrowLeft size={16} /> Product catalogue
+          </Link>
+        </div>
       </section>
+      {canManage && (
+        <p className="muted-copy">
+          Import adds pending records to this review queue. It does not verify,
+          publish, price or stock them.
+        </p>
+      )}
 
       <section className="scope-register customer-register">
         {canPublish && (

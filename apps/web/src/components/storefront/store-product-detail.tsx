@@ -313,7 +313,10 @@ export default function StoreProductDetail({
               onError={() => setImageFailed(true)}
             />
           ) : (
-            <Package size={88} strokeWidth={1} />
+            <div className="store-image-unavailable store-image-unavailable-detail">
+              <Package size={88} strokeWidth={1} />
+              <span>{t('Product photo unavailable', 'उत्पादनको तस्बिर उपलब्ध छैन')}</span>
+            </div>
           )}
           <span>{item.category}</span>
         </div>

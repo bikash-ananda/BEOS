@@ -33,14 +33,20 @@ export class PublicProductsController {
       value.replace(/&/g, '&amp;').replace(/</g, '&lt;')
         .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
         .replace(/'/g, '&apos;');
-    const entries = products.flatMap((product) =>
+    const base = 'https://shop.mitrasolution.com.np';
+    const storeEntries = (['en', 'ne'] as const).map((lang) => {
+      const url = `${base}/${lang}/store`;
+      return `  <url>\\n    <loc>${url}</loc>\\n    <xhtml:link rel="alternate" hreflang="en" href="${base}/en/store" />\\n    <xhtml:link rel="alternate" hreflang="ne" href="${base}/ne/store" />\\n    <xhtml:link rel="alternate" hreflang="x-default" href="${base}/en/store" />\\n  </url>`;
+    });
+    const productEntries = products.flatMap((product) =>
       (['en', 'ne'] as const).map((lang) => {
-        const url = `https://shop.mitrasolution.com.np/${lang}/store/product?slug=${encodeURIComponent(product.slug)}`;
+        const url = `${base}/${lang}/store/product?slug=${encodeURIComponent(product.slug)}`;
         const alternate = (other: 'en' | 'ne') =>
-          `    <xhtml:link rel="alternate" hreflang="${other}" href="${escapeXml(`https://shop.mitrasolution.com.np/${other}/store/product?slug=${encodeURIComponent(product.slug)}`)}" />`;
-        return `  <url>\\n    <loc>${escapeXml(url)}</loc>\\n${alternate('en')}\\n${alternate('ne')}\\n    <lastmod>${product.updatedAt.toISOString()}</lastmod>\\n  </url>`;
+          `    <xhtml:link rel="alternate" hreflang="${other}" href="${escapeXml(`${base}/${other}/store/product?slug=${encodeURIComponent(product.slug)}`)}" />`;
+        return `  <url>\\n    <loc>${escapeXml(url)}</loc>\\n${alternate('en')}\\n${alternate('ne')}\\n    <xhtml:link rel="alternate" hreflang="x-default" href="${escapeXml(`${base}/en/store/product?slug=${encodeURIComponent(product.slug)}`)}" />\\n    <lastmod>${product.updatedAt.toISOString()}</lastmod>\\n  </url>`;
       }),
     );
+    const entries = [...storeEntries, ...productEntries];
     response.set({
       'Content-Type': 'application/xml; charset=utf-8',
       'Cache-Control': 'public, max-age=900, s-maxage=900',

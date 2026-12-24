@@ -34,12 +34,12 @@ export const metadata: Metadata = {
     "research and development Nepal",
     "software development Nepal",
   ],
-  applicationName: "Mitra",
+  applicationName: "MITRA",
   robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     locale: "en_NP",
-    siteName: "Mitra",
+    siteName: "MITRA",
     title: "MITRA | Engineering, Electronics & Technology in Nepal",
     description:
       "Engineering, electronics, IoT, automation and R&D solutions from MITRA in Nepal.",
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Mitra | Engineering · Technology · Innovation",
+    title: "MITRA | Engineering, Electronics & Technology in Nepal",
     description:
-      "Engineering, technology and innovation from Pokhara, Nepal.",
+      "Engineering, electronics, IoT, automation and R&D solutions from MITRA in Nepal.",
     images: ["/opengraph-image"],
   },
 };

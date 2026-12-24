@@ -142,21 +142,26 @@ jobs:
       - name: Require every validation to pass
         if: always()
         env:
-          INSTALL_OUTCOME: ${{ steps.install.outcome }}
-          PRISMA_VALIDATE_OUTCOME: ${{ steps.prisma-validate.outcome }}
-          PRISMA_GENERATE_OUTCOME: ${{ steps.prisma-generate.outcome }}
-          LINT_API_OUTCOME: ${{ steps.lint-api.outcome }}
-          LINT_WEB_OUTCOME: ${{ steps.lint-web.outcome }}
-          TYPES_API_OUTCOME: ${{ steps.types-api.outcome }}
-          TYPES_WEB_OUTCOME: ${{ steps.types-web.outcome }}
-          TEST_API_OUTCOME: ${{ steps.test-api.outcome }}
-          TEST_WEB_OUTCOME: ${{ steps.test-web.outcome }}
-          MIGRATE_CI_OUTCOME: ${{ steps.migrate-ci.outcome }}
-          TEST_API_INTEGRATION_OUTCOME: ${{ steps.test-api-integration.outcome }}
-          BUILD_API_OUTCOME: ${{ steps.build-api.outcome }}
-          BUILD_WEB_OUTCOME: ${{ steps.build-web.outcome }}
-          COMPOSE_CONFIG_OUTCOME: ${{ steps.compose-config.outcome }}
+          INSTALL_OUTCOME: ${{ steps['install'].outcome }}
+          PRISMA_VALIDATE_OUTCOME: ${{ steps['prisma-validate'].outcome }}
+          PRISMA_GENERATE_OUTCOME: ${{ steps['prisma-generate'].outcome }}
+          LINT_API_OUTCOME: ${{ steps['lint-api'].outcome }}
+          LINT_WEB_OUTCOME: ${{ steps['lint-web'].outcome }}
+          TYPES_API_OUTCOME: ${{ steps['types-api'].outcome }}
+          TYPES_WEB_OUTCOME: ${{ steps['types-web'].outcome }}
+          TEST_API_OUTCOME: ${{ steps['test-api'].outcome }}
+          TEST_WEB_OUTCOME: ${{ steps['test-web'].outcome }}
+          MIGRATE_CI_OUTCOME: ${{ steps['migrate-ci'].outcome }}
+          TEST_API_INTEGRATION_OUTCOME: ${{ steps['test-api-integration'].outcome }}
+          BUILD_API_OUTCOME: ${{ steps['build-api'].outcome }}
+          BUILD_WEB_OUTCOME: ${{ steps['build-web'].outcome }}
+          COMPOSE_CONFIG_OUTCOME: ${{ steps['compose-config'].outcome }}
         run: |
+          outcome_names=(
+            install prisma-validate prisma-generate lint-api lint-web
+            types-api types-web test-api test-web migrate-ci
+            test-api-integration build-api build-web compose-config
+          )
           outcomes=(
             "$INSTALL_OUTCOME"
             "$PRISMA_VALIDATE_OUTCOME"
@@ -173,12 +178,17 @@ jobs:
             "$BUILD_WEB_OUTCOME"
             "$COMPOSE_CONFIG_OUTCOME"
           )
-          for outcome in "${outcomes[@]}"; do
-            if [ "$outcome" != success ]; then
-              echo "A required validation step did not pass." >&2
-              exit 1
+          failed=0
+          for index in "${!outcomes[@]}"; do
+            echo "${outcome_names[$index]}: ${outcomes[$index]:-missing}"
+            if [ "${outcomes[$index]}" != success ]; then
+              failed=1
             fi
           done
+          if [ "$failed" -ne 0 ]; then
+            echo "A required validation step did not pass." >&2
+            exit 1
+          fi
 
   build:
     if: github.event_name == 'workflow_dispatch' && vars.BEOS_DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && inputs.deploy == true

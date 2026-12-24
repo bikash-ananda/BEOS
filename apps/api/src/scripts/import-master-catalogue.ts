@@ -31,7 +31,14 @@ const required = [
 ] as const;
 
 function clean(value: unknown): string | undefined {
-  if (value === undefined || value === null) return undefined;
+  if (value === undefined || value === null || value === '') return undefined;
+  if (
+    typeof value !== 'string' &&
+    typeof value !== 'number' &&
+    typeof value !== 'boolean'
+  ) {
+    throw new Error('Catalogue cells must contain scalar text or numeric values');
+  }
   const result = String(value).trim();
   return result.length ? result : undefined;
 }
@@ -76,7 +83,9 @@ function parseRow(raw: CatalogueRow, rowNumber: number) {
   }
 
   const licenceStatus = row.licenceStatus || 'UNKNOWN';
-  if (!['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(licenceStatus)) {
+  if (
+    !['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(licenceStatus)
+  ) {
     throw new Error(`Row ${rowNumber}: invalid licenceStatus`);
   }
 
@@ -131,7 +140,11 @@ async function main() {
   const candidates = rawRows.map((row, index) => {
     const candidate = parseRow(row, index + 2);
     const key = `${candidate.manufacturer.toUpperCase().replace(/\s+/g, '')}:${candidate.mpn.toUpperCase().replace(/\s+/g, '')}`;
-    if (seen.has(key)) throw new Error(`Row ${index + 2}: duplicate manufacturer + MPN in this file`);
+    if (seen.has(key)) {
+      throw new Error(
+        `Row ${index + 2}: duplicate manufacturer + MPN in this file`,
+      );
+    }
     seen.add(key);
     return candidate;
   });
@@ -140,14 +153,20 @@ async function main() {
     `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}.\n`,
   );
   if (!apply) {
-    process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\n');
+    process.stdout.write(
+      'No API requests were sent. Add --apply to import pending review candidates.\n',
+    );
     return;
   }
 
   let imported = 0;
   for (const candidate of candidates) {
-    const manufacturerNormalized = candidate.manufacturer.toUpperCase().replace(/\s+/g, '');
-    const mpnNormalized = candidate.mpn.toUpperCase().replace(/\s+/g, '');
+    const manufacturerNormalized = candidate.manufacturer
+      .toUpperCase()
+      .replace(/\s+/g, '');
+    const mpnNormalized = candidate.mpn
+      .toUpperCase()
+      .replace(/\s+/g, '');
     const record = {
       manufacturer: candidate.manufacturer,
       manufacturer_normalized: manufacturerNormalized,
@@ -189,7 +208,9 @@ async function main() {
     }
     imported += 1;
     if (imported % 25 === 0 || imported === candidates.length) {
-      process.stdout.write(`Imported ${imported}/${candidates.length} pending candidates\n`);
+      process.stdout.write(
+        `Imported ${imported}/${candidates.length} pending candidates\n`,
+      );
     }
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
   }
@@ -199,6 +220,8 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
+  process.stderr.write(
+    `${error instanceof Error ? error.message : String(error)}\n`,
+  );
   process.exitCode = 1;
 });

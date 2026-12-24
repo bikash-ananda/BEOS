@@ -79,6 +79,16 @@ The CSV/XLSX importer stores product candidate details in Supabase `mitra_catalo
 
 The importer stops on the first API error and reports how many candidates were accepted. Re-running upserts by normalized manufacturer and MPN in Supabase. Keep candidate rows protected by RLS with no anonymous/authenticated write policies; only the service-role key may write. Import in manageable batches (100–250 records) and inspect results between batches.
 
+## Data-source integration candidates
+
+Use manufacturer and authorized-distributor sources to build the first 1,000 records:
+
+- **Mouser Search API:** official product search API; the published API page describes up to 50 results per call and fields including manufacturer MPN, manufacturer name, availability, datasheet URL, description, image URL, category and pricing. API access and terms must be reviewed before syncing data.
+- **DigiKey APIs:** official developer portal supports product search by part number, description, manufacturer or category. Register an application and use its sandbox before production access.
+- **LCSC API:** official API supports category lists, manufacturer lists, keyword search and product details. LCSC states that free API access is requested through an application and is subject to approval.
+
+Distributor availability and pricing are supplier-specific reference data, not MITRA stock or necessarily MITRA's selling price. Store source timestamps and source links. Confirm each provider's terms before reusing product text or image URLs; where reuse/hotlinking is not allowed, link to the source or use an approved MITRA-hosted image in Supabase Storage.
+
 ## Image URL rules
 
 - Use a manufacturer/authorized distributor image only where reuse is permitted.

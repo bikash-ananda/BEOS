@@ -403,6 +403,14 @@ export class ProductsService {
     };
   }
 
+  async publicSitemap() {
+    return this.prisma.product.findMany({
+      where: { isActive: true, isPublished: true },
+      select: { slug: true, updatedAt: true },
+      orderBy: { slug: 'asc' },
+    });
+  }
+
   async publicGet(slug: string, lang: 'en' | 'ne' = 'en') {
     const product = await this.prisma.product.findFirst({
       where: { slug, isActive: true, isPublished: true },

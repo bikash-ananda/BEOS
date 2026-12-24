@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, FileText, Package, Plus, ShieldCheck } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { apiFetch, jsonBody } from "@/lib/api";
 import { toast } from "sonner";
 import { useQuoteCart } from "./store-cart";
@@ -91,6 +91,57 @@ export default function StoreProductDetail({
         `/catalogue/products/${encodeURIComponent(slug)}/documents?lang=${lang === "ne" ? "ne" : "en"}`,
       ),
   });
+  useEffect(() => {
+    const item = product.data;
+    if (!item) return;
+
+    const titleParts = [item.name, item.model, item.brand || item.manufacturer]
+      .filter(Boolean);
+    const title = `${titleParts.join(" | ")} | MITRA Electronics`;
+    const description = (
+      item.description ||
+      `View ${item.name} technical specifications, pricing and stock availability from MITRA Electronics.`
+    )
+      .replace(/\\s+/g, " ")
+      .trim()
+      .slice(0, 300);
+    const canonical = new URL(window.location.pathname, window.location.origin);
+    canonical.searchParams.set("slug", item.slug);
+
+    document.title = title;
+    document.documentElement.lang = lang === "ne" ? "ne" : "en";
+
+    const setMeta = (attribute: "name" | "property", key: string, content: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(
+        `meta[${attribute}="${key}"]`,
+      );
+      if (!element) {
+        element = document.createElement("meta");
+        element.setAttribute(attribute, key);
+        document.head.appendChild(element);
+      }
+      element.content = content;
+    };
+
+    setMeta("name", "description", description);
+    setMeta("property", "og:type", "product");
+    setMeta("property", "og:title", title);
+    setMeta("property", "og:description", description);
+    setMeta("property", "og:url", canonical.toString());
+    setMeta("name", "twitter:title", title);
+    setMeta("name", "twitter:description", description);
+
+    let canonicalLink = document.head.querySelector<HTMLLinkElement>(
+      'link[rel="canonical"]',
+    );
+    if (!canonicalLink) {
+      canonicalLink = document.createElement("link");
+      canonicalLink.rel = "canonical";
+      document.head.appendChild(canonicalLink);
+    }
+    canonicalLink.href = canonical.toString();
+  }, [lang, product.data]);
+
   const stockLabel =
     product.data?.stockStatus === "not_stocked"
       ? t("Availability on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्")

@@ -59,7 +59,7 @@ const CONTACT_SOURCE: SearchDocument = {
   id: 'website:contact',
   title: 'Mitra contact information',
   content:
-    'Mitra is based in Pokhara, Nepal. Contact the team at bikashengineering100@gmail.com or mitra.org.np@gmail.com. Call or WhatsApp +9779768004157. Website: https://mitrasolution.com.np.',
+    'Mitra is based in Pokhara, Nepal. Contact the team at mitra.org.np@gmail.com. Call or WhatsApp +9779768004157. Website: https://mitrasolution.com.np.',
 };
 
 const SERVICES_SOURCE: SearchDocument = {

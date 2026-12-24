@@ -8,6 +8,7 @@ import {
 } from './public-catalogue-reader';
 
 const metadata: CatalogueMetadata = {
+  id: 'c1',
   beos_product_id: 'p1',
   slug: 'sensor',
   manufacturer: 'Example',
@@ -23,6 +24,11 @@ const metadata: CatalogueMetadata = {
   image_licence_status: null,
   datasheet_url: null,
   specifications: { interface: 'I2C' },
+  unit_price: null,
+  currency: 'NPR',
+  stock_status: 'out_of_stock',
+  source_provider: 'KiCad',
+  source_url: 'https://example.com/source',
   updated_at: '2026-12-01T00:00:00Z',
   verified_at: '2026-12-01T00:00:00Z',
 };

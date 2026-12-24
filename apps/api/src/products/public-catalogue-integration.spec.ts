@@ -4,6 +4,7 @@ import type { PrismaService } from '../prisma/prisma.service';
 import { ProductsService } from './products.service';
 
 const metadata = {
+  id: 'c1',
   beos_product_id: 'p1',
   slug: 'catalogue-sensor',
   manufacturer: 'Example',
@@ -19,6 +20,11 @@ const metadata = {
   image_licence_status: null,
   datasheet_url: 'https://example.com/sheet',
   specifications: { interface: 'I2C' },
+  unit_price: null,
+  currency: 'NPR',
+  stock_status: 'out_of_stock' as const,
+  source_provider: 'KiCad',
+  source_url: 'https://example.com/source',
   updated_at: '2026-12-01T00:00:00Z',
   verified_at: '2026-12-01T00:00:00Z',
 };
@@ -64,7 +70,12 @@ describe('public catalogue integration', () => {
           offset === '0'
             ? [
                 metadata,
-                { ...metadata, slug: 'unmapped', beos_product_id: null },
+                {
+                  ...metadata,
+                  slug: 'unmapped',
+                  beos_product_id: null,
+                  verified_at: null,
+                },
               ]
             : [],
         ),
@@ -113,8 +124,11 @@ describe('public catalogue integration', () => {
       specKey: 'interface',
       specValue: 'I2C',
     });
-    expect(result.total).toBe(1);
-    expect(result.items[0]).toMatchObject({
+    expect(result.total).toBe(2);
+    const resultItems = result.items as Array<Record<string, unknown>>;
+    expect(
+      resultItems.find((item) => item.slug === 'catalogue-sensor'),
+    ).toMatchObject({
       id: 'p1',
       sku: 'SKU1',
       slug: 'catalogue-sensor',
@@ -139,11 +153,15 @@ describe('public catalogue integration', () => {
     expect(findFirst.mock.calls[0][0]).toMatchObject({
       where: { id: 'p1', isActive: true, isPublished: true },
     });
-    await expect(service.publicGet('unmapped')).rejects.toThrow(
-      'Product not found',
-    );
+    await expect(service.publicGet('unmapped')).resolves.toMatchObject({
+      slug: 'unmapped',
+      stockStatus: 'out_of_stock',
+      unitPrice: null,
+      verificationStatus: 'unverified',
+    });
     await expect(service.publicSitemap()).resolves.toMatchObject([
       { slug: 'catalogue-sensor' },
+      { slug: 'unmapped' },
     ]);
   });
 

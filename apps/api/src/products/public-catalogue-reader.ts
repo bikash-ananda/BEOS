@@ -1,4 +1,5 @@
 export interface CatalogueMetadata {
+  id: string;
   beos_product_id: string | null;
   slug: string;
   manufacturer: string;
@@ -14,14 +15,21 @@ export interface CatalogueMetadata {
   image_licence_status: string | null;
   datasheet_url: string | null;
   specifications: Record<string, unknown>;
+  unit_price: number | string | null;
+  currency: string;
+  stock_status:
+    'in_stock' | 'out_of_stock' | 'available_on_request' | 'made_to_order';
+  source_provider: string;
+  source_url: string | null;
   updated_at: string;
-  verified_at: string;
+  verified_at: string | null;
 }
 
 type Fetcher = typeof fetch;
 type ReaderConfig = { url: string; key: string };
 
 const fields = [
+  'id',
   'beos_product_id',
   'slug',
   'manufacturer',
@@ -37,6 +45,11 @@ const fields = [
   'image_licence_status',
   'datasheet_url',
   'specifications',
+  'unit_price',
+  'currency',
+  'stock_status',
+  'source_provider',
+  'source_url',
   'updated_at',
   'verified_at',
 ].join(',');
@@ -73,7 +86,6 @@ export class PublicCatalogueReader {
       const params = new URLSearchParams({
         select: fields,
         is_published: 'eq.true',
-        verified_at: 'not.is.null',
         order: 'id.asc',
         limit: '250',
         offset: String(rows.length),
@@ -104,8 +116,10 @@ export class PublicCatalogueReader {
           typeof row.category !== 'string' ||
           typeof row.updated_at !== 'string' ||
           !Number.isFinite(Date.parse(row.updated_at)) ||
-          typeof row.verified_at !== 'string' ||
-          !Number.isFinite(Date.parse(row.verified_at))
+          typeof row.id !== 'string' ||
+          (row.verified_at !== null &&
+            (typeof row.verified_at !== 'string' ||
+              !Number.isFinite(Date.parse(row.verified_at))))
         ) {
           throw new Error('Published catalogue returned an incomplete record');
         }
@@ -155,6 +169,19 @@ export function mergeCatalogueMetadata<
         : null,
     datasheetUrl: metadata.datasheet_url,
     specifications: metadata.specifications,
+    ...(metadata.beos_product_id === null
+      ? {
+          sku: metadata.mpn,
+          unitPrice: metadata.unit_price,
+          currency: metadata.currency,
+          stockStatus: 'out_of_stock' as const,
+          availableQuantity: 0,
+          reservedQuantity: 0,
+        }
+      : {}),
+    verificationStatus: metadata.verified_at ? 'verified' : 'unverified',
+    sourceProvider: metadata.source_provider,
+    sourceUrl: metadata.source_url,
     updatedAt: new Date(
       Math.max(product.updatedAt.getTime(), Date.parse(metadata.updated_at)),
     ),

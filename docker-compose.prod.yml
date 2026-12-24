@@ -24,6 +24,9 @@ services:
       - .env.production
     environment:
       NODE_ENV: production
+      MITRA_CATALOGUE_READ_ENABLED: ${MITRA_CATALOGUE_READ_ENABLED:-true}
+      SUPABASE_URL: ${SUPABASE_URL:-https://gvtuuxbxpmzllqjoqyzh.supabase.co}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY:-sb_publishable_4prMoaNS3UREWvb2PdHyxA_yvauUHyw}
       DATABASE_URL: postgresql://beos:${POSTGRES_PASSWORD}@postgres:5432/beos?schema=public
       FILE_STORAGE_PATH: /data/uploads
       TRUST_PROXY_HOPS: ${TRUST_PROXY_HOPS:?set TRUST_PROXY_HOPS}

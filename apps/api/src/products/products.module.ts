@@ -7,15 +7,23 @@ import { ProductDocumentsService } from './product-documents.service';
 import { ProductsService } from './products.service';
 import { CatalogueSyncController } from './catalogue-sync.controller';
 import { CatalogueSyncService } from './catalogue-sync.service';
+import { SupplierCatalogueController } from './supplier-catalogue.controller';
+import { SupplierCatalogueService } from './supplier-catalogue.service';
 
 @Module({
   imports: [AuditModule, FilesModule],
   controllers: [
     CatalogueSyncController,
+    SupplierCatalogueController,
     ProductsController,
     PublicProductsController,
   ],
-  providers: [ProductsService, ProductDocumentsService, CatalogueSyncService],
+  providers: [
+    ProductsService,
+    ProductDocumentsService,
+    CatalogueSyncService,
+    SupplierCatalogueService,
+  ],
   exports: [ProductsService, ProductDocumentsService],
 })
 export class ProductsModule {}

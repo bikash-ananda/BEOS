@@ -1,18 +1,18 @@
 # Public catalogue read model
 
-The default storefront continues to use BEOS products. The optional read model
-combines published Supabase metadata with active, published BEOS products
-matched by `beos_product_id` and manufacturer/MPN. Records without a verification
-timestamp or matching operational identity are excluded. SKU, retail price,
-currency, stock and reservations come from BEOS. Supabase commercial fields are
-not used for checkout or availability.
+The storefront read model displays published Supabase catalogue metadata.
+Verified records linked by `beos_product_id` and matching manufacturer/MPN use
+the active, published BEOS product for live price and stock. Unlinked, unverified
+directory records remain searchable and show source metadata, no image, no
+price, and out-of-stock status. They cannot be purchased. Managers make a
+record operational by reviewing and linking it to a BEOS product, then setting
+real price and inventory in BEOS.
 
 ## Configuration
 
-Set `MITRA_CATALOGUE_READ_ENABLED=true` on the API only after verifying the
-initial synchronization and storefront tests. It is disabled by default.
-The API requires `SUPABASE_URL` and `SUPABASE_ANON_KEY` for this read path.
-No browser configuration change is needed.
+Production Compose enables `MITRA_CATALOGUE_READ_ENABLED` by default and sets
+the public Supabase URL and publishable key. These values can be overridden in
+the private production environment. No browser Supabase key is needed.
 
 The reader caches published metadata for 15 seconds. Changes to publication in
 Supabase can therefore take up to 15 seconds to appear. BEOS active and
@@ -23,16 +23,13 @@ path if a release needs to be rolled back.
 
 ## Release checks
 
-1. Verify the live schema and that the published table contains approved,
-   mapped products. Check the counts against the BEOS active/published records.
-2. Exercise category, search, specification filter, sorting, detail, datasheet,
-   sitemap, cart and checkout against a representative mapped product.
-3. Unpublish a test record and confirm it disappears after the metadata cache
-   expires. Confirm an unmapped record is absent.
-4. Confirm a BEOS price or stock change is reflected by the next read and by
-   checkout revalidation.
-5. Enable the flag only after these checks pass. Keep the previous release and
-   flag configuration available for rollback.
+1. Confirm unverified directory records remain out of stock with no price.
+2. Exercise category, search, specification filter, sorting, detail, sitemap,
+   and source attribution against an unverified record.
+3. Review and link a test record to an active, published BEOS product, then
+   confirm its BEOS price and stock are shown and checkout revalidates them.
+4. Unpublish a test record and confirm it disappears after the metadata cache
+   expires.
 
 The reader requests metadata in pages of 250 and joins operational IDs in
 batches of 500. It currently supports up to 100,000 published records and

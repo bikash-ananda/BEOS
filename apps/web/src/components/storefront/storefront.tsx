@@ -20,8 +20,9 @@ interface StoreProduct {
   manufacturer: string | null;
   model: string | null;
   imageUrl: string | null;
-  unitPrice: string | number;
+  unitPrice: string | number | null;
   currency: string;
+  verificationStatus?: 'verified' | 'unverified';
   warrantyMonths: number | null;
   stockStatus: 'in_stock' | 'out_of_stock' | 'not_stocked';
 }
@@ -326,6 +327,11 @@ export default function Storefront({ lang }: { lang: string }) {
                           product.manufacturer ||
                           product.productType}
                       </p>
+                      {product.verificationStatus === 'unverified' && (
+                        <p className="store-product-stock" data-stock="out_of_stock">
+                          {t('Unverified catalogue entry', 'अप्रमाणित क्याटलग प्रविष्टि')}
+                        </p>
+                      )}
                       <h3>{product.name}</h3>
                       <p className="store-product-model">
                         {product.model || product.sku}
@@ -338,11 +344,13 @@ export default function Storefront({ lang }: { lang: string }) {
                       </p>
                       <div className="store-product-footer">
                         <strong>
-                          {new Intl.NumberFormat('en-NP', {
+                          {product.unitPrice == null
+                            ? t('Price unavailable', 'मूल्य उपलब्ध छैन')
+                            : new Intl.NumberFormat('en-NP', {
                             style: 'currency',
                             currency: product.currency,
                             maximumFractionDigits: 2,
-                          }).format(Number(product.unitPrice))}
+                              }).format(Number(product.unitPrice))}
                         </strong>
                         <span>
                           {t('View details', 'विवरण हेर्नुहोस्')}{' '}
@@ -355,7 +363,10 @@ export default function Storefront({ lang }: { lang: string }) {
                     <button
                       type="button"
                       className="store-add-to-quote"
-                      disabled={product.stockStatus !== 'in_stock'}
+                      disabled={
+                        product.unitPrice == null ||
+                        product.stockStatus !== 'in_stock'
+                      }
                       title={
                         product.stockStatus === 'out_of_stock'
                           ? t('Out of stock', 'स्टकमा छैन')

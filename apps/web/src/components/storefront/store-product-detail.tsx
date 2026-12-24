@@ -33,10 +33,13 @@ interface StoreProduct {
   datasheetUrl?: string | null;
   documentsSlug?: string | null;
   specifications: Record<string, unknown> | null;
-  unitPrice: string | number;
+  unitPrice: string | number | null;
   currency: string;
   warrantyMonths: number | null;
   stockStatus: 'in_stock' | 'out_of_stock' | 'not_stocked';
+  verificationStatus?: 'verified' | 'unverified';
+  sourceProvider?: string;
+  sourceUrl?: string | null;
 }
 
 interface EnquiryForm {
@@ -242,7 +245,7 @@ export default function StoreProductDetail({
   }
   const item = product.data;
   const specs = Object.entries(item.specifications ?? {});
-  const numericPrice = Number(item.unitPrice);
+  const numericPrice = item.unitPrice == null ? Number.NaN : Number(item.unitPrice);
   const productSchema = {
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -326,12 +329,27 @@ export default function StoreProductDetail({
             {item.mpn ? ` · MPN: ${item.mpn}` : ''}
           </p>
           <strong className="store-detail-price">
-            {new Intl.NumberFormat('en-NP', {
+            {item.unitPrice == null
+              ? t('Price unavailable', 'मूल्य उपलब्ध छैन')
+              : new Intl.NumberFormat('en-NP', {
               style: 'currency',
               currency: item.currency,
               maximumFractionDigits: 2,
-            }).format(Number(item.unitPrice))}
+                }).format(Number(item.unitPrice))}
           </strong>
+          {item.verificationStatus === 'unverified' && (
+            <p className="store-detail-note">
+              {t(
+                `Unverified catalogue information from ${item.sourceProvider ?? 'the source library'}. Confirm specifications before relying on them.`,
+                `${item.sourceProvider ?? 'स्रोत पुस्तकालय'} बाट आएको अप्रमाणित क्याटलग जानकारी। प्रयोग गर्नुअघि स्पेसिफिकेसन पुष्टि गर्नुहोस्।`,
+              )}
+            </p>
+          )}
+          {item.sourceUrl && (
+            <a href={item.sourceUrl} target="_blank" rel="noreferrer">
+              {t('View source record', 'स्रोत रेकर्ड हेर्नुहोस्')}
+            </a>
+          )}
           <p className="store-detail-stock" data-stock={item.stockStatus}>
             {stockLabel}
           </p>
@@ -401,6 +419,7 @@ export default function StoreProductDetail({
             <button
               className="store-secondary-enquiry-button"
               type="button"
+              disabled={item.unitPrice == null}
               onClick={() => {
                 const accepted = addItem({
                   id: item.id,

@@ -172,7 +172,9 @@ async function main() {
   let mirrored = 0;
   try {
     for (const candidate of candidates) {
-      const manufacturerNormalized = candidate.manufacturer.toUpperCase().replace(/\s+/g, '');
+      const manufacturerNormalized = candidate.manufacturer
+        .toUpperCase()
+        .replace(/\s+/g, '');
       const mpnNormalized = candidate.mpn.toUpperCase().replace(/\s+/g, '');
       const record = {
         manufacturer: candidate.manufacturer,

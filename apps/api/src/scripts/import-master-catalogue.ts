@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { Prisma, PrismaClient } from '@prisma/client';
 import * as XLSX from 'xlsx';
 
 type CatalogueRow = {
@@ -161,8 +162,14 @@ async function main() {
     return;
   }
 
+  if (!process.env.DATABASE_URL) {
+    throw new Error('Applying imports requires DATABASE_URL to sync the staff review queue');
+  }
+  const prisma = new PrismaClient();
   let imported = 0;
-  for (const candidate of candidates) {
+  let mirrored = 0;
+  try {
+    for (const candidate of candidates) {
     const manufacturerNormalized = candidate.manufacturer
       .toUpperCase()
       .replace(/\s+/g, '');
@@ -197,7 +204,7 @@ async function main() {
           apikey: serviceRoleKey!,
           authorization: `Bearer ${serviceRoleKey!}`,
           'content-type': 'application/json',
-          prefer: 'resolution=merge-duplicates,return=minimal',
+          prefer: 'resolution=ignore-duplicates,return=minimal',
         },
         body: JSON.stringify(record),
       },
@@ -209,6 +216,61 @@ async function main() {
       );
     }
     imported += 1;
+    const unique = {
+      manufacturerNormalized_mpnNormalized: {
+        manufacturerNormalized,
+        mpnNormalized,
+      },
+    };
+    const existing = await prisma.masterPartCandidate.findUnique({
+      where: unique,
+      select: { id: true, verificationStatus: true },
+    });
+    if (!existing) {
+      await prisma.masterPartCandidate.create({
+        data: {
+          manufacturer: candidate.manufacturer,
+          manufacturerNormalized,
+          brand: candidate.brand ?? null,
+          mpn: candidate.mpn,
+          mpnNormalized,
+          model: candidate.model ?? null,
+          name: candidate.name,
+          description: candidate.description ?? null,
+          category: candidate.category,
+          productType: candidate.productType ?? 'Component',
+          imageUrl: candidate.imageUrl,
+          datasheetUrl: candidate.datasheetUrl ?? null,
+          specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
+          sourceProvider: candidate.sourceProvider,
+          sourceRecordId: candidate.sourceRecordId ?? null,
+          sourceUrl: candidate.sourceUrl,
+          licenceStatus: candidate.licenceStatus ?? 'UNKNOWN',
+          verificationStatus: 'PENDING',
+        },
+      });
+      mirrored += 1;
+    } else if (existing.verificationStatus === 'PENDING') {
+      await prisma.masterPartCandidate.update({
+        where: { id: existing.id },
+        data: {
+          brand: candidate.brand ?? null,
+          model: candidate.model ?? null,
+          name: candidate.name,
+          description: candidate.description ?? null,
+          category: candidate.category,
+          productType: candidate.productType ?? 'Component',
+          imageUrl: candidate.imageUrl,
+          datasheetUrl: candidate.datasheetUrl ?? null,
+          specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
+          sourceProvider: candidate.sourceProvider,
+          sourceRecordId: candidate.sourceRecordId ?? null,
+          sourceUrl: candidate.sourceUrl,
+          licenceStatus: candidate.licenceStatus ?? 'UNKNOWN',
+        },
+      });
+      mirrored += 1;
+    }
     if (imported % 25 === 0 || imported === candidates.length) {
       process.stdout.write(
         `Imported ${imported}/${candidates.length} pending candidates\n`,
@@ -216,9 +278,12 @@ async function main() {
     }
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
   }
-  process.stdout.write(
-    `Completed: ${imported} candidates stored in Supabase for review. None were auto-verified or published.\n`,
-  );
+    process.stdout.write(
+      `Completed: ${imported} candidates stored in Supabase; ${mirrored} pending records mirrored to the staff review queue. Existing VERIFIED, REJECTED and LINKED decisions were preserved. Nothing was auto-published.\n`,
+    );
+  } finally {
+    await prisma.$disconnect();
+  }
 }
 
 main().catch((error: unknown) => {

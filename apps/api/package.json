@@ -23,7 +23,8 @@
     "bootstrap:admin": "ts-node --transpile-only src/scripts/bootstrap-admin.ts",
     "bootstrap:super-admin": "ts-node --transpile-only src/scripts/bootstrap-super-admin.ts",
     "rbac:seed": "ts-node --transpile-only src/scripts/seed-rbac.ts",
-    "openapi:export": "nest build && node dist/src/scripts/export-openapi.js openapi.json"
+    "openapi:export": "nest build && node dist/src/scripts/export-openapi.js openapi.json",
+    "catalogue:import": "ts-node --transpile-only src/scripts/import-master-catalogue.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.1",

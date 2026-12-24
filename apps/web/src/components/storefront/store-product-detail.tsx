@@ -102,7 +102,7 @@ export default function StoreProductDetail({
       item.description ||
       `View ${item.name} technical specifications, pricing and stock availability from MITRA Electronics.`
     )
-      .replace(/\\s+/g, " ")
+      .replace(/\s+/g, " ")
       .trim()
       .slice(0, 300);
     const canonical = new URL(window.location.pathname, window.location.origin);

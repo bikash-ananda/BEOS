@@ -107,7 +107,7 @@ async function main() {
     );
   }
   const apply = process.argv.includes('--apply');
-  const apiUrl = process.env.BEOS_API_URL?.replace(/\\/$/, '');
+  const apiUrl = process.env.BEOS_API_URL?.replace(/\/$/, '');
   const token = process.env.BEOS_CATALOGUE_IMPORT_TOKEN;
   if (apply && (!apiUrl || !token)) {
     throw new Error(
@@ -130,14 +130,14 @@ async function main() {
   const seen = new Set<string>();
   const candidates = rawRows.map((row, index) => {
     const candidate = parseRow(row, index + 2);
-    const key = `${candidate.manufacturer.toUpperCase().replace(/\\s+/g, '')}:${candidate.mpn.toUpperCase().replace(/\\s+/g, '')}`;
+    const key = `${candidate.manufacturer.toUpperCase().replace(/\s+/g, '')}:${candidate.mpn.toUpperCase().replace(/\\s+/g, '')}`;
     if (seen.has(key)) throw new Error(`Row ${index + 2}: duplicate manufacturer + MPN in this file`);
     seen.add(key);
     return candidate;
   });
 
   process.stdout.write(
-    `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}.\\n`,
+    `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}.\n`,
   );
   if (!apply) {
     process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\\n');
@@ -162,16 +162,16 @@ async function main() {
     }
     imported += 1;
     if (imported % 25 === 0 || imported === candidates.length) {
-      process.stdout.write(`Imported ${imported}/${candidates.length} pending candidates\\n`);
+      process.stdout.write(`Imported ${imported}/${candidates.length} pending candidates\n`);
     }
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
   }
   process.stdout.write(
-    `Completed: ${imported} candidates submitted for review. None were auto-verified, linked or published.\\n`,
+    `Completed: ${imported} candidates submitted for review. None were auto-verified, linked or published.\n`,
   );
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\\n`);
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 });

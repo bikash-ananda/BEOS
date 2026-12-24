@@ -1,4 +1,4 @@
-# Mitra Electronics — Public, Shop, and Staff Domain Architecture
+# Mitra Electronics — Public, Shop, and Admin Domain Architecture
 
 **Decision date:** 2026-12-16  
 **Repository:** `bikash-ananda/BEOS`  
@@ -18,7 +18,7 @@ Mitra will use one public company website, one public shopping subdomain, and on
 
 Inventory, accounting, orders, procurement and other internal functions remain modules inside the staff workspace. They do not receive separate subdomains at this stage. Do not create an `api.` hostname for the browser application in the initial deployment.
 
-The public website must provide clear links to **Shop Electronics** and **Staff & Management Login**. The shop must link back to the public company website. The staff workspace must provide safe links back to the public website and shop.
+The public website must provide customer-facing company information and a clear **Shop Electronics** link only. It must not expose employee/staff login links, buttons, labels or portal navigation. Employees and authorized management access the workspace directly through `https://admin.mitrasolution.com.np`. The shop must link back to the public company website; the admin workspace may provide safe links back to the public website and shop.
 
 ## 2. Architecture decision: one platform, distinct web surfaces
 
@@ -53,7 +53,7 @@ The audit was performed against main commit `ad2f49e3211f5b7417cfe3703743e67713e
 ### Gaps that must be addressed
 
 1. The current public language layout renders the corporate website header/footer around the store routes too. The shop needs a dedicated customer-facing shell while preserving existing URLs and shared components.
-2. The corporate navigation currently links to the store on the same hostname. It must link to the shop hostname. The public site must expose a clear staff-portal entry.
+2. The corporate navigation currently links to the store on the same hostname. It must link to the shop hostname. The public site must not expose an employee login or staff-portal entry; admin access is direct through the admin subdomain.
 3. The store and corporate routes currently share the same static Next.js export. Route/layout and canonical-URL handling must be made intentional so the same content is not accidentally presented as duplicate corporate/store pages.
 4. The employee login/session is already present, but a separate customer account/authentication workflow has not been established by this audit. Current checkout code supports guest checkout and upserts a customer record from checkout details; this is not equivalent to a customer identity and account portal.
 5. Several order and inventory API operations currently rely on broad `products.read/write/manage` permissions. The staff portal needs resource-specific server-side permissions so, for example, access to product catalogue editing does not automatically imply order, stock adjustment, payment or procurement authority.
@@ -82,7 +82,7 @@ Do not expose the API or PostgreSQL ports publicly. Do not introduce `api.mitras
 - Apex `/` retains the existing language-aware corporate home route.
 - Shop `/` redirects to the existing language-aware store route (initially `/en/store`, subject to preserving the site's current language selection behaviour).
 - Admin `/` redirects to employee `/login`; after authentication, the employee enters the protected workspace.
-- The apex site's Shop link opens the shop hostname. Its Staff & Management link opens the admin hostname.
+- The apex site's Shop link opens the shop hostname. The apex site has no employee login link or admin entry point.
 - The shop's company/home links open the apex hostname.
 - Existing public and staff deep links must continue to work after redirects.
 
@@ -161,7 +161,7 @@ Follow the existing Mitra guide and roadmap. The current Phase 1 catalogue gate 
 
 - Create a corporate-site shell, dedicated storefront shell and staff workspace shell within the existing Next.js application.
 - Preserve existing public URLs where possible; use route groups/layout refactoring rather than duplicating page or API implementations.
-- Move storefront links/navigation to the shop hostname and add main-site/staff-portal links.
+- Move storefront links/navigation to the shop hostname. Keep employee login and workspace navigation exclusively on the admin hostname; do not add public-site staff-portal links.
 - Route staff entry to admin; retain deep links and secure login redirects.
 - Add canonical URLs, language alternates, separate public sitemaps and admin no-index controls.
 - Verify static export compatibility, page refresh/deep links, local language selection and mobile navigation.
@@ -218,7 +218,7 @@ The first code implementation is now present on `main`:
 
 - Shop pages have a dedicated static route tree under `apps/web/src/app/shop/[lang]`, reusing the existing storefront components and shared API/cart state.
 - The inner Caddy configuration routes `shop.mitrasolution.com.np` to those generated static routes without changing the browser-visible `/en/store` and `/ne/store` paths. Same-origin API requests are excluded from the rewrite.
-- The corporate header links customers to the shop hostname and staff to the admin hostname. Existing employee login and protected workspace routes are reused on admin; apex staff paths redirect to admin.
+- The corporate header links customers to the shop hostname only. Employee login and protected workspace routes are available directly on admin; apex staff paths redirect to admin without exposing a public login link.
 - Admin host responses receive a no-index response header. Shop has its own robots and sitemap endpoints.
 - The production environment example and runbook list exact HTTPS origins for apex, shop and admin. The runbook describes additive outer host-Caddy blocks and the www redirect.
 

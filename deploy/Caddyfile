@@ -35,11 +35,20 @@
 		}
 
 		@shopLanguage path_regexp shopLanguage ^/(en|ne)(/.*)?$
-		rewrite @shopLanguage /shop{uri}
+		handle @shopLanguage {
+			rewrite * /shop{uri}
+			root * /srv
+			try_files {path} {path}.html {path}/index.html
+			file_server
+		}
 
-		root * /srv
-		try_files {path} {path}.html {path}/index.html /index.html
-		file_server
+		@shopAssets path /_next/* /images/* /assets/* /favicon.ico /favicon.svg /site.webmanifest /logo.svg
+		handle @shopAssets {
+			root * /srv
+			file_server
+		}
+
+		respond "Not Found" 404
 	}
 
 	@admin host admin.mitrasolution.com.np

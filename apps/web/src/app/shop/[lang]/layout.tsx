@@ -55,7 +55,7 @@ export default async function ShopLayout({ children, params }: Props) {
       </header>
       <main id="shop-content">{children}</main>
       <footer className="shop-host-footer">
-        <span>© {new Date().getFullYear()} MITRA Electronics · Bikash Engineering Pvt. Ltd.</span>
+        <span>© {new Date().getFullYear()} MITRA Electronics</span>
         <a href={`https://mitrasolution.com.np/${lang}/contact`}>{ne ? "सम्पर्क" : "Contact"}</a>
       </footer>
     </div>

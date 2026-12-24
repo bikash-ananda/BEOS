@@ -9,6 +9,7 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateProductSpecifications } from './product-specifications';
+import { publicProductSearch } from './public-product-search';
 import {
   ReviewMasterPartCandidateDto,
   UpsertMasterPartCandidateDto,
@@ -302,19 +303,7 @@ export class ProductsService {
       });
     }
     if (search) {
-      filters.push({
-        OR: [
-          { sku: { contains: search, mode: 'insensitive' } },
-          { name: { contains: search, mode: 'insensitive' } },
-          { nameNe: { contains: search, mode: 'insensitive' } },
-          { description: { contains: search, mode: 'insensitive' } },
-          { descriptionNe: { contains: search, mode: 'insensitive' } },
-          { category: { contains: search, mode: 'insensitive' } },
-          { categoryNe: { contains: search, mode: 'insensitive' } },
-          { brand: { contains: search, mode: 'insensitive' } },
-          { model: { contains: search, mode: 'insensitive' } },
-        ],
-      });
+      filters.push(publicProductSearch(search));
     }
     const where: Prisma.ProductWhereInput = {
       isActive: true,

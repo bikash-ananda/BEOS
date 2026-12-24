@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { Prisma, PrismaClient } from '@prisma/client';
 import * as XLSX from 'xlsx';
+import { normalizePartIdentity, summarizeCatalogueSource } from './catalogue-source';
 
 type CatalogueRow = Record<string, unknown>;
 
@@ -46,10 +47,6 @@ function pick(row: CatalogueRow, ...keys: string[]) {
     if (value !== undefined) return value;
   }
   return undefined;
-}
-
-function normalized(value: string) {
-  return value.normalize('NFKC').toUpperCase().replace(/[\s\u200B-\u200D]+/g, '');
 }
 
 function httpsUrl(value: string | undefined, field: string, row: number) {
@@ -110,9 +107,9 @@ function parseRow(raw: CatalogueRow, rowNumber: number): Candidate {
 
   const manufacturerNormalized =
     pick(raw, 'manufacturer_normalized', 'manufacturerNormalized') ||
-    normalized(manufacturer);
+    normalizePartIdentity(manufacturer);
   const mpnNormalized =
-    pick(raw, 'mpn_normalized', 'mpnNormalized') || normalized(mpn);
+    pick(raw, 'mpn_normalized', 'mpnNormalized') || normalizePartIdentity(mpn);
   const specifications = parseSpecifications(
     raw.specificationsJson ?? raw.specifications_json ?? raw.specifications,
     rowNumber,
@@ -152,7 +149,7 @@ async function main() {
 
   const apply = process.argv.includes('--apply');
   const supabaseOnly = process.argv.includes('--supabase-only');
-  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\\/$/, '');
+  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (apply && (!supabaseUrl || !serviceRoleKey)) {
     throw new Error('Applying imports requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY');
@@ -164,6 +161,7 @@ async function main() {
   const workbook = XLSX.read(await readFile(resolve(file)), {
     type: 'buffer',
     cellDates: false,
+    raw: true,
   });
   const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
   if (!firstSheet) throw new Error('The workbook has no sheets');
@@ -172,6 +170,14 @@ async function main() {
     raw: false,
   });
   if (rawRows.length === 0) throw new Error('The catalogue file has no rows');
+
+  const sourceReport = summarizeCatalogueSource(rawRows);
+  if (sourceReport.rowsWithIssues) {
+    const examples = sourceReport.issues.slice(0, 20)
+      .map((issue) => `Row ${issue.row}: ${issue.reasons.join(', ')}`)
+      .join('; ');
+    throw new Error(`Source has ${sourceReport.rowsWithIssues} rows with issues. ${examples}`);
+  }
 
   const seen = new Set<string>();
   const candidates = rawRows.map((row, index) => {
@@ -185,10 +191,10 @@ async function main() {
   });
 
   process.stdout.write(
-    `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}; Supabase-only: ${supabaseOnly}.\\n`,
+    `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}; Supabase-only: ${supabaseOnly}.\n`,
   );
   if (!apply) {
-    process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\\n');
+    process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\n');
     return;
   }
 
@@ -280,12 +286,12 @@ async function main() {
         }
       }
       process.stdout.write(
-        `Processed ${Math.min(offset + batch.length, candidates.length)}/${candidates.length}; newly inserted in Supabase: ${imported}.\\n`,
+        `Processed ${Math.min(offset + batch.length, candidates.length)}/${candidates.length}; newly inserted in Supabase: ${imported}.\n`,
       );
     }
 
     process.stdout.write(
-      `Completed: ${imported} new pending candidates stored in Supabase.${prisma ? ` ${mirrored} pending records mirrored to the BEOS review queue; existing review decisions were preserved.` : ''} Nothing was auto-published.\\n`,
+      `Completed: ${imported} new pending candidates stored in Supabase.${prisma ? ` ${mirrored} pending records mirrored to the BEOS review queue; existing review decisions were preserved.` : ''} Nothing was auto-published.\n`,
     );
   } finally {
     await prisma?.$disconnect();
@@ -293,6 +299,6 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\\n`);
+  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 });

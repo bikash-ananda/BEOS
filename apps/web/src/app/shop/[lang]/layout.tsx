@@ -49,7 +49,6 @@ export default async function ShopLayout({ children, params }: Props) {
           <StoreQuoteCartLink lang={lang} />
           <StoreCheckoutCartLink lang={lang} />
           <a href={`https://mitrasolution.com.np/${lang}`}>{ne ? "कम्पनी वेबसाइट" : "Company site"}</a>
-          <a className="shop-host-staff" href="https://admin.mitrasolution.com.np/login">{ne ? "कर्मचारी लगइन" : "Staff login"}</a>
           <a href={ne ? "/en/store" : "/ne/store"} lang={ne ? "en" : "ne"}>{ne ? "English" : "नेपाली"}</a>
         </nav>
       </header>

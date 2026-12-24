@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       follow: true,
     },
     openGraph: {
-      type: "product",
+      type: "website",
       siteName: "MITRA Electronics",
       title: nepali ? "उत्पादन विवरण र मूल्य | MITRA" : "Product specifications and pricing | MITRA",
       description: nepali

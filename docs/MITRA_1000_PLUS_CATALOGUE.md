@@ -27,72 +27,74 @@ The catalogue may grow beyond 1,000. Avoid duplicate package variants unless the
 
 ## Product data quality gate
 
-A candidate must have:
+Every public product must have:
 - Exact manufacturer and manufacturer part number (MPN).
 - Product name and category.
-- A direct HTTPS product image URL for the exact part, with its official/source page URL and source name.
+- A direct HTTPS product image URL for the exact part, with image source name and official/source page URL.
 - Technical specifications backed by a manufacturer datasheet or official product page.
 - A datasheet URL where the manufacturer provides one.
 - Source/licence status recorded accurately.
 - A real selling price and currency entered by authorized catalogue/pricing staff before publication.
-- Stock status derived from inventory, not guessed or copied from a distributor feed.
+- Stock status derived from MITRA inventory or explicitly set to available-on-request/made-to-order. Distributor stock is not MITRA stock.
 
-Do not invent a price, availability, specification, product image, manufacturer or MPN. A candidate may remain pending when a field cannot yet be verified. Distributor stock is not MITRA stock.
+Do not invent a price, availability, specification, product image, manufacturer or MPN. A candidate may remain pending when a field cannot yet be verified.
 
-## Storage boundary
+## Storage and security boundary
 
 - Public catalogue records (product names, descriptions, manufacturer/MPN, specifications, public price, datasheet links and publication state) belong in the dedicated Supabase catalogue database.
 - Product image binaries belong in the Supabase Storage bucket `mitra-product-images`, not on the BEOS VPS.
 - The BEOS VPS retains authentication, account/security data, private customer/order records, inventory movements and operational audit data. It may keep only the minimum product mapping/stock/order references needed by existing business workflows.
 - Official manufacturer-hosted images may be linked directly only where terms and hotlinking permit it. MITRA-owned/authorized imagery should be stored in Supabase Storage.
 - Never mirror product image bytes or public product descriptions into the VPS catalogue database.
-- Never put Supabase service-role keys in the browser or commit them to Git. Candidate imports and catalogue writes use a protected server-side/controlled import environment. Public catalogue reads use the RLS-protected published-products policy.
+- Never put Supabase service-role keys in the browser or commit them to Git. Candidate imports and catalogue writes use a protected local/server-side import environment. Public catalogue reads use the RLS-protected published-products policy.
 - Apply `supabase/migrations/202612240001_mitra_catalogue.sql` in the dedicated Supabase project before running the importer.
+- The migration creates a private candidate table, a public-products table with read-only published access, and a public-read/private-write product image bucket. It does not expose candidate rows to anonymous visitors.
 
 ## Bulk import workflow
 
-A bulk CSV/XLSX importer now submits records to the existing Master Part Library as **PENDING** candidates. It does not create live products, set prices, verify licences, link records or publish them.
+The CSV/XLSX importer stores product candidate details in Supabase `mitra_catalogue_candidates` as **PENDING**. Product descriptions, specifications and image URLs from the import file are therefore not written to the BEOS VPS database. It does not create live products, set prices, verify image rights or publish them.
 
 1. Prepare a CSV or XLSX using `docs/catalogue/mitra-components-import-template.csv`.
 2. Keep the header names exactly as shown. `specificationsJson` must be a JSON object in one cell.
-3. Provide exact image URL and source product-page URL. Use HTTPS only.
-4. Run a dry validation first:
+3. Provide the exact product image URL and source product-page URL. Use HTTPS only.
+4. Run dry validation first:
 
    ```bash
    pnpm --filter api catalogue:import -- /path/to/catalogue.csv
    ```
 
-5. After review, set `BEOS_API_URL` and a short-lived staff token with `products.manage` permission, then explicitly apply:
+5. After applying the Supabase migration, set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in a secure import environment, then explicitly apply:
 
    ```bash
-   BEOS_API_URL=https://<api-host> \
-   BEOS_CATALOGUE_IMPORT_TOKEN='<short-lived-token>' \
+   SUPABASE_URL=https://<project-ref>.supabase.co \
+   SUPABASE_SERVICE_ROLE_KEY='<service-role-key>' \
    pnpm --filter api catalogue:import -- /path/to/catalogue.csv --apply
    ```
 
-6. Review pending candidates in Master Part Library. Verify manufacturer, MPN, specifications, image rights and source. Reject bad/duplicate records.
-7. Link verified candidates to Products. Authorized staff must enter the actual public selling price and currency and configure inventory.
-8. Publish only after the image/source and product data checks pass.
+   Run this from a trusted machine or controlled secret environment. Do not paste the service-role key into chat, commit it, or put it in frontend build variables.
 
-The importer stops on the first API error and reports how many candidates were accepted. Re-running is safe against manufacturer+MPN duplicates because the Master Part Library upserts by normalized manufacturer and MPN; already linked records are protected from overwrite. Import in manageable batches (100–250 records) and inspect results between batches.
+6. Review pending candidates in Supabase. Verify manufacturer, MPN, specifications, image rights and source. Reject bad/duplicate records.
+7. Move verified records into `mitra_catalogue_products`. Authorized catalogue staff must enter the actual public selling price, currency, approved image source and verified stock status.
+8. Set `is_published=true` only after product, image/source, price and technical data checks pass. The storefront must read only the RLS-protected published catalogue.
+
+The importer stops on the first API error and reports how many candidates were accepted. Re-running upserts by normalized manufacturer and MPN in Supabase. Keep candidate rows protected by RLS with no anonymous/authenticated write policies; only the service-role key may write. Import in manageable batches (100–250 records) and inspect results between batches.
 
 ## Image URL rules
 
 - Use a manufacturer/authorized distributor image only where reuse is permitted.
 - Do not use search thumbnails, scraped marketplace images or unrelated lookalike images.
-- Prefer a MITRA-controlled Supabase Storage/CDN URL for company-owned imagery.
-- Do not fetch or proxy arbitrary user-supplied image URLs from the API; the browser loads the image directly.
+- Prefer MITRA-controlled Supabase Storage/CDN URLs for company-owned imagery.
+- Do not fetch or proxy arbitrary user-supplied image URLs from the API; the browser loads permitted image URLs directly.
 - If a source blocks hotlinking or prohibits reuse, obtain permission or use an approved company-hosted image instead.
 
-## Acceptance and reporting
+## Public shop integration still required
 
-Track counts separately:
-- Imported candidates (pending review).
-- Verified candidates.
-- Rejected candidates.
-- Linked product records.
-- Published products with valid image and source.
-- Published products with verified price.
-- Published products with current stock status.
+The Supabase schema and importer are the catalogue data foundation. The current storefront still uses the existing BEOS public-products API. Before public products are switched to Supabase, implement and test:
+- Supabase read-only client configuration using only the public anon key.
+- Published-product search, category filters, pagination and detail lookup.
+- Product ID mapping to BEOS order/stock records so cart and checkout continue to validate stock and price server-side.
+- Supabase Storage image rendering with lazy loading and safe fallbacks.
+- Product sitemap generation from published Supabase slugs.
+- Tests proving private candidates and unpublished products are never exposed.
 
-The public 1,000+ target is achieved only when at least 1,000 distinct records are verified, priced, imaged and published in Supabase. Pending candidates do not count toward the public total.
+Do not claim that 1,000 products are live until this integration is deployed and at least 1,000 distinct, verified, priced, imaged records are published. Pending candidates do not count toward the public total.

@@ -42,8 +42,8 @@ before enabling the flag.
 The Supabase billing guide currently lists 500 MB database size per project,
 1 GB Storage, and 5 GB egress for the Free plan. Egress and Storage quotas are
 organization-wide. The current image bucket has zero objects, and the
-1,073 imported candidates have no image binaries. Monitor the live project's
-usage before enabling broader publication or image uploads.
+1,073 published directory entries have no image binaries. Monitor the live
+project's usage before image uploads or higher traffic.
 
 Check the [current Supabase billing guide](https://supabase.com/docs/guides/platform/billing-on-supabase)
 before planning storage or traffic. Supabase can change plan quotas, and an

@@ -26,10 +26,12 @@ No separate KiCad symbol or footprint files were present.
 
 The existing `mitra-public-catalogue` project (Mumbai, Postgres 17) received
 all five supplied SQL batches. The live candidate table now contains 1,073
-records and 1,073 distinct manufacturer/MPN identities. Every row remains
-`PENDING`. The public products table contains 0 records, the public image
-bucket contains 0 objects, and database size is 12 MB. The candidate table
-occupies about 904 kB.
+records and 1,073 distinct manufacturer/MPN identities. Every candidate row
+remains `PENDING`. The public products table contains 1,073 browse-only
+directory records, all unverified, unlinked, unpriced and out of stock. The
+public image bucket contains 0 objects, and database size is 12 MB. The
+candidate table occupies about 904 kB. The user requested this unverified
+directory state; these rows are not verified or purchasable products.
 
 RLS is enabled on both catalogue tables. Anonymous and authenticated users
 have no table privileges on candidates. The public products table grants only
@@ -40,8 +42,7 @@ because the source batches use `ON CONFLICT DO NOTHING`.
 The live project reports no warning-level security, performance or health
 issues. Its information checks report the expected RLS-without-policy finding
 on the private candidate table and two currently unused product indexes. The
-indexes are retained because the public product table has no published rows
-yet.
+indexes are retained for catalogue search and manufacturer/MPN mapping.
 
 ## CSV measurements
 

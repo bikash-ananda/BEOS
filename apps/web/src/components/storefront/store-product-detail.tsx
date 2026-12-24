@@ -152,9 +152,62 @@ export default function StoreProductDetail({
   }
   const item = product.data;
   const specs = Object.entries(item.specifications ?? {});
+  const numericPrice = Number(item.unitPrice);
+  const productSchema = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: item.name,
+    sku: item.sku,
+    ...(item.mpn ? { mpn: item.mpn } : {}),
+    ...(item.model ? { model: item.model } : {}),
+    ...(item.description ? { description: item.description } : {}),
+    ...(item.category ? { category: item.category } : {}),
+    ...(item.imageUrl ? { image: item.imageUrl } : {}),
+    ...(item.manufacturer
+      ? { manufacturer: { "@type": "Organization", name: item.manufacturer } }
+      : {}),
+    ...(item.brand ? { brand: { "@type": "Brand", name: item.brand } } : {}),
+    ...(specs.length
+      ? {
+          additionalProperty: specs
+            .filter(([, value]) =>
+              ["string", "number", "boolean"].includes(typeof value),
+            )
+            .map(([name, value]) => ({
+              "@type": "PropertyValue",
+              name,
+              value: String(value),
+            })),
+        }
+      : {}),
+    ...(Number.isFinite(numericPrice) && numericPrice >= 0
+      ? {
+          offers: {
+            "@type": "Offer",
+            price: numericPrice,
+            priceCurrency: item.currency,
+            ...(item.stockStatus === "in_stock"
+              ? { availability: "https://schema.org/InStock" }
+              : item.stockStatus === "out_of_stock"
+                ? { availability: "https://schema.org/OutOfStock" }
+                : {}),
+            url:
+              typeof window === "undefined"
+                ? undefined
+                : window.location.href,
+          },
+        }
+      : {}),
+  };
 
   return (
     <main className="store-page store-detail-page">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <Link className="store-back-link" href={`/${lang}/store`}>
         <ArrowLeft size={16} /> {t("Back to products", "उत्पादन सूचीमा फर्कनुहोस्")}
       </Link>

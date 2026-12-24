@@ -109,11 +109,6 @@ on conflict (id) do update set
   file_size_limit = excluded.file_size_limit,
   allowed_mime_types = excluded.allowed_mime_types;
 
--- Public image reads only. No browser upload/update/delete policies are created.
-drop policy if exists "Public can read MITRA product images" on storage.objects;
-create policy "Public can read MITRA product images"
-  on storage.objects
-  for select
-  to anon, authenticated
-  using (bucket_id = 'mitra-product-images');
+-- Public buckets serve downloads by known URL without a SELECT policy.
+-- No browser upload/update/delete/list policies are created.
 

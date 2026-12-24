@@ -66,8 +66,7 @@ describe('SupabaseCandidateImportService', () => {
     const service = new SupabaseCandidateImportService(prisma, {
       record,
     } as unknown as AuditService);
-    const fetchMock = jest
-      .fn<typeof fetch>()
+    const fetchMock = (jest.fn() as jest.MockedFunction<typeof fetch>)
       .mockResolvedValueOnce(new Response(JSON.stringify([row])))
       .mockResolvedValueOnce(new Response('[]'));
     global.fetch = fetchMock;
@@ -114,8 +113,7 @@ describe('SupabaseCandidateImportService', () => {
     const service = new SupabaseCandidateImportService(prisma, {
       record: jest.fn().mockResolvedValue(undefined),
     } as unknown as AuditService);
-    global.fetch = jest
-      .fn<typeof fetch>()
+    global.fetch = (jest.fn() as jest.MockedFunction<typeof fetch>)
       .mockResolvedValueOnce(
         new Response(
           JSON.stringify([

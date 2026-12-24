@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   ForbiddenException,
   Injectable,
@@ -8,7 +9,26 @@ import { Prisma } from '@prisma/client';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
+import {
+  catalogueIdentityMatches,
+  catalogueReaderFromEnvironment,
+  mergeCatalogueMetadata,
+  type CatalogueMetadata,
+} from './public-catalogue-reader';
+import {
+  publicProductSelect,
+  type PublicProductRecord,
+} from './public-product-view';
+import {
+  matchesSpecification,
+  specificationFilterValues,
+} from './public-specification-filter';
 import { validateProductSpecifications } from './product-specifications';
+import {
+  localizedPublicCategories,
+  publicProductOrder,
+  publicProductSearch,
+} from './public-product-search';
 import {
   ReviewMasterPartCandidateDto,
   UpsertMasterPartCandidateDto,
@@ -50,6 +70,7 @@ function publicStockAvailability(product: PublicStockSnapshot) {
 
 @Injectable()
 export class ProductsService {
+  private readonly catalogueReader = catalogueReaderFromEnvironment();
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
@@ -294,6 +315,10 @@ export class ProductsService {
   }
 
   async publicList(query: ProductListQueryDto) {
+    if (Boolean(query.specKey) !== Boolean(query.specValue)) {
+      throw new BadRequestException('Provide both specKey and specValue');
+    }
+    if (this.catalogueReader) return this.publicCatalogueList(query);
     const search = query.search?.trim();
     const filters: Prisma.ProductWhereInput[] = [];
     if (query.category) {
@@ -302,18 +327,13 @@ export class ProductsService {
       });
     }
     if (search) {
+      filters.push(publicProductSearch(search));
+    }
+    if (query.specKey && query.specValue) {
       filters.push({
-        OR: [
-          { sku: { contains: search, mode: 'insensitive' } },
-          { name: { contains: search, mode: 'insensitive' } },
-          { nameNe: { contains: search, mode: 'insensitive' } },
-          { description: { contains: search, mode: 'insensitive' } },
-          { descriptionNe: { contains: search, mode: 'insensitive' } },
-          { category: { contains: search, mode: 'insensitive' } },
-          { categoryNe: { contains: search, mode: 'insensitive' } },
-          { brand: { contains: search, mode: 'insensitive' } },
-          { model: { contains: search, mode: 'insensitive' } },
-        ],
+        OR: specificationFilterValues(query.specValue).map((value) => ({
+          specifications: { path: [query.specKey!], equals: value },
+        })),
       });
     }
     const where: Prisma.ProductWhereInput = {
@@ -324,76 +344,15 @@ export class ProductsService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.product.findMany({
         where,
-        select: {
-          id: true,
-          sku: true,
-          name: true,
-          nameNe: true,
-          slug: true,
-          description: true,
-          descriptionNe: true,
-          category: true,
-          categoryNe: true,
-          productType: true,
-          brand: true,
-          manufacturer: true,
-          model: true,
-          mpn: true,
-          origin: true,
-          imageUrl: true,
-          imageAttribution: true,
-          specifications: true,
-          unitPrice: true,
-          currency: true,
-          warrantyMonths: true,
-          reorderLevel: true,
-          stocks: {
-            where: { warehouse: { isActive: true } },
-            select: { quantity: true },
-          },
-          reservations: {
-            where: {
-              status: 'ACTIVE',
-              OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-              warehouse: { isActive: true },
-            },
-            select: { quantity: true },
-          },
-          updatedAt: true,
-        },
-        orderBy: { updatedAt: 'desc' },
+        select: publicProductSelect(),
+        orderBy: publicProductOrder(query.sort),
         skip: (query.page - 1) * query.limit,
         take: query.limit,
       }),
       this.prisma.product.count({ where }),
     ]);
-    const localizedItems = items.map(
-      ({
-        nameNe,
-        descriptionNe,
-        categoryNe,
-        stocks,
-        reservations,
-        reorderLevel,
-        ...product
-      }) => ({
-        ...product,
-        ...publicStockAvailability({
-          productType: product.productType,
-          reorderLevel,
-          stocks,
-          reservations,
-        }),
-        name: query.lang === 'ne' ? nameNe || product.name : product.name,
-        description:
-          query.lang === 'ne'
-            ? descriptionNe || product.description
-            : product.description,
-        category:
-          query.lang === 'ne'
-            ? categoryNe || product.category
-            : product.category,
-      }),
+    const localizedItems = items.map((item) =>
+      this.serializePublicProduct(item, query.lang),
     );
     return {
       items: localizedItems,
@@ -403,56 +362,10 @@ export class ProductsService {
     };
   }
 
-  async publicSitemap() {
-    return this.prisma.product.findMany({
-      where: { isActive: true, isPublished: true },
-      select: { slug: true, updatedAt: true },
-      orderBy: { slug: 'asc' },
-    });
-  }
-
-  async publicGet(slug: string, lang: 'en' | 'ne' = 'en') {
-    const product = await this.prisma.product.findFirst({
-      where: { slug, isActive: true, isPublished: true },
-      select: {
-        id: true,
-        sku: true,
-        name: true,
-        nameNe: true,
-        slug: true,
-        description: true,
-        descriptionNe: true,
-        category: true,
-        categoryNe: true,
-        productType: true,
-        brand: true,
-        manufacturer: true,
-        model: true,
-        mpn: true,
-        origin: true,
-        imageUrl: true,
-        imageAttribution: true,
-        specifications: true,
-        unitPrice: true,
-        currency: true,
-        warrantyMonths: true,
-        reorderLevel: true,
-        stocks: {
-          where: { warehouse: { isActive: true } },
-          select: { quantity: true },
-        },
-        reservations: {
-          where: {
-            status: 'ACTIVE',
-            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
-            warehouse: { isActive: true },
-          },
-          select: { quantity: true },
-        },
-        updatedAt: true,
-      },
-    });
-    if (!product) throw new NotFoundException('Product not found');
+  private serializePublicProduct(
+    product: PublicProductRecord,
+    lang?: 'en' | 'ne',
+  ) {
     const {
       nameNe,
       descriptionNe,
@@ -480,6 +393,188 @@ export class ProductsService {
           ? categoryNe || publicProduct.category
           : publicProduct.category,
     };
+  }
+
+  private async catalogueEntries() {
+    const rows = await this.catalogueReader!.published();
+    const mapped = rows.filter(
+      (row): row is CatalogueMetadata & { beos_product_id: string } =>
+        typeof row.beos_product_id === 'string' &&
+        row.beos_product_id.length > 0,
+    );
+    const products: Array<{
+      id: string;
+      sku: string;
+      manufacturer: string | null;
+      mpn: string | null;
+      updatedAt: Date;
+    }> = [];
+    for (let offset = 0; offset < mapped.length; offset += 500) {
+      const ids = mapped
+        .slice(offset, offset + 500)
+        .map((row) => row.beos_product_id);
+      products.push(
+        ...(await this.prisma.product.findMany({
+          where: { id: { in: ids }, isActive: true, isPublished: true },
+          select: {
+            id: true,
+            sku: true,
+            manufacturer: true,
+            mpn: true,
+            updatedAt: true,
+          },
+        })),
+      );
+    }
+    const byId = new Map(products.map((product) => [product.id, product]));
+    return mapped.flatMap((metadata) => {
+      const product = byId.get(metadata.beos_product_id);
+      return product && catalogueIdentityMatches(product, metadata)
+        ? [{ metadata, product }]
+        : [];
+    });
+  }
+
+  private async publicCatalogueList(query: ProductListQueryDto) {
+    const search = query.search?.trim().toLocaleLowerCase();
+    const entries = (await this.catalogueEntries()).filter(
+      ({ metadata, product }) => {
+        if (query.category && metadata.category !== query.category)
+          return false;
+        if (
+          query.specKey &&
+          query.specValue &&
+          !matchesSpecification(
+            metadata.specifications,
+            query.specKey,
+            query.specValue,
+          )
+        )
+          return false;
+        return (
+          !search ||
+          [
+            metadata.name,
+            metadata.manufacturer,
+            metadata.mpn,
+            metadata.model,
+            metadata.brand,
+            metadata.description,
+            metadata.category,
+            product.sku,
+          ].some((value) => value?.toLocaleLowerCase().includes(search))
+        );
+      },
+    );
+    entries.sort((a, b) => {
+      if (query.sort === 'name_asc' || query.sort === 'name_desc') {
+        const order = a.metadata.name.localeCompare(
+          b.metadata.name,
+          query.lang ?? 'en',
+        );
+        return (
+          (query.sort === 'name_desc' ? -order : order) ||
+          a.product.id.localeCompare(b.product.id)
+        );
+      }
+      return (
+        Date.parse(b.metadata.updated_at) - Date.parse(a.metadata.updated_at) ||
+        a.product.id.localeCompare(b.product.id)
+      );
+    });
+    const total = entries.length;
+    const page = entries.slice(
+      (query.page - 1) * query.limit,
+      query.page * query.limit,
+    );
+    const products = page.length
+      ? await this.prisma.product.findMany({
+          where: {
+            id: { in: page.map(({ product }) => product.id) },
+            isActive: true,
+            isPublished: true,
+          },
+          select: publicProductSelect(),
+        })
+      : [];
+    const byId = new Map(products.map((product) => [product.id, product]));
+    const items = page.flatMap(({ metadata, product }) => {
+      const live = byId.get(product.id);
+      return live && catalogueIdentityMatches(live, metadata)
+        ? [
+            mergeCatalogueMetadata(
+              this.serializePublicProduct(live, query.lang),
+              metadata,
+            ),
+          ]
+        : [];
+    });
+    return { items, total, page: query.page, limit: query.limit };
+  }
+
+  async publicSitemap() {
+    if (this.catalogueReader) {
+      return (await this.catalogueEntries())
+        .map(({ metadata, product }) => ({
+          slug: metadata.slug,
+          updatedAt: new Date(
+            Math.max(
+              product.updatedAt.getTime(),
+              Date.parse(metadata.updated_at),
+            ),
+          ),
+        }))
+        .sort((a, b) => a.slug.localeCompare(b.slug));
+    }
+    return this.prisma.product.findMany({
+      where: { isActive: true, isPublished: true },
+      select: { slug: true, updatedAt: true },
+      orderBy: { slug: 'asc' },
+    });
+  }
+
+  async publicCategories(lang: 'en' | 'ne' = 'en') {
+    if (this.catalogueReader) {
+      return Array.from(
+        new Set(
+          (await this.catalogueEntries()).map(
+            ({ metadata }) => metadata.category,
+          ),
+        ),
+      ).sort((a, b) => a.localeCompare(b, lang));
+    }
+    const rows = await this.prisma.product.groupBy({
+      by: ['category', 'categoryNe'],
+      where: { isActive: true, isPublished: true },
+    });
+    return localizedPublicCategories(rows, lang);
+  }
+
+  async publicGet(slug: string, lang: 'en' | 'ne' = 'en') {
+    let metadata: CatalogueMetadata | undefined;
+    if (this.catalogueReader) {
+      metadata = (await this.catalogueReader.published()).find(
+        (row) => row.slug === slug,
+      );
+      if (!metadata?.beos_product_id)
+        throw new NotFoundException('Product not found');
+    }
+    const product = await this.prisma.product.findFirst({
+      where: {
+        ...(metadata ? { id: metadata.beos_product_id! } : { slug }),
+        isActive: true,
+        isPublished: true,
+      },
+      select: publicProductSelect(),
+    });
+    if (
+      !product ||
+      (metadata && !catalogueIdentityMatches(product, metadata))
+    ) {
+      throw new NotFoundException('Product not found');
+    }
+    const result = this.serializePublicProduct(product, lang);
+    return metadata ? mergeCatalogueMetadata(result, metadata) : result;
   }
 
   async upsertMasterPartCandidate(

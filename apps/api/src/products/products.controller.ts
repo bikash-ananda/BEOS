@@ -20,6 +20,7 @@ import {
   SetProductActiveDto,
 } from './dto/product.dto';
 import { ProductsService } from './products.service';
+import { CatalogueSyncService } from './catalogue-sync.service';
 import {
   AttachProductDocumentDto,
   UpdateProductDocumentDto,
@@ -38,6 +39,7 @@ export class ProductsController {
   constructor(
     private readonly products: ProductsService,
     private readonly documents: ProductDocumentsService,
+    private readonly catalogueSync?: CatalogueSyncService,
   ) {}
 
   @Get()
@@ -123,13 +125,21 @@ export class ProductsController {
 
   @Patch(':id/active')
   @RequirePermissions(PERMISSION_KEYS.productsCatalogueManage)
-  setActive(
+  async setActive(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
     @Body() input: SetProductActiveDto,
     @Req() request: Request,
   ) {
-    return this.products.setActive(user, id, input.isActive, request.ip);
+    const result = await this.products.setActive(
+      user,
+      id,
+      input.isActive,
+      request.ip,
+    );
+    if (!input.isActive)
+      await this.catalogueSync?.unpublishIfTracked(user, id, request.ip);
+    return result;
   }
 
   @Post(':id/publish')
@@ -144,12 +154,19 @@ export class ProductsController {
 
   @Post(':id/unpublish')
   @RequirePermissions(PERMISSION_KEYS.productsCatalogueManage)
-  unpublish(
+  async unpublish(
     @CurrentUser() user: AuthenticatedUser,
     @Param('id') id: string,
     @Req() request: Request,
   ) {
-    return this.products.setPublished(user, id, false, request.ip);
+    const result = await this.products.setPublished(
+      user,
+      id,
+      false,
+      request.ip,
+    );
+    await this.catalogueSync?.unpublishIfTracked(user, id, request.ip);
+    return result;
   }
 
   @Get(':id/documents')

@@ -53,12 +53,13 @@ export default function Storefront({ lang }: { lang: string }) {
   const t = (en: string, np: string) => (ne ? np : en);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [page, setPage] = useState(1);
   const { addItem, addCheckoutItem } = useQuoteCart();
   const deferredSearch = useDeferredValue(search);
   const catalogue = useQuery({
-    queryKey: ["public-catalogue", lang, deferredSearch, category],
+    queryKey: ["public-catalogue", lang, deferredSearch, category, page],
     queryFn: () => {
-      const params = new URLSearchParams({ page: "1", limit: "48", lang: ne ? "ne" : "en" });
+      const params = new URLSearchParams({ page: String(page), limit: "48", lang: ne ? "ne" : "en" });
       if (deferredSearch.trim()) params.set("search", deferredSearch.trim());
       if (category) params.set("category", category);
       return apiFetch<StoreProductPage>(`/catalogue/products?${params.toString()}`);
@@ -98,9 +99,9 @@ export default function Storefront({ lang }: { lang: string }) {
         <header className="store-catalogue-heading">
           <div><p className="store-eyebrow">{t("OUR CATALOGUE", "हाम्रो क्याटलग")}</p><h2>{t("Find the right component", "आवश्यक कम्पोनेन्ट खोज्नुहोस्")}</h2><p>{t("Browse products available from MITRA Electronics.", "मित्रा इलेक्ट्रोनिक्समा उपलब्ध उत्पादनहरू खोज्नुहोस्।")}</p></div>
           <div className="store-filters">
-            <label className="store-search"><Search size={18} /><span className="sr-only">{t("Search products", "उत्पादन खोज्नुहोस्")}</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search products, brands or models", "उत्पादन, ब्रान्ड वा मोडेल खोज्नुहोस्")} /></label>
+            <label className="store-search"><Search size={18} /><span className="sr-only">{t("Search products", "उत्पादन खोज्नुहोस्")}</span><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t("Search products, brands or models", "उत्पादन, ब्रान्ड वा मोडेल खोज्नुहोस्")} /></label>
             <label className="sr-only" htmlFor="store-category">{t("Filter category", "वर्ग छान्नुहोस्")}</label>
-            <select id="store-category" value={category} onChange={(event) => setCategory(event.target.value)}><option value="">{t("All categories", "सबै वर्ग")}</option>{categories.map((item) => <option key={item}>{item}</option>)}</select>
+            <select id="store-category" value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }}><option value="">{t("All categories", "सबै वर्ग")}</option>{categories.map((item) => <option key={item}>{item}</option>)}</select>
           </div>
         </header>
 
@@ -139,9 +140,16 @@ export default function Storefront({ lang }: { lang: string }) {
                 </article>
               ))}
             </div>
-            <p className="store-results-count">{t(`Showing ${catalogue.data.items.length} of ${catalogue.data.total} published products`, `${catalogue.data.items.length} मध्ये ${catalogue.data.total} प्रकाशित उत्पादन देखाइँदैछ`)}</p>
+            <p className="store-results-count">{t(`Showing ${(page - 1) * catalogue.data.limit + 1}–${(page - 1) * catalogue.data.limit + catalogue.data.items.length} of ${catalogue.data.total} published products`, `${(page - 1) * catalogue.data.limit + 1}–${(page - 1) * catalogue.data.limit + catalogue.data.items.length} मध्ये ${catalogue.data.total} प्रकाशित उत्पादन देखाइँदैछ`)}</p>
+            {catalogue.data.total > catalogue.data.limit && (
+              <nav className="store-pagination" aria-label={t("Product pages", "उत्पादन पृष्ठहरू")}>
+                <button type="button" disabled={page <= 1 || catalogue.isFetching} onClick={() => setPage((value) => Math.max(1, value - 1))}>{t("Previous", "अघिल्लो")}</button>
+                <span>{t(`Page ${page} of ${Math.ceil(catalogue.data.total / catalogue.data.limit)}`, `पृष्ठ ${page} / ${Math.ceil(catalogue.data.total / catalogue.data.limit)}`)}</span>
+                <button type="button" disabled={page >= Math.ceil(catalogue.data.total / catalogue.data.limit) || catalogue.isFetching} onClick={() => setPage((value) => value + 1)}>{t("Next", "अर्को")}</button>
+              </nav>
+            )}
           </>
-        ) : <div className="store-state"><Package size={28} /><p>{t("No published products match this search yet.", "यो खोजसँग मिल्ने प्रकाशित उत्पादन हाल उपलब्ध छैन।")}</p><button type="button" onClick={() => { setSearch(""); setCategory(""); }}>{t("Clear filters", "फिल्टर हटाउनुहोस्")}</button></div>}
+        ) : <div className="store-state"><Package size={28} /><p>{t("No published products match this search yet.", "यो खोजसँग मिल्ने प्रकाशित उत्पादन हाल उपलब्ध छैन।")}</p><button type="button" onClick={() => { setSearch(""); setCategory(""); setPage(1); }}>{t("Clear filters", "फिल्टर हटाउनुहोस्")}</button></div>}
       </section>
       <section className="store-bulk-cta"><div><p className="store-eyebrow">{t("PROJECTS & BULK ORDERS", "परियोजना तथा थोक अर्डर")}</p><h2>{t("Need a custom configuration or a larger quantity?", "विशेष कन्फिगरेसन वा धेरै परिमाण चाहिन्छ?")}</h2><p>{t("Talk to our engineering and sales team about project supply, custom devices and technical requirements.", "परियोजना आपूर्ति, कस्टम उपकरण र प्राविधिक आवश्यकताबारे हाम्रो इन्जिनियरिङ तथा बिक्री टोलीसँग कुरा गर्नुहोस्।")}</p></div><Link href={`/${lang}/contact`}>{t("Send an enquiry", "सोधपुछ पठाउनुहोस्")} <ArrowRight size={17} /></Link></section>
     </section>

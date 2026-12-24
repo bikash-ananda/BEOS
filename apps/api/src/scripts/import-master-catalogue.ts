@@ -34,7 +34,9 @@ function clean(value: unknown): string | undefined {
     typeof value !== 'number' &&
     typeof value !== 'boolean'
   ) {
-    throw new Error('Catalogue cells must contain scalar text or numeric values');
+    throw new Error(
+      'Catalogue cells must contain scalar text or numeric values',
+    );
   }
   const result = String(value).trim();
   return result.length ? result : undefined;
@@ -49,7 +51,10 @@ function pick(row: CatalogueRow, ...keys: string[]) {
 }
 
 function normalized(value: string) {
-  return value.normalize('NFKC').toUpperCase().replace(/[\s\u200B-\u200D]+/g, '');
+  return value
+    .normalize('NFKC')
+    .toUpperCase()
+    .replace(/[\s\u200B-\u200D]+/g, '');
 }
 
 function httpsUrl(value: string | undefined, field: string, row: number) {
@@ -90,7 +95,14 @@ function parseRow(raw: CatalogueRow, rowNumber: number): Candidate {
   const category = pick(raw, 'category');
   const sourceProvider = pick(raw, 'sourceProvider', 'source_provider');
   const sourceUrl = pick(raw, 'sourceUrl', 'source_url');
-  if (!manufacturer || !mpn || !name || !category || !sourceProvider || !sourceUrl) {
+  if (
+    !manufacturer ||
+    !mpn ||
+    !name ||
+    !category ||
+    !sourceProvider ||
+    !sourceUrl
+  ) {
     throw new Error(
       `Row ${rowNumber}: manufacturer, mpn, name, category, sourceProvider and sourceUrl are required`,
     );
@@ -104,7 +116,9 @@ function parseRow(raw: CatalogueRow, rowNumber: number): Candidate {
 
   const suppliedLicence = pick(raw, 'licenceStatus', 'licence_status');
   const licenceStatus = suppliedLicence || 'UNKNOWN';
-  if (!['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(licenceStatus)) {
+  if (
+    !['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(licenceStatus)
+  ) {
     throw new Error(`Row ${rowNumber}: invalid licenceStatus`);
   }
 
@@ -155,10 +169,14 @@ async function main() {
   const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
   const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (apply && (!supabaseUrl || !serviceRoleKey)) {
-    throw new Error('Applying imports requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY');
+    throw new Error(
+      'Applying imports requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY',
+    );
   }
   if (apply && !supabaseOnly && !process.env.DATABASE_URL) {
-    throw new Error('Mirroring to the BEOS review queue requires DATABASE_URL; use --supabase-only to skip it');
+    throw new Error(
+      'Mirroring to the BEOS review queue requires DATABASE_URL; use --supabase-only to skip it',
+    );
   }
 
   const workbook = XLSX.read(await readFile(resolve(file)), {
@@ -178,7 +196,9 @@ async function main() {
     const candidate = parseRow(row, index + 2);
     const key = `${candidate.manufacturer_normalized}:${candidate.mpn_normalized}`;
     if (seen.has(key)) {
-      throw new Error(`Row ${index + 2}: duplicate manufacturer + MPN in this file`);
+      throw new Error(
+        `Row ${index + 2}: duplicate manufacturer + MPN in this file`,
+      );
     }
     seen.add(key);
     return candidate;
@@ -188,7 +208,9 @@ async function main() {
     `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}; Supabase-only: ${supabaseOnly}.\\n`,
   );
   if (!apply) {
-    process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\\n');
+    process.stdout.write(
+      'No API requests were sent. Add --apply to import pending review candidates.\\n',
+    );
     return;
   }
 
@@ -247,7 +269,8 @@ async function main() {
                 productType: candidate.product_type,
                 imageUrl: candidate.image_url,
                 datasheetUrl: candidate.datasheet_url,
-                specifications: candidate.specifications as Prisma.InputJsonObject,
+                specifications: candidate.specifications as
+                  Prisma.InputJsonObject,
                 sourceProvider: candidate.source_provider,
                 sourceRecordId: candidate.source_record_id,
                 sourceUrl: candidate.source_url,
@@ -293,6 +316,8 @@ async function main() {
 }
 
 main().catch((error: unknown) => {
-  process.stderr.write(`${error instanceof Error ? error.message : String(error)}\\n`);
+  process.stderr.write(
+    `${error instanceof Error ? error.message : String(error)}\\n`,
+  );
   process.exitCode = 1;
 });

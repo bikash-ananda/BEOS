@@ -69,6 +69,11 @@
 		redir https://admin.mitrasolution.com.np{uri} 302
 	}
 
+	@corporateStore path /en/store /en/store/* /ne/store /ne/store/*
+	handle @corporateStore {
+		redir https://shop.mitrasolution.com.np{uri} 301
+	}
+
 	handle /api/* {
 		reverse_proxy api:3001
 	}

@@ -37,7 +37,9 @@ function clean(value: unknown): string | undefined {
     typeof value !== 'number' &&
     typeof value !== 'boolean'
   ) {
-    throw new Error('Catalogue cells must contain scalar text or numeric values');
+    throw new Error(
+      'Catalogue cells must contain scalar text or numeric values',
+    );
   }
   const result = String(value).trim();
   return result.length ? result : undefined;
@@ -161,12 +163,8 @@ async function main() {
 
   let imported = 0;
   for (const candidate of candidates) {
-    const manufacturerNormalized = candidate.manufacturer
-      .toUpperCase()
-      .replace(/\s+/g, '');
-    const mpnNormalized = candidate.mpn
-      .toUpperCase()
-      .replace(/\s+/g, '');
+    const manufacturerNormalized = candidate.manufacturer.toUpperCase().replace(/\s+/g, '');
+    const mpnNormalized = candidate.mpn.toUpperCase().replace(/\s+/g, '');
     const record = {
       manufacturer: candidate.manufacturer,
       manufacturer_normalized: manufacturerNormalized,

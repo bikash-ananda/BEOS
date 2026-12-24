@@ -163,121 +163,123 @@ async function main() {
   }
 
   if (!process.env.DATABASE_URL) {
-    throw new Error('Applying imports requires DATABASE_URL to sync the staff review queue');
+    throw new Error(
+      'Applying imports requires DATABASE_URL to sync the staff review queue',
+    );
   }
   const prisma = new PrismaClient();
   let imported = 0;
   let mirrored = 0;
   try {
     for (const candidate of candidates) {
-    const manufacturerNormalized = candidate.manufacturer
-      .toUpperCase()
-      .replace(/\s+/g, '');
-    const mpnNormalized = candidate.mpn
-      .toUpperCase()
-      .replace(/\s+/g, '');
-    const record = {
-      manufacturer: candidate.manufacturer,
-      manufacturer_normalized: manufacturerNormalized,
-      brand: candidate.brand ?? null,
-      mpn: candidate.mpn,
-      mpn_normalized: mpnNormalized,
-      model: candidate.model ?? null,
-      name: candidate.name,
-      description: candidate.description ?? null,
-      category: candidate.category,
-      product_type: candidate.productType ?? 'Component',
-      image_url: candidate.imageUrl,
-      datasheet_url: candidate.datasheetUrl ?? null,
-      specifications: candidate.specifications ?? {},
-      source_provider: candidate.sourceProvider,
-      source_record_id: candidate.sourceRecordId ?? null,
-      source_url: candidate.sourceUrl,
-      licence_status: candidate.licenceStatus,
-      review_status: 'PENDING',
-    };
-    const response = await fetch(
-      `${supabaseUrl}/rest/v1/mitra_catalogue_candidates?on_conflict=manufacturer_normalized,mpn_normalized`,
-      {
-        method: 'POST',
-        headers: {
-          apikey: serviceRoleKey!,
-          authorization: `Bearer ${serviceRoleKey!}`,
-          'content-type': 'application/json',
-          prefer: 'resolution=ignore-duplicates,return=minimal',
+      const manufacturerNormalized = candidate.manufacturer
+        .toUpperCase()
+        .replace(/\s+/g, '');
+      const mpnNormalized = candidate.mpn
+        .toUpperCase()
+        .replace(/\s+/g, '');
+      const record = {
+        manufacturer: candidate.manufacturer,
+        manufacturer_normalized: manufacturerNormalized,
+        brand: candidate.brand ?? null,
+        mpn: candidate.mpn,
+        mpn_normalized: mpnNormalized,
+        model: candidate.model ?? null,
+        name: candidate.name,
+        description: candidate.description ?? null,
+        category: candidate.category,
+        product_type: candidate.productType ?? 'Component',
+        image_url: candidate.imageUrl,
+        datasheet_url: candidate.datasheetUrl ?? null,
+        specifications: candidate.specifications ?? {},
+        source_provider: candidate.sourceProvider,
+        source_record_id: candidate.sourceRecordId ?? null,
+        source_url: candidate.sourceUrl,
+        licence_status: candidate.licenceStatus,
+        review_status: 'PENDING',
+      };
+      const response = await fetch(
+        `${supabaseUrl}/rest/v1/mitra_catalogue_candidates?on_conflict=manufacturer_normalized,mpn_normalized`,
+        {
+          method: 'POST',
+          headers: {
+            apikey: serviceRoleKey!,
+            authorization: `Bearer ${serviceRoleKey!}`,
+            'content-type': 'application/json',
+            prefer: 'resolution=ignore-duplicates,return=minimal',
+          },
+          body: JSON.stringify(record),
         },
-        body: JSON.stringify(record),
-      },
-    );
-    if (!response.ok) {
-      const detail = await response.text();
-      throw new Error(
-        `Import stopped after ${imported}/${candidates.length}; API returned ${response.status}: ${detail.slice(0, 500)}`,
       );
-    }
-    imported += 1;
-    const unique = {
-      manufacturerNormalized_mpnNormalized: {
-        manufacturerNormalized,
-        mpnNormalized,
-      },
-    };
-    const existing = await prisma.masterPartCandidate.findUnique({
-      where: unique,
-      select: { id: true, verificationStatus: true },
-    });
-    if (!existing) {
-      await prisma.masterPartCandidate.create({
-        data: {
-          manufacturer: candidate.manufacturer,
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(
+          `Import stopped after ${imported}/${candidates.length}; API returned ${response.status}: ${detail.slice(0, 500)}`,
+        );
+      }
+      imported += 1;
+      const unique = {
+        manufacturerNormalized_mpnNormalized: {
           manufacturerNormalized,
-          brand: candidate.brand ?? null,
-          mpn: candidate.mpn,
           mpnNormalized,
-          model: candidate.model ?? null,
-          name: candidate.name,
-          description: candidate.description ?? null,
-          category: candidate.category,
-          productType: candidate.productType ?? 'Component',
-          imageUrl: candidate.imageUrl,
-          datasheetUrl: candidate.datasheetUrl ?? null,
-          specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
-          sourceProvider: candidate.sourceProvider,
-          sourceRecordId: candidate.sourceRecordId ?? null,
-          sourceUrl: candidate.sourceUrl,
-          licenceStatus: candidate.licenceStatus ?? 'UNKNOWN',
-          verificationStatus: 'PENDING',
         },
+      };
+      const existing = await prisma.masterPartCandidate.findUnique({
+        where: unique,
+        select: { id: true, verificationStatus: true },
       });
-      mirrored += 1;
-    } else if (existing.verificationStatus === 'PENDING') {
-      await prisma.masterPartCandidate.update({
-        where: { id: existing.id },
-        data: {
-          brand: candidate.brand ?? null,
-          model: candidate.model ?? null,
-          name: candidate.name,
-          description: candidate.description ?? null,
-          category: candidate.category,
-          productType: candidate.productType ?? 'Component',
-          imageUrl: candidate.imageUrl,
-          datasheetUrl: candidate.datasheetUrl ?? null,
-          specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
-          sourceProvider: candidate.sourceProvider,
-          sourceRecordId: candidate.sourceRecordId ?? null,
-          sourceUrl: candidate.sourceUrl,
-          licenceStatus: candidate.licenceStatus ?? 'UNKNOWN',
-        },
-      });
-      mirrored += 1;
+      if (!existing) {
+        await prisma.masterPartCandidate.create({
+          data: {
+            manufacturer: candidate.manufacturer,
+            manufacturerNormalized,
+            brand: candidate.brand ?? null,
+            mpn: candidate.mpn,
+            mpnNormalized,
+            model: candidate.model ?? null,
+            name: candidate.name,
+            description: candidate.description ?? null,
+            category: candidate.category,
+            productType: candidate.productType ?? 'Component',
+            imageUrl: candidate.imageUrl,
+            datasheetUrl: candidate.datasheetUrl ?? null,
+            specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
+            sourceProvider: candidate.sourceProvider,
+            sourceRecordId: candidate.sourceRecordId ?? null,
+            sourceUrl: candidate.sourceUrl,
+            licenceStatus: candidate.licenceStatus ?? 'UNKNOWN',
+            verificationStatus: 'PENDING',
+          },
+        });
+        mirrored += 1;
+      } else if (existing.verificationStatus === 'PENDING') {
+        await prisma.masterPartCandidate.update({
+          where: { id: existing.id },
+          data: {
+            brand: candidate.brand ?? null,
+            model: candidate.model ?? null,
+            name: candidate.name,
+            description: candidate.description ?? null,
+            category: candidate.category,
+            productType: candidate.productType ?? 'Component',
+            imageUrl: candidate.imageUrl,
+            datasheetUrl: candidate.datasheetUrl ?? null,
+            specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
+            sourceProvider: candidate.sourceProvider,
+            sourceRecordId: candidate.sourceRecordId ?? null,
+            sourceUrl: candidate.sourceUrl,
+            licenceStatus: candidate.licenceStatus ?? 'UNKNOWN',
+          },
+        });
+        mirrored += 1;
+      }
+      if (imported % 25 === 0 || imported === candidates.length) {
+        process.stdout.write(
+          `Imported ${imported}/${candidates.length} pending candidates\n`,
+        );
+      }
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
     }
-    if (imported % 25 === 0 || imported === candidates.length) {
-      process.stdout.write(
-        `Imported ${imported}/${candidates.length} pending candidates\n`,
-      );
-    }
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
-  }
     process.stdout.write(
       `Completed: ${imported} candidates stored in Supabase; ${mirrored} pending records mirrored to the staff review queue. Existing VERIFIED, REJECTED and LINKED decisions were preserved. Nothing was auto-published.\n`,
     );

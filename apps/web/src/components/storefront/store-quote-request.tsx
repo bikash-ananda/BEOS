@@ -82,7 +82,7 @@ export default function StoreQuoteRequest({ lang }: { lang: string }) {
         <section className="store-state store-quote-success" role="status">
           <Send size={32} />
           <h2>{t("Quotation request received", "मूल्य प्रस्ताव अनुरोध प्राप्त भयो")}</h2>
-          <p>{t("Your request has been sent to Bikash Engineering. Our team will contact you using the details provided.", "तपाईंको अनुरोध बिकाश इन्जिनियरिङमा पठाइएको छ। दिइएको सम्पर्क विवरणमार्फत हाम्रो टोलीले सम्पर्क गर्नेछ।")}</p>
+          <p>{t("Your request has been sent to MITRA Electronics. Our team will contact you using the details provided.", "तपाईंको अनुरोध मित्रा इलेक्ट्रोनिक्समा पठाइएको छ। दिइएको सम्पर्क विवरणमार्फत हाम्रो टोलीले सम्पर्क गर्नेछ।")}</p>
           <Link className="store-enquiry-button" href={`/${lang}/store`}>{t("Continue shopping", "किनमेल जारी राख्नुहोस्")} <ArrowRight size={17} /></Link>
         </section>
       ) : items.length === 0 ? (

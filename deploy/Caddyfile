@@ -23,8 +23,17 @@
 			reverse_proxy api:3001
 		}
 
-		@shopStatic path /robots.txt /sitemap.xml
-		rewrite @shopStatic /shop{uri}
+		handle /sitemap.xml {
+			reverse_proxy api:3001 {
+				rewrite /api/v1/catalogue/sitemap.xml
+			}
+		}
+
+		handle /robots.txt {
+			rewrite * /shop/robots.txt
+			root * /srv
+			file_server
+		}
 
 		@shopLanguage path_regexp shopLanguage ^/(en|ne)(/.*)?$
 		rewrite @shopLanguage /shop{uri}

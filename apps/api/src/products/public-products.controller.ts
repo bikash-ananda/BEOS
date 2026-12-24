@@ -26,6 +26,11 @@ export class PublicProductsController {
     return this.products.publicList(query);
   }
 
+  @Get('categories')
+  categories(@Query() query: ProductListQueryDto) {
+    return this.products.publicCategories(query.lang ?? 'en');
+  }
+
   @Get('sitemap.xml')
   async sitemap(@Res({ passthrough: true }) response: Response) {
     const products = await this.products.publicSitemap();

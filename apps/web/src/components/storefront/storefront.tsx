@@ -53,19 +53,26 @@ export default function Storefront({ lang }: { lang: string }) {
   const t = (en: string, np: string) => (ne ? np : en);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [sort, setSort] = useState<"recent" | "name_asc" | "name_desc">("recent");
   const [page, setPage] = useState(1);
   const { addItem, addCheckoutItem } = useQuoteCart();
   const deferredSearch = useDeferredValue(search);
   const catalogue = useQuery({
-    queryKey: ["public-catalogue", lang, deferredSearch, category, page],
+    queryKey: ["public-catalogue", lang, deferredSearch, category, sort, page],
     queryFn: () => {
       const params = new URLSearchParams({ page: String(page), limit: "48", lang: ne ? "ne" : "en" });
       if (deferredSearch.trim()) params.set("search", deferredSearch.trim());
       if (category) params.set("category", category);
+      params.set("sort", sort);
       return apiFetch<StoreProductPage>(`/catalogue/products?${params.toString()}`);
     },
   });
-  const categories = Array.from(new Set(catalogue.data?.items.map((item) => item.category) ?? [])).sort();
+  const categoryList = useQuery({
+    queryKey: ["public-catalogue-categories", lang],
+    queryFn: () => apiFetch<string[]>(`/catalogue/products/categories?lang=${ne ? "ne" : "en"}`),
+    staleTime: 60_000,
+  });
+  const categories = categoryList.data ?? [];
   const stockLabel = (product: StoreProduct) => {
     if (product.stockStatus === "not_stocked") return t("Available on request", "उपलब्धताका लागि सम्पर्क गर्नुहोस्");
     if (product.stockStatus === "out_of_stock") return t("Out of stock", "स्टकमा छैन");
@@ -102,6 +109,12 @@ export default function Storefront({ lang }: { lang: string }) {
             <label className="store-search"><Search size={18} /><span className="sr-only">{t("Search products", "उत्पादन खोज्नुहोस्")}</span><input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder={t("Search products, brands or models", "उत्पादन, ब्रान्ड वा मोडेल खोज्नुहोस्")} /></label>
             <label className="sr-only" htmlFor="store-category">{t("Filter category", "वर्ग छान्नुहोस्")}</label>
             <select id="store-category" value={category} onChange={(event) => { setCategory(event.target.value); setPage(1); }}><option value="">{t("All categories", "सबै वर्ग")}</option>{categories.map((item) => <option key={item}>{item}</option>)}</select>
+            <label className="sr-only" htmlFor="store-sort">{t("Sort products", "उत्पादन क्रम मिलाउनुहोस्")}</label>
+            <select id="store-sort" value={sort} onChange={(event) => { setSort(event.target.value as typeof sort); setPage(1); }}>
+              <option value="recent">{t("Recently updated", "भर्खर अद्यावधिक")}</option>
+              <option value="name_asc">{t("Name A–Z", "नाम आरोही")}</option>
+              <option value="name_desc">{t("Name Z–A", "नाम अवरोही")}</option>
+            </select>
           </div>
         </header>
 

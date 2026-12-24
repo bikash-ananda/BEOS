@@ -9,7 +9,7 @@ import type { AuthenticatedUser } from '../auth/auth-user';
 import { AuditService } from '../audit/audit.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { validateProductSpecifications } from './product-specifications';
-import { publicProductSearch } from './public-product-search';
+import { localizedPublicCategories, publicProductOrder, publicProductSearch } from './public-product-search';
 import {
   ReviewMasterPartCandidateDto,
   UpsertMasterPartCandidateDto,
@@ -350,7 +350,7 @@ export class ProductsService {
           },
           updatedAt: true,
         },
-        orderBy: { updatedAt: 'desc' },
+        orderBy: publicProductOrder(query.sort),
         skip: (query.page - 1) * query.limit,
         take: query.limit,
       }),
@@ -398,6 +398,14 @@ export class ProductsService {
       select: { slug: true, updatedAt: true },
       orderBy: { slug: 'asc' },
     });
+  }
+
+  async publicCategories(lang: 'en' | 'ne' = 'en') {
+    const rows = await this.prisma.product.groupBy({
+      by: ['category', 'categoryNe'],
+      where: { isActive: true, isPublished: true },
+    });
+    return localizedPublicCategories(rows, lang);
   }
 
   async publicGet(slug: string, lang: 'en' | 'ne' = 'en') {

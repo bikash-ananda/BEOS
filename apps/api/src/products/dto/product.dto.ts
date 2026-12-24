@@ -306,6 +306,10 @@ export class SetProductActiveDto {
 
 export class ProductListQueryDto {
   @IsOptional()
+  @IsIn(['recent', 'name_asc', 'name_desc'])
+  sort?: 'recent' | 'name_asc' | 'name_desc';
+
+  @IsOptional()
   @IsIn(['en', 'ne'])
   lang?: 'en' | 'ne';
 

@@ -24,9 +24,8 @@
 		}
 
 		handle /sitemap.xml {
-			reverse_proxy api:3001 {
-				rewrite /api/v1/catalogue/sitemap.xml
-			}
+			rewrite * /api/v1/catalogue/sitemap.xml
+			reverse_proxy api:3001
 		}
 
 		handle /robots.txt {

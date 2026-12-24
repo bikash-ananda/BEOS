@@ -41,12 +41,13 @@ Do not invent a price, availability, specification, product image, manufacturer 
 
 ## Storage boundary
 
-- Product images and public catalogue assets must not be uploaded to the BEOS VPS.
-- Use an approved external object store/CDN (for example, a MITRA-controlled Supabase Storage bucket) for MITRA-owned product imagery, with public read-only access and private write credentials.
-- Official manufacturer-hosted images may be linked directly only where terms and hotlinking permit it.
-- Keep only HTTPS URLs, provenance and product metadata in the BEOS application database. Never mirror image bytes to the VPS.
-- Keep authentication, credentials, customer/private records, orders and internal operational records in the protected BEOS environment.
-- Never put Supabase service-role keys in the browser. Public catalogue access must use public read permissions or a server-side restricted key.
+- Public catalogue records (product names, descriptions, manufacturer/MPN, specifications, public price, datasheet links and publication state) belong in the dedicated Supabase catalogue database.
+- Product image binaries belong in the Supabase Storage bucket `mitra-product-images`, not on the BEOS VPS.
+- The BEOS VPS retains authentication, account/security data, private customer/order records, inventory movements and operational audit data. It may keep only the minimum product mapping/stock/order references needed by existing business workflows.
+- Official manufacturer-hosted images may be linked directly only where terms and hotlinking permit it. MITRA-owned/authorized imagery should be stored in Supabase Storage.
+- Never mirror product image bytes or public product descriptions into the VPS catalogue database.
+- Never put Supabase service-role keys in the browser or commit them to Git. Candidate imports and catalogue writes use a protected server-side/controlled import environment. Public catalogue reads use the RLS-protected published-products policy.
+- Apply `supabase/migrations/202612240001_mitra_catalogue.sql` in the dedicated Supabase project before running the importer.
 
 ## Bulk import workflow
 
@@ -94,4 +95,4 @@ Track counts separately:
 - Published products with verified price.
 - Published products with current stock status.
 
-The public 1,000+ target is achieved only when at least 1,000 distinct records are verified, linked, priced, imaged and published. Pending candidates do not count toward the public total.
+The public 1,000+ target is achieved only when at least 1,000 distinct records are verified, priced, imaged and published in Supabase. Pending candidates do not count toward the public total.

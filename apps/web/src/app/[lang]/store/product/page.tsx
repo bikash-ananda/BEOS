@@ -9,11 +9,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return lang === "ne"
     ? {
         title: "उत्पादन विवरण",
-        description: "बिकाश इन्जिनियरिङका उत्पादन विशिष्टता, वारेन्टी र सोधपुछ जानकारी।",
+        description: "मित्रा इलेक्ट्रोनिक्सका उत्पादन विशिष्टता, वारेन्टी र सोधपुछ जानकारी।",
       }
     : {
         title: "Product details",
-        description: "Product specifications, warranty and enquiry information from Bikash Engineering.",
+        description: "Product specifications, warranty and enquiry information from MITRA Electronics.",
       };
 }
 

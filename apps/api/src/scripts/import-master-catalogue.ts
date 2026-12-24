@@ -49,7 +49,7 @@ function pick(row: CatalogueRow, ...keys: string[]) {
 }
 
 function normalized(value: string) {
-  return value.normalize('NFKC').toUpperCase().replace(/[\\s\\u200B-\\u200D]+/g, '');
+  return value.normalize('NFKC').toUpperCase().replace(/[\s\u200B-\u200D]+/g, '');
 }
 
 function httpsUrl(value: string | undefined, field: string, row: number) {

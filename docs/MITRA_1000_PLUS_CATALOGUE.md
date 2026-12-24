@@ -52,7 +52,7 @@ Do not invent a price, availability, specification, product image, manufacturer 
 
 ## Bulk import workflow
 
-The CSV/XLSX importer stores product candidate details in Supabase `mitra_catalogue_candidates` as **PENDING**. Product descriptions, specifications and image URLs from the import file are therefore not written to the BEOS VPS database. It does not create live products, set prices, verify image rights or publish them.
+The CSV/XLSX importer stores source candidates in Supabase `mitra_catalogue_candidates` and mirrors them into the existing BEOS `MasterPartCandidate` review queue. This makes imported records visible in the staff Manufacturer Master Library while keeping the Supabase catalogue as the external-source archive. It does not create live products, set prices, verify image rights or publish them.
 
 1. Prepare a CSV or XLSX using `docs/catalogue/mitra-components-import-template.csv`.
 2. Keep the header names exactly as shown. `specificationsJson` must be a JSON object in one cell.
@@ -73,11 +73,11 @@ The CSV/XLSX importer stores product candidate details in Supabase `mitra_catalo
 
    Run this from a trusted machine or controlled secret environment. Do not paste the service-role key into chat, commit it, or put it in frontend build variables.
 
-6. Review pending candidates in Supabase. Verify manufacturer, MPN, specifications, image rights and source. Reject bad/duplicate records.
+6. Review mirrored pending candidates in Admin → Products → Manufacturer master library. Verify manufacturer, MPN, specifications, image rights and source. Reject bad/duplicate records. Supabase remains the source-candidate archive; the BEOS review queue is the staff workflow.
 7. Move verified records into `mitra_catalogue_products`. Authorized catalogue staff must enter the actual public selling price, currency, approved image source and verified stock status.
 8. Set `is_published=true` only after product, image/source, price and technical data checks pass. The storefront must read only the RLS-protected published catalogue.
 
-The importer stops on the first API error and reports how many candidates were accepted. Re-running upserts by normalized manufacturer and MPN in Supabase. Keep candidate rows protected by RLS with no anonymous/authenticated write policies; only the service-role key may write. Import in manageable batches (100–250 records) and inspect results between batches.
+The importer stops on the first API error and reports how many candidates were accepted. Re-running is idempotent by normalized manufacturer and MPN. Existing VERIFIED, REJECTED and LINKED staff decisions are preserved; only PENDING staff records are refreshed. Supabase candidate rows remain protected by RLS with no anonymous/authenticated row policies; only the service-role key may write. Import in manageable batches (100–250 records) and inspect results between batches.
 
 ## Data-source integration candidates
 
@@ -99,7 +99,7 @@ Distributor availability and pricing are supplier-specific reference data, not M
 
 ## Public shop integration still required
 
-The Supabase schema and importer are the catalogue data foundation. The current storefront still uses the existing BEOS public-products API. Before public products are switched to Supabase, implement and test:
+The Supabase schema and importer are the catalogue data foundation. The current storefront still uses the existing BEOS public-products API, and the BEOS Product + inventory records remain authoritative for checkout. Before public products are switched to a Supabase-backed read model, implement and test:
 - Supabase read-only client configuration using only the public anon key.
 - Published-product search, category filters, pagination and detail lookup.
 - Product ID mapping to BEOS order/stock records so cart and checkout continue to validate stock and price server-side.

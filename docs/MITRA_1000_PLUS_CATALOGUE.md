@@ -79,6 +79,30 @@ The CSV/XLSX importer stores source candidates in Supabase `mitra_catalogue_cand
 
 The importer stops on the first API error and reports how many candidates were accepted. Re-running is idempotent by normalized manufacturer and MPN. Existing VERIFIED, REJECTED and LINKED staff decisions are preserved; only PENDING staff records are refreshed. Supabase candidate rows remain protected by RLS with no anonymous/authenticated row policies; only the service-role key may write. Import in manageable batches (100–250 records) and inspect results between batches.
 
+## Digi-Key KiCad Library candidate batch (2026-12-24)
+
+The supplied `11files.zip` contains a `candidates.csv` with 1,073 rows, 1,073 distinct normalized manufacturer/MPN pairs, 131 manufacturer names and 15 categories. The archive also includes five SQL batches and an attribution notice.
+
+This is a **candidate identity dataset, not 1,073 verified products**. Its source snapshot is dated 2022-02-02. The supplied specifications JSON contains library family, footprint, Digi-Key part number, source lifecycle status and snapshot date; it does not contain the full electrical ratings needed for product publication. Approximately half of the rows have no datasheet URL. The CSV contains no product images or prices.
+
+The attribution notice identifies the extracted component identity data as CC BY-SA 4.0 from the Digi-Key KiCad Library at commit `d4bd68f42e6ccc474526811a853a03692e170b58`. Preserve the notice and share-alike licence when redistributing this derived dataset. The notice explicitly excludes linked datasheets and product pages from that licence. Do not treat a link or the dataset licence as permission to copy third-party images, datasheets or distributor descriptions.
+
+The importer accepts this archive's snake_case CSV headers and JSON `specifications` field, permits missing image URLs, and supports a Supabase-only candidate import. Run a dry validation first:
+
+```bash
+pnpm --filter api catalogue:import -- /path/to/candidates.csv
+```
+
+Then run from a trusted machine with the Supabase project URL and service-role key supplied through a protected environment (never commit or paste the key):
+
+```bash
+SUPABASE_URL=https://<project-ref>.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY='<service-role-key>' \
+pnpm --filter api catalogue:import -- /path/to/candidates.csv --apply --supabase-only
+```
+
+The Supabase-only mode writes candidates in batches of 100 and does not require the BEOS VPS database. Imported rows remain `PENDING`; they are not public products and do not count toward the 1,000 verified/published target. Do not bulk-promote them. Verify exact MPN, current manufacturer lifecycle, datasheet-backed electrical specifications, image rights and a real supplier/MITRA price before creating a published product.
+
 ## Data-source integration candidates
 
 Use manufacturer and authorized-distributor sources to build the first 1,000 records:

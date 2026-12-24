@@ -107,11 +107,11 @@ async function main() {
     );
   }
   const apply = process.argv.includes('--apply');
-  const apiUrl = process.env.BEOS_API_URL?.replace(/\/$/, '');
-  const token = process.env.BEOS_CATALOGUE_IMPORT_TOKEN;
-  if (apply && (!apiUrl || !token)) {
+  const supabaseUrl = process.env.SUPABASE_URL?.replace(/\/$/, '');
+  const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (apply && (!supabaseUrl || !serviceRoleKey)) {
     throw new Error(
-      'Applying imports requires BEOS_API_URL and BEOS_CATALOGUE_IMPORT_TOKEN',
+      'Applying imports requires SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY',
     );
   }
 
@@ -146,14 +146,41 @@ async function main() {
 
   let imported = 0;
   for (const candidate of candidates) {
-    const response = await fetch(`${apiUrl}/products/master-library`, {
-      method: 'POST',
-      headers: {
-        authorization: `Bearer ${token}`,
-        'content-type': 'application/json',
+    const manufacturerNormalized = candidate.manufacturer.toUpperCase().replace(/\s+/g, '');
+    const mpnNormalized = candidate.mpn.toUpperCase().replace(/\s+/g, '');
+    const record = {
+      manufacturer: candidate.manufacturer,
+      manufacturer_normalized: manufacturerNormalized,
+      brand: candidate.brand ?? null,
+      mpn: candidate.mpn,
+      mpn_normalized: mpnNormalized,
+      model: candidate.model ?? null,
+      name: candidate.name,
+      description: candidate.description ?? null,
+      category: candidate.category,
+      product_type: candidate.productType ?? 'Component',
+      image_url: candidate.imageUrl,
+      datasheet_url: candidate.datasheetUrl ?? null,
+      specifications: candidate.specifications ?? {},
+      source_provider: candidate.sourceProvider,
+      source_record_id: candidate.sourceRecordId ?? null,
+      source_url: candidate.sourceUrl,
+      licence_status: candidate.licenceStatus,
+      review_status: 'PENDING',
+    };
+    const response = await fetch(
+      `${supabaseUrl}/rest/v1/mitra_catalogue_candidates?on_conflict=manufacturer_normalized,mpn_normalized`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: serviceRoleKey!,
+          authorization: `Bearer ${serviceRoleKey!}`,
+          'content-type': 'application/json',
+          prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify(record),
       },
-      body: JSON.stringify(candidate),
-    });
+    );
     if (!response.ok) {
       const detail = await response.text();
       throw new Error(
@@ -167,7 +194,7 @@ async function main() {
     await new Promise((resolveDelay) => setTimeout(resolveDelay, 150));
   }
   process.stdout.write(
-    `Completed: ${imported} candidates submitted for review. None were auto-verified, linked or published.\n`,
+    `Completed: ${imported} candidates stored in Supabase for review. None were auto-verified or published.\n`,
   );
 }
 

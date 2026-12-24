@@ -75,9 +75,9 @@ export default function Storefront({ lang }: { lang: string }) {
     <section className="store-page">
       <div className="store-commerce-links"><StoreCheckoutCartLink lang={lang} /></div>\n      <div className="store-hero">
         <div className="store-hero-copy">
-          <p className="store-eyebrow">{t("BIKASH ENGINEERING · PRODUCT STORE", "मित्रा इलेक्ट्रोनिक्स · उत्पादन स्टोर")}</p>
+          <p className="store-eyebrow">{t("MITRA ELECTRONICS · OFFICIAL STORE", "मित्रा इलेक्ट्रोनिक्स · आधिकारिक स्टोर")}</p>
           <h1>{ne ? <>इन्जिनियरिङ कम्पोनेन्टहरू।<br /><span>वास्तविक प्रयोगका लागि तयार।</span></> : <>Engineering components.<br /><span>Built for real-world work.</span></>}</h1>
-          <p>{t("Explore electronic components, devices and engineering equipment selected and developed by Bikash Engineering.", "बिकाश इन्जिनियरिङद्वारा छनोट तथा विकास गरिएका इलेक्ट्रोनिक कम्पोनेन्ट, उपकरण र इन्जिनियरिङ सामग्री हेर्नुहोस्।")}</p>
+          <p>{t("Explore electronic components, devices and engineering equipment from MITRA Electronics.", "मित्रा इलेक्ट्रोनिक्सका कम्पोनेन्ट, उपकरण तथा इन्जिनियरिङ सामग्रीहरू हेर्नुहोस्।")}</p>
           <a className="store-hero-link" href="#store-catalogue">{t("Explore products", "उत्पादनहरू हेर्नुहोस्")} <ArrowRight size={17} /></a>
         </div>
         <div className="store-hero-art" aria-hidden="true">
@@ -96,7 +96,7 @@ export default function Storefront({ lang }: { lang: string }) {
 
       <section className="store-catalogue" id="store-catalogue">
         <header className="store-catalogue-heading">
-          <div><p className="store-eyebrow">{t("OUR CATALOGUE", "हाम्रो क्याटलग")}</p><h2>{t("Find the right component", "आवश्यक कम्पोनेन्ट खोज्नुहोस्")}</h2><p>{t("Browse products available from Bikash Engineering.", "बिकाश इन्जिनियरिङमा उपलब्ध उत्पादनहरू खोज्नुहोस्।")}</p></div>
+          <div><p className="store-eyebrow">{t("OUR CATALOGUE", "हाम्रो क्याटलग")}</p><h2>{t("Find the right component", "आवश्यक कम्पोनेन्ट खोज्नुहोस्")}</h2><p>{t("Browse products available from MITRA Electronics.", "मित्रा इलेक्ट्रोनिक्समा उपलब्ध उत्पादनहरू खोज्नुहोस्।")}</p></div>
           <div className="store-filters">
             <label className="store-search"><Search size={18} /><span className="sr-only">{t("Search products", "उत्पादन खोज्नुहोस्")}</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("Search products, brands or models", "उत्पादन, ब्रान्ड वा मोडेल खोज्नुहोस्")} /></label>
             <label className="sr-only" htmlFor="store-category">{t("Filter category", "वर्ग छान्नुहोस्")}</label>

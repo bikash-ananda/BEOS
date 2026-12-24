@@ -130,7 +130,7 @@ async function main() {
   const seen = new Set<string>();
   const candidates = rawRows.map((row, index) => {
     const candidate = parseRow(row, index + 2);
-    const key = `${candidate.manufacturer.toUpperCase().replace(/\s+/g, '')}:${candidate.mpn.toUpperCase().replace(/\\s+/g, '')}`;
+    const key = `${candidate.manufacturer.toUpperCase().replace(/\s+/g, '')}:${candidate.mpn.toUpperCase().replace(/\s+/g, '')}`;
     if (seen.has(key)) throw new Error(`Row ${index + 2}: duplicate manufacturer + MPN in this file`);
     seen.add(key);
     return candidate;
@@ -140,7 +140,7 @@ async function main() {
     `Validated ${candidates.length} unique manufacturer/MPN candidates. Mode: ${apply ? 'APPLY' : 'DRY RUN'}.\n`,
   );
   if (!apply) {
-    process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\\n');
+    process.stdout.write('No API requests were sent. Add --apply to import pending review candidates.\n');
     return;
   }
 

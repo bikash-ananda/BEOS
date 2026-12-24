@@ -292,7 +292,7 @@ async function main() {
                 imageUrl: candidate.image_url,
                 datasheetUrl: candidate.datasheet_url,
                 specifications:
-                candidate.specifications as Prisma.InputJsonObject,
+                  candidate.specifications as Prisma.InputJsonObject,
                 sourceProvider: candidate.source_provider,
                 sourceRecordId: candidate.source_record_id,
                 sourceUrl: candidate.source_url,

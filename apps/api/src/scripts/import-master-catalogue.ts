@@ -173,9 +173,11 @@ async function main() {
   try {
     for (const candidate of candidates) {
       const manufacturerNormalized = candidate.manufacturer
-        .toUpperCase().replace(/\s+/g, '');
+        .toUpperCase()
+        .replace(/\s+/g, '');
       const mpnNormalized = candidate.mpn
-        .toUpperCase().replace(/\s+/g, '');
+        .toUpperCase()
+        .replace(/\s+/g, '');
       const record = {
         manufacturer: candidate.manufacturer,
         manufacturer_normalized: manufacturerNormalized,
@@ -241,7 +243,8 @@ async function main() {
             productType: candidate.productType ?? 'Component',
             imageUrl: candidate.imageUrl,
             datasheetUrl: candidate.datasheetUrl ?? null,
-            specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
+            specifications: (candidate.specifications ??
+              {}) as Prisma.InputJsonObject,
             sourceProvider: candidate.sourceProvider,
             sourceRecordId: candidate.sourceRecordId ?? null,
             sourceUrl: candidate.sourceUrl,
@@ -262,7 +265,8 @@ async function main() {
             productType: candidate.productType ?? 'Component',
             imageUrl: candidate.imageUrl,
             datasheetUrl: candidate.datasheetUrl ?? null,
-            specifications: (candidate.specifications ?? {}) as Prisma.InputJsonObject,
+            specifications: (candidate.specifications ??
+              {}) as Prisma.InputJsonObject,
             sourceProvider: candidate.sourceProvider,
             sourceRecordId: candidate.sourceRecordId ?? null,
             sourceUrl: candidate.sourceUrl,

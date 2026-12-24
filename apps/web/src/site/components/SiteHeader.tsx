@@ -35,7 +35,7 @@ export default function SiteHeader({
         <Link
           href={home}
           className="s-logo"
-          aria-label="Mitra sign in"
+          aria-label="Mitra home"
           onClick={() => setOpen(false)}
         >
           <SiteLogo className="s-logo-mark" />
@@ -71,7 +71,6 @@ export default function SiteHeader({
             ))}
           </ul>
           <div className="s-nav-actions">
-            <a className="s-btn s-btn-light" href="https://admin.mitrasolution.com.np/login">Staff portal</a>
             <LanguageSwitcher lang={lang} label={labels.language} />
             <Link
               href={cta.href}

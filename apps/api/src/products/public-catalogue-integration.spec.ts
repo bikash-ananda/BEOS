@@ -155,7 +155,7 @@ describe('public catalogue integration', () => {
     });
     await expect(service.publicGet('unmapped')).resolves.toMatchObject({
       slug: 'unmapped',
-      stockStatus: 'out_of_stock',
+      stockStatus: 'not_stocked',
       unitPrice: null,
       verificationStatus: 'unverified',
     });

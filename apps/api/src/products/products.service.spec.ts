@@ -464,69 +464,83 @@ describe('ProductsService', () => {
     expect(updateArgs?.data.imageSourceVerifiedAt).toBeInstanceOf(Date);
   });
 
-  it('marks catalogue-only parts as availability-on-request, not out of stock', async () => {
-    const previous = {
-      enabled: process.env.MITRA_CATALOGUE_READ_ENABLED,
-      url: process.env.SUPABASE_URL,
-      key: process.env.SUPABASE_ANON_KEY,
-    };
-    process.env.MITRA_CATALOGUE_READ_ENABLED = 'true';
-    process.env.SUPABASE_URL = 'https://catalogue.example.test';
-    process.env.SUPABASE_ANON_KEY = 'test-anon-key';
-    const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
-      new Response(
-        JSON.stringify([
+  it(
+    'marks catalogue-only parts as availability-on-request, not out of stock',
+    async () => {
+      const previous = {
+        enabled: process.env.MITRA_CATALOGUE_READ_ENABLED,
+        url: process.env.SUPABASE_URL,
+        key: process.env.SUPABASE_ANON_KEY,
+      };
+      process.env.MITRA_CATALOGUE_READ_ENABLED = 'true';
+      process.env.SUPABASE_URL = 'https://catalogue.example.test';
+      process.env.SUPABASE_ANON_KEY = 'test-anon-key';
+      const fetchMock = jest.spyOn(global, 'fetch').mockResolvedValue(
+        new Response(
+          JSON.stringify([
+            {
+              id: 'catalogue-1',
+              beos_product_id: null,
+              slug: 'onsemi-test-part',
+              manufacturer: 'onsemi',
+              brand: 'onsemi',
+              mpn: 'TEST123',
+              model: null,
+              name: 'Test semiconductor',
+              description: 'Catalogue-only part',
+              category: 'Semiconductors',
+              product_type: 'Component',
+              image_url: null,
+              image_source_name: null,
+              image_licence_status: null,
+              datasheet_url: null,
+              specifications: { voltage: '5 V' },
+              unit_price: null,
+              currency: 'NPR',
+              stock_status: 'out_of_stock',
+              source_provider: 'Test source',
+              source_url: 'https://example.test/part',
+              updated_at: '2026-12-25T00:00:00.000Z',
+              verified_at: null,
+            },
+          ]),
           {
-            id: 'catalogue-1',
-            beos_product_id: null,
-            slug: 'onsemi-test-part',
-            manufacturer: 'onsemi',
-            brand: 'onsemi',
-            mpn: 'TEST123',
-            model: null,
-            name: 'Test semiconductor',
-            description: 'Catalogue-only part',
-            category: 'Semiconductors',
-            product_type: 'Component',
-            image_url: null,
-            image_source_name: null,
-            image_licence_status: null,
-            datasheet_url: null,
-            specifications: { voltage: '5 V' },
-            unit_price: null,
-            currency: 'NPR',
-            stock_status: 'out_of_stock',
-            source_provider: 'Test source',
-            source_url: 'https://example.test/part',
-            updated_at: '2026-12-25T00:00:00.000Z',
-            verified_at: null,
+            status: 200,
+            headers: { 'content-type': 'application/json' },
           },
-        ]),
-        { status: 200, headers: { 'content-type': 'application/json' } },
-      ),
-    );
-    try {
-      const service = new ProductsService(
-        { product: { findMany: jest.fn() } } as unknown as PrismaService,
-        {} as unknown as AuditService,
+        ),
       );
-      const result = await service.publicList({ page: 1, limit: 25 });
-      expect(result.total).toBe(1);
-      expect(result.items[0]).toMatchObject({
-        id: 'catalogue-1',
-        stockStatus: 'not_stocked',
-        unitPrice: null,
-        verificationStatus: 'unverified',
-      });
-    } finally {
-      fetchMock.mockRestore();
-      if (previous.enabled === undefined) delete process.env.MITRA_CATALOGUE_READ_ENABLED;
-      else process.env.MITRA_CATALOGUE_READ_ENABLED = previous.enabled;
-      if (previous.url === undefined) delete process.env.SUPABASE_URL;
-      else process.env.SUPABASE_URL = previous.url;
-      if (previous.key === undefined) delete process.env.SUPABASE_ANON_KEY;
-      else process.env.SUPABASE_ANON_KEY = previous.key;
-    }
-  });
-
+      try {
+        const service = new ProductsService(
+          { product: { findMany: jest.fn() } } as unknown as PrismaService,
+          {} as unknown as AuditService,
+        );
+        const result = await service.publicList({ page: 1, limit: 25 });
+        expect(result.total).toBe(1);
+        expect(result.items[0]).toMatchObject({
+          id: 'catalogue-1',
+          stockStatus: 'not_stocked',
+          unitPrice: null,
+          verificationStatus: 'unverified',
+        });
+      } finally {
+        fetchMock.mockRestore();
+        if (previous.enabled === undefined) {
+          delete process.env.MITRA_CATALOGUE_READ_ENABLED;
+        } else {
+          process.env.MITRA_CATALOGUE_READ_ENABLED = previous.enabled;
+        }
+        if (previous.url === undefined) {
+          delete process.env.SUPABASE_URL;
+        } else {
+          process.env.SUPABASE_URL = previous.url;
+        }
+        if (previous.key === undefined) {
+          delete process.env.SUPABASE_ANON_KEY;
+        } else {
+          process.env.SUPABASE_ANON_KEY = previous.key;
+        }
+      }
+    },
+  );
 });

@@ -145,7 +145,9 @@ function safeImageLicenceStatus(
   imageUrl: string | null,
   requestedStatus: string,
 ): string {
-  if (!imageUrl) return requestedStatus === 'APPROVED' ? 'UNKNOWN' : requestedStatus;
+  if (!imageUrl) {
+    return requestedStatus === 'APPROVED' ? 'UNKNOWN' : requestedStatus;
+  }
   if (requestedStatus === 'LINK_ONLY' || requestedStatus === 'RESTRICTED') {
     return requestedStatus;
   }
@@ -487,9 +489,7 @@ export class CatalogueUploadService {
             review_status: 'eq.PENDING',
           });
           const response = await fetch(
-            base +
-              '/rest/v1/mitra_catalogue_candidates?' +
-              params.toString(),
+            base + '/rest/v1/mitra_catalogue_candidates?' + params.toString(),
             {
               method: 'PATCH',
               headers: {

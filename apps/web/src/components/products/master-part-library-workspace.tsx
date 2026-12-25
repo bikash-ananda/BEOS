@@ -351,7 +351,11 @@ export default function MasterPartLibraryWorkspace() {
         <section className="master-part-card" aria-label="Bulk catalogue upload">
           <div className="master-part-content">
             <h2>Bulk product import</h2>
-            <p><a href="/templates/mitra-catalogue-template.csv" download>Download CSV template</a></p>
+            <p>
+              <a href="/templates/mitra-catalogue-template.csv" download>Download CSV template</a>
+              {' · '}
+              <a href="https://github.com/bikash-ananda/BEOS/blob/main/docs/MITRA_CATALOGUE_IMPORT_GUIDE.md" target="_blank" rel="noreferrer">Collection guide</a>
+            </p>
             <Button
               type="button"
               variant="secondary"
@@ -686,6 +690,7 @@ export default function MasterPartLibraryWorkspace() {
                             }
                           >
                             <option value="UNKNOWN">Unknown — do not publish image</option>
+                            <option value="REVIEW_REQUIRED">Review required — do not publish image</option>
                             <option value="LINK_ONLY">Link only</option>
                             <option value="APPROVED">Approved for reuse</option>
                             <option value="RESTRICTED">Restricted — do not publish</option>

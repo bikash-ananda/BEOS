@@ -153,10 +153,41 @@ export default function MasterPartLibraryWorkspace() {
   const uploadCatalogue = useMutation({
     mutationFn: async () => {
       if (!catalogueFile) throw new Error('Choose a CSV or XLSX file first');
-      const body = new FormData(); body.append('file', catalogueFile);
-      return apiFetch<{ rows: number; inserted: number; duplicatesSkipped: number }>('/products/master-library/bulk-upload', { method: 'POST', body });
+      const body = new FormData();
+      body.append('file', catalogueFile);
+      return apiFetch<{
+        rows: number;
+        inserted: number;
+        enriched: number;
+        unchanged: number;
+        preserved: number;
+        categoryConflicts: number;
+        duplicatesSkipped: number;
+      }>('/products/master-library/bulk-upload', {
+        method: 'POST',
+        body,
+      });
     },
-    onSuccess: async (result) => { toast.success(result.inserted + ' products imported; ' + result.duplicatesSkipped + ' duplicates skipped'); setCatalogueFile(null); await client.invalidateQueries({ queryKey: ['master-part-candidates'] }); },
+    onSuccess: async (result) => {
+      toast.success(
+        result.inserted +
+          ' new, ' +
+          result.enriched +
+          ' enriched, ' +
+          result.unchanged +
+          ' unchanged; ' +
+          result.preserved +
+          ' reviewed records preserved; ' +
+          result.categoryConflicts +
+          ' category conflicts; ' +
+          result.duplicatesSkipped +
+          ' concurrent duplicates skipped',
+      );
+      setCatalogueFile(null);
+      await client.invalidateQueries({
+        queryKey: ['master-part-candidates'],
+      });
+    },
     onError: (error: Error) => toast.error(error.message),
   });
   const enrichDatasheets = useMutation({

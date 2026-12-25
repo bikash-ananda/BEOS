@@ -18,7 +18,7 @@ Optional columns (leave blank when unknown):
 - `sourceProvider`, `sourceRecordId`: identify the publisher/catalogue and its record identifier; provider defaults to the source hostname if blank.
 - `imageUrl`: HTTPS image URL only when the image belongs to the exact product.
 - `imageSourceName`, `imageSourceUrl`: the image rights-holder/publisher and the page that identifies the image. These are distinct from the general product source.
-- `licenceStatus`: `UNKNOWN` (default), `REVIEW_REQUIRED`, `LINK_ONLY`, `APPROVED`, or `RESTRICTED`.
+- `licenceStatus`: `UNKNOWN` (default), `REVIEW_REQUIRED`, `LINK_ONLY`, `APPROVED`, or `RESTRICTED`. Bulk import never grants `APPROVED`; new image URLs are forced to `REVIEW_REQUIRED` (or remain `LINK_ONLY`/`RESTRICTED`) until a reviewer approves documented rights.
 
 ## Suggested category paths
 
@@ -49,7 +49,7 @@ These are initial working values. Extend only when a product does not fit an exi
 2. Confirm exact manufacturer + MPN before copying specifications or associating a photo. Similar-looking parts are not interchangeable.
 3. Keep product facts source (`sourceUrl`) separate from image source (`imageSourceName` and `imageSourceUrl`).
 4. Public availability of an image does not automatically grant permission to republish it. Check the applicable licence/terms. If unclear, use `UNKNOWN` or `REVIEW_REQUIRED`; use `LINK_ONLY` when only a source link is appropriate; use `APPROVED` only with documented permission.
-5. An image URL without both image-source fields is rejected by the importer. An image with any status other than `APPROVED` remains unavailable on the public Shop.
+5. An image URL without both image-source fields is rejected by the importer. Bulk upload cannot approve an image; an image with any status other than `APPROVED` remains unavailable on the public Shop. Only the separate review action may approve documented image rights.
 6. Never use generated, generic, thumbnail-only, watermarked or visually similar images as real product photos.
 7. Never guess electrical values, package details, image URLs, datasheets, prices or stock. Unknown values stay blank.
 8. Supplier list prices and stock are not MITRA selling prices or inventory. Price and stock remain in the private BEOS system.

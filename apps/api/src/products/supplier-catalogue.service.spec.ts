@@ -148,5 +148,4 @@ describe('supplier catalogue lookups', () => {
     expect(parameters.get('signature')).toBe(expectedSignature);
     expect(requestUrl.href).not.toContain('private-test-secret');
   });
-
 });

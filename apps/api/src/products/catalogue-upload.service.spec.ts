@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import * as XLSX from 'xlsx';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import type { AuditService } from '../audit/audit.service';
@@ -105,8 +106,8 @@ describe('CatalogueUploadService', () => {
     const request = jest.fn();
     global.fetch = request as typeof fetch;
 
-    await expect(
-      service.upload(
+    const error = await service
+      .upload(
         user,
         csvFile([
           {
@@ -116,8 +117,17 @@ describe('CatalogueUploadService', () => {
             category: 'Sensors and Measurement',
           },
         ]),
-      ),
-    ).rejects.toThrow('sourceUrl is required for source traceability');
+      )
+      .catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect((error as BadRequestException).getResponse()).toMatchObject({
+      issues: expect.arrayContaining([
+        expect.stringContaining(
+          'sourceUrl is required for source traceability',
+        ),
+      ]),
+    });
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -126,8 +136,8 @@ describe('CatalogueUploadService', () => {
     const request = jest.fn();
     global.fetch = request as typeof fetch;
 
-    await expect(
-      service.upload(
+    const error = await service
+      .upload(
         user,
         csvFile([
           {
@@ -139,8 +149,17 @@ describe('CatalogueUploadService', () => {
             imageUrl: 'https://assets.example/EX-102.png',
           },
         ]),
-      ),
-    ).rejects.toThrow('imageUrl requires imageSourceName and imageSourceUrl');
+      )
+      .catch((reason: unknown) => reason);
+
+    expect(error).toBeInstanceOf(BadRequestException);
+    expect((error as BadRequestException).getResponse()).toMatchObject({
+      issues: expect.arrayContaining([
+        expect.stringContaining(
+          'imageUrl requires imageSourceName and imageSourceUrl',
+        ),
+      ]),
+    });
     expect(request).not.toHaveBeenCalled();
   });
 });

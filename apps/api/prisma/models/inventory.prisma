@@ -242,6 +242,8 @@ model MasterPartCandidate {
   category              String
   productType           String   @default("Component")
   imageUrl              String?
+  imageSourceName       String?
+  imageSourceUrl        String?
   datasheetUrl          String?
   specifications        Json?
   sourceProvider        String

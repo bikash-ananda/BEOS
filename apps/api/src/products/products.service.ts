@@ -702,6 +702,8 @@ export class ProductsService {
         category: input.category.trim(),
         productType: input.productType ?? 'Component',
         ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+        ...(input.imageSourceName !== undefined ? { imageSourceName: input.imageSourceName } : {}),
+        ...(input.imageSourceUrl !== undefined ? { imageSourceUrl: input.imageSourceUrl } : {}),
         ...(input.datasheetUrl !== undefined
           ? { datasheetUrl: input.datasheetUrl }
           : {}),
@@ -835,6 +837,8 @@ export class ProductsService {
           category: true,
           productType: true,
           imageUrl: true,
+          imageSourceName: true,
+          imageSourceUrl: true,
           datasheetUrl: true,
           specifications: true,
           sourceProvider: true,
@@ -901,7 +905,8 @@ export class ProductsService {
     const imageAllowed =
       candidate.licenceStatus === 'APPROVED' &&
       !!candidate.imageUrl &&
-      !!candidate.sourceUrl;
+      !!candidate.imageSourceName &&
+      !!candidate.imageSourceUrl;
     const updateData: Prisma.ProductUpdateInput = {
       ...(product.manufacturer ? {} : { manufacturer: candidate.manufacturer }),
       ...(product.brand || !candidate.brand ? {} : { brand: candidate.brand }),
@@ -914,8 +919,8 @@ export class ProductsService {
         ? {}
         : {
             imageUrl: candidate.imageUrl,
-            imageSourceName: candidate.manufacturer,
-            imageSourceUrl: candidate.sourceUrl,
+            imageSourceName: candidate.imageSourceName,
+            imageSourceUrl: candidate.imageSourceUrl,
             imageSourceVerifiedAt: null,
             isPublished: false,
           }),

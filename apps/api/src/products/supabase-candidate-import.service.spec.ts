@@ -26,6 +26,8 @@ const row = {
   category: 'Components',
   product_type: 'Component',
   image_url: null,
+  image_source_name: null,
+  image_source_url: null,
   datasheet_url: 'https://example.com/ex-100.pdf',
   specifications: { footprint: 'DIP-8' },
   source_provider: 'Approved library',
@@ -180,6 +182,34 @@ describe('SupabaseCandidateImportService', () => {
         where: { id: 'pending-1', verificationStatus: 'PENDING' },
       }),
     );
+  });
+
+  it('mirrors only the newly inserted candidate IDs for a bulk batch', async () => {
+    process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
+    const id = '123e4567-e89b-42d3-a456-426614174000';
+    const findMany = jest.fn().mockResolvedValue([]);
+    const createMany = jest.fn().mockResolvedValue({ count: 1 });
+    const prisma = {
+      masterPartCandidate: { findMany, createMany, updateMany: jest.fn() },
+    } as unknown as PrismaService;
+    const service = new SupabaseCandidateImportService(prisma, {
+      record: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService);
+    const request = jest.fn().mockResolvedValue(
+      new Response(JSON.stringify([{ ...row, id }])),
+    );
+    global.fetch = request as typeof fetch;
+
+    await expect(service.importByIds(reviewer, [id])).resolves.toEqual({
+      read: 1,
+      created: 1,
+      refreshed: 0,
+      preserved: 0,
+    });
+    const [url] = request.mock.calls[0] as unknown as [string];
+    expect(new URL(url).searchParams.get('id')).toBe('in.(' + id + ')');
+    expect(request).toHaveBeenCalledTimes(1);
   });
 
   it('requires server-only Supabase credentials', async () => {

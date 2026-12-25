@@ -99,6 +99,16 @@ export class UpsertMasterPartCandidateDto {
   imageUrl?: string;
 
   @IsOptional()
+  @IsString()
+  @MaxLength(180)
+  imageSourceName?: string;
+
+  @IsOptional()
+  @IsUrl({ protocols: ['https'], require_protocol: true })
+  @MaxLength(2000)
+  imageSourceUrl?: string;
+
+  @IsOptional()
   @IsUrl({ protocols: ['https'], require_protocol: true })
   @MaxLength(2000)
   datasheetUrl?: string;
@@ -123,7 +133,7 @@ export class UpsertMasterPartCandidateDto {
   sourceUrl?: string;
 
   @IsOptional()
-  @IsIn(['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'])
+  @IsIn(['UNKNOWN', 'REVIEW_REQUIRED', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'])
   licenceStatus?: 'UNKNOWN' | 'LINK_ONLY' | 'APPROVED' | 'RESTRICTED';
 }
 

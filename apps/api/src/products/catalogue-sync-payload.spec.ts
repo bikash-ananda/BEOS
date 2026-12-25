@@ -15,6 +15,8 @@ const candidate = {
   brand: null,
   model: null,
   imageUrl: null,
+  imageSourceName: null,
+  imageSourceUrl: null,
   datasheetUrl: 'https://example.com/sheet',
   specifications: { interface: 'I2C' },
   sourceProvider: 'Manufacturer',
@@ -85,6 +87,33 @@ describe('catalogue publication', () => {
       new Date(),
     );
     expect(payload.image_url).toBeNull();
+  });
+
+  it('publishes an image only when its approved source matches the candidate', () => {
+    const approvedCandidate = {
+      ...candidate,
+      imageUrl: 'https://assets.example.com/part.png',
+      imageSourceName: 'Example manufacturer',
+      imageSourceUrl: 'https://example.com/part',
+      licenceStatus: 'APPROVED',
+    };
+    const approvedProduct = {
+      ...product,
+      imageUrl: approvedCandidate.imageUrl,
+      imageSourceName: approvedCandidate.imageSourceName,
+      imageSourceUrl: approvedCandidate.imageSourceUrl,
+      imageSourceVerifiedAt: new Date('2026-12-20'),
+    };
+    expect(
+      cataloguePublishPayload(approvedCandidate, approvedProduct, new Date()).image_url,
+    ).toBe(approvedCandidate.imageUrl);
+    expect(
+      cataloguePublishPayload(
+        approvedCandidate,
+        { ...approvedProduct, imageSourceUrl: 'https://other.example.com' },
+        new Date(),
+      ).image_url,
+    ).toBeNull();
   });
 
   it('sends idempotent publish and unpublish requests', async () => {

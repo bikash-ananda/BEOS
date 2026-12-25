@@ -31,29 +31,12 @@ type Candidate = {
   sourceProvider: string;
   sourceRecordId: string | null;
   sourceUrl: string | null;
+  imageSourceName: string | null;
+  imageSourceUrl: string | null;
   licenceStatus: string;
   verificationStatus: 'PENDING' | 'VERIFIED' | 'REJECTED' | 'LINKED';
   reviewNotes: string | null;
   linkedProductId: string | null;
-};
-type SupplierOffer = {
-  provider: 'mouser' | 'digikey' | 'lcsc';
-  supplierPartNumber: string;
-  manufacturer: string | null;
-  mpn: string | null;
-  description: string | null;
-  productUrl: string | null;
-  imageUrl: string | null;
-  datasheetUrl: string | null;
-  currency: string | null;
-  supplierPrice: number | null;
-  supplierQuantityAvailable: number | null;
-};
-type SupplierLookupResult = {
-  provider: 'mouser' | 'digikey' | 'lcsc';
-  status: 'ok' | 'not_configured' | 'unavailable';
-  retrievedAt: string;
-  offers: SupplierOffer[];
 };
 type CandidatePage = {
   items: Candidate[];
@@ -84,7 +67,6 @@ export default function MasterPartLibraryWorkspace() {
   const [editing, setEditing] = useState<Candidate | null>(null);
   const [specificationText, setSpecificationText] = useState('');
   const [editError, setEditError] = useState('');
-  const [supplierResults, setSupplierResults] = useState<SupplierLookupResult[]>([]);
   const [approvals, setApprovals] = useState<
     Record<string, { technical: boolean; publication: boolean }>
   >({});
@@ -281,28 +263,6 @@ export default function MasterPartLibraryWorkspace() {
     onError: (error: Error) => toast.error(error.message),
   });
 
-  const supplierLookup = useMutation({
-    mutationFn: (candidate: Candidate) => {
-      const params = new URLSearchParams({
-        mpn: candidate.mpn,
-        manufacturer: candidate.manufacturer,
-      });
-      return apiFetch<SupplierLookupResult[]>(
-        `/products/supplier-offers?${params.toString()}`,
-      );
-    },
-    onSuccess: (results) => {
-      setSupplierResults(results);
-      const match = results.find((result) => result.status === 'ok');
-      if (!match?.offers.length) {
-        toast.info('No supplier result returned. Check provider credentials and the exact MPN.');
-      } else {
-        toast.success(results.reduce((count, result) => count + result.offers.length, 0) + ' supplier result(s) found. Review exact matches before applying.');
-      }
-    },
-    onError: (error: Error) => toast.error(error.message),
-  });
-
   const saveCandidate = useMutation({
     mutationFn: async (candidate: Candidate) => {
       const specifications: unknown = JSON.parse(specificationText);
@@ -326,6 +286,8 @@ export default function MasterPartLibraryWorkspace() {
           model: candidate.model ?? undefined,
           productType: candidate.productType,
           imageUrl: candidate.imageUrl ?? undefined,
+          imageSourceName: candidate.imageSourceName ?? undefined,
+          imageSourceUrl: candidate.imageSourceUrl ?? undefined,
           datasheetUrl: candidate.datasheetUrl ?? undefined,
           sourceProvider: candidate.sourceProvider,
           sourceRecordId: candidate.sourceRecordId ?? undefined,
@@ -403,7 +365,7 @@ export default function MasterPartLibraryWorkspace() {
                   : 'Enrich pending datasheets'}
             </Button>
 
-            <p>Upload CSV or Excel (.xlsx). Required columns: Manufacturer, MPN, Name, Category. Optional: Brand, Model, Description, ImageUrl, DatasheetUrl, Specifications (JSON), SourceProvider, SourceUrl, LicenceStatus.</p>
+            <p>Upload CSV or Excel (.xlsx). Required: manufacturer, mpn, name, category. Optional: brand, model, description, productType, specifications (JSON), imageUrl, imageSourceName, imageSourceUrl, licenceStatus, datasheetUrl, sourceProvider, sourceUrl. Every image URL must include its image source name and source page. Unknown rights remain UNKNOWN or REVIEW_REQUIRED.</p>
             <div className="master-part-link-row">
               <label>Product list (CSV / XLSX)<input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setCatalogueFile(event.target.files?.[0] ?? null)} /></label>
               <Button type="button" disabled={!catalogueFile || uploadCatalogue.isPending} onClick={() => uploadCatalogue.mutate()}>{uploadCatalogue.isPending ? 'Importing…' : 'Upload and import'}</Button>
@@ -572,6 +534,12 @@ export default function MasterPartLibraryWorkspace() {
                     <div className="master-part-meta">
                       <span>Provider: {candidate.sourceProvider}</span>
                       <span>Image rights: {candidate.licenceStatus}</span>
+                      {candidate.imageSourceName && <span>Image source: {candidate.imageSourceName}</span>}
+                      {candidate.imageSourceUrl && (
+                        <a href={candidate.imageSourceUrl} target="_blank" rel="noreferrer">
+                          Image source page <ExternalLink size={13} />
+                        </a>
+                      )}
                       {candidate.datasheetUrl && (
                         <a
                           href={candidate.datasheetUrl}
@@ -613,7 +581,6 @@ export default function MasterPartLibraryWorkspace() {
                               ),
                             );
                             setEditError('');
-                            setSupplierResults([]);
                           }}
                         >
                           Edit technical data
@@ -627,63 +594,6 @@ export default function MasterPartLibraryWorkspace() {
                           saveCandidate.mutate(editing);
                         }}
                       >
-                        <div className="master-part-card">
-                          <h3>Find official supplier data</h3>
-                          <p>Search configured Mouser, DigiKey and LCSC sources by manufacturer and MPN. Supplier prices and stock are references only; they never change MITRA selling prices or inventory. Confirm exact part identity and image reuse rights before saving.</p>
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            disabled={supplierLookup.isPending}
-                            onClick={() => supplierLookup.mutate(editing)}
-                          >
-                            {supplierLookup.isPending ? 'Searching suppliers…' : 'Search all configured suppliers'}
-                          </Button>
-                          {supplierResults.map((result) => (
-                            <div key={result.provider}>
-                              <p>{result.provider}: {result.status}</p>
-                              {result.offers.map((offer) => {
-                                const normalizePart = (value: string | null | undefined) =>
-                                  (value ?? '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
-                                const exactMpn =
-                                  normalizePart(offer.mpn) === normalizePart(editing.mpn);
-                                const exactManufacturer =
-                                  normalizePart(offer.manufacturer) === normalizePart(editing.manufacturer);
-                                const exactMatch = exactMpn && exactManufacturer;
-                                return (
-                                  <div key={offer.supplierPartNumber} className="master-part-meta">
-                                    <strong>{offer.manufacturer ?? 'Manufacturer unknown'} · {offer.mpn ?? offer.supplierPartNumber}</strong>
-                                    <span>{exactMatch ? 'Exact manufacturer + MPN match' : 'Identity not confirmed — do not apply automatically'}</span>
-                                    {offer.currency && offer.supplierPrice !== null && (
-                                      <span>Supplier reference: {offer.currency} {offer.supplierPrice} (not MITRA selling price)</span>
-                                    )}
-                                    {offer.supplierQuantityAvailable !== null && (
-                                      <span>Supplier reported quantity: {offer.supplierQuantityAvailable} (not MITRA stock)</span>
-                                    )}
-                                    {offer.productUrl && <a href={offer.productUrl} target="_blank" rel="noreferrer">Source <ExternalLink size={13} /></a>}
-                                    {offer.imageUrl && <><a href={offer.imageUrl} target="_blank" rel="noreferrer">Image source <ExternalLink size={13} /></a><img src={offer.imageUrl} alt={'Supplier preview for ' + (offer.mpn ?? offer.supplierPartNumber)} loading="lazy" referrerPolicy="no-referrer" style={{ width: 112, height: 88, objectFit: 'contain', background: '#fff', borderRadius: 6 }} /></>}
-                                    {offer.datasheetUrl && <a href={offer.datasheetUrl} target="_blank" rel="noreferrer">Datasheet <ExternalLink size={13} /></a>}
-                                    <Button
-                                      type="button"
-                                      variant="secondary"
-                                      disabled={!exactMatch}
-                                      onClick={() => setEditing({
-                                        ...editing,
-                                        description: editing.description || offer.description,
-                                        imageUrl: editing.imageUrl || offer.imageUrl,
-                                        datasheetUrl: editing.datasheetUrl || offer.datasheetUrl,
-                                        sourceProvider: result.provider.toUpperCase(),
-                                        sourceUrl: editing.sourceUrl || offer.productUrl,
-                                        licenceStatus: editing.licenceStatus || 'UNKNOWN',
-                                      })}
-                                    >
-                                      Apply missing details
-                                    </Button>
-                                  </div>
-                                );
-                              })}
-                            </div>
-                          ))}
-                        </div>
                         <label>
                           Product name
                           <input
@@ -730,6 +640,21 @@ export default function MasterPartLibraryWorkspace() {
                             onChange={(event) =>
                               setEditing({ ...editing, imageUrl: event.target.value || null })
                             }
+                          />
+                        </label>
+                        <label>
+                          Image source name
+                          <input
+                            value={editing.imageSourceName ?? ''}
+                            onChange={(event) => setEditing({ ...editing, imageSourceName: event.target.value || null })}
+                          />
+                        </label>
+                        <label>
+                          Image source page URL
+                          <input
+                            type="url"
+                            value={editing.imageSourceUrl ?? ''}
+                            onChange={(event) => setEditing({ ...editing, imageSourceUrl: event.target.value || null })}
                           />
                         </label>
                         <label>

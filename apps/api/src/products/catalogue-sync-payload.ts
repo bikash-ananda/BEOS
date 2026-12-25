@@ -9,6 +9,8 @@ export type PublishCandidate = {
   brand: string | null;
   model: string | null;
   imageUrl: string | null;
+  imageSourceName: string | null;
+  imageSourceUrl: string | null;
   datasheetUrl: string | null;
   specifications: unknown;
   sourceProvider: string;
@@ -78,8 +80,8 @@ export function cataloguePublishPayload(
     product.imageUrl &&
     product.imageUrl === candidate.imageUrl &&
     candidate.licenceStatus === 'APPROVED' &&
-    product.imageSourceName &&
-    product.imageSourceUrl &&
+    product.imageSourceName === candidate.imageSourceName &&
+    product.imageSourceUrl === candidate.imageSourceUrl &&
     product.imageSourceVerifiedAt,
   );
   return {

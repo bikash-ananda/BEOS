@@ -156,11 +156,19 @@ export class CatalogueUploadService {
         clean(row.licencestatus) || 'UNKNOWN'
       ).toUpperCase();
       if (
-        !['UNKNOWN', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(
+        !['UNKNOWN', 'REVIEW_REQUIRED', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(
           licenceStatus,
         )
       ) {
         issues.push('Row ' + rowNumber + ': invalid licenceStatus');
+      }
+      const imageUrl = parseUrl(row.imageurl, 'imageUrl');
+      const imageSourceUrl = parseUrl(row.imagesourceurl, 'imageSourceUrl');
+      const imageSourceName = clean(row.imagesourcename) || null;
+      if (imageUrl && (!imageSourceName || !imageSourceUrl)) {
+        issues.push(
+          'Row ' + rowNumber + ': imageUrl requires imageSourceName and imageSourceUrl',
+        );
       }
 
       candidates.push({
@@ -174,7 +182,9 @@ export class CatalogueUploadService {
         description: clean(row.description) || null,
         category,
         product_type: clean(row.producttype) || 'Component',
-        image_url: parseUrl(row.imageurl, 'imageUrl'),
+        image_url: imageUrl,
+        image_source_name: imageSourceName,
+        image_source_url: imageSourceUrl,
         datasheet_url: parseUrl(row.datasheeturl, 'datasheetUrl'),
         specifications,
         source_provider: clean(row.sourceprovider) || 'MANUAL_IMPORT',
@@ -207,6 +217,7 @@ export class CatalogueUploadService {
     }
 
     let inserted = 0;
+    const insertedIds: string[] = [];
     for (let offset = 0; offset < candidates.length; offset += 100) {
       const response = await fetch(
         base +
@@ -231,10 +242,21 @@ export class CatalogueUploadService {
             response.status,
         );
       }
-      inserted += ((await response.json()) as unknown[]).length;
+      const returned: unknown = await response.json();
+      if (!Array.isArray(returned)) {
+        throw new ServiceUnavailableException('Supabase returned an invalid import response');
+      }
+      for (const item of returned) {
+        if (item && typeof item === 'object' && 'id' in item && typeof item.id === 'string') {
+          insertedIds.push(item.id);
+        }
+      }
+      inserted += returned.length;
     }
 
-    const reviewQueue = await this.importer.importPending(user, ip);
+    const reviewQueue = insertedIds.length
+      ? await this.importer.importByIds(user, insertedIds, ip)
+      : { read: 0, created: 0, refreshed: 0, preserved: 0 };
     const result = {
       rows: candidates.length,
       inserted,

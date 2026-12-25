@@ -16,6 +16,8 @@ type SupabaseCandidate = {
   category: string;
   product_type: string;
   image_url: string | null;
+  image_source_name: string | null;
+  image_source_url: string | null;
   datasheet_url: string | null;
   specifications: Record<string, unknown>;
   source_provider: string;
@@ -37,6 +39,8 @@ const select = [
   'category',
   'product_type',
   'image_url',
+  'image_source_name',
+  'image_source_url',
   'datasheet_url',
   'specifications',
   'source_provider',
@@ -68,6 +72,8 @@ function isCandidate(value: unknown): value is SupabaseCandidate {
     (row.model === null || typeof row.model === 'string') &&
     (row.description === null || typeof row.description === 'string') &&
     (row.image_url === null || typeof row.image_url === 'string') &&
+    (row.image_source_name === null || typeof row.image_source_name === 'string') &&
+    (row.image_source_url === null || typeof row.image_source_url === 'string') &&
     (row.datasheet_url === null || typeof row.datasheet_url === 'string') &&
     (row.source_record_id === null || typeof row.source_record_id === 'string')
   );
@@ -81,6 +87,23 @@ export class SupabaseCandidateImportService {
   ) {}
 
   async importPending(user: AuthenticatedUser, ip?: string) {
+    return this.runImport(user, ip);
+  }
+
+  async importByIds(user: AuthenticatedUser, ids: string[], ip?: string) {
+    const uniqueIds = [...new Set(ids)];
+    if (
+      uniqueIds.length !== ids.length ||
+      uniqueIds.length > 5000 ||
+      uniqueIds.some((id) => !/^[0-9a-f-]{36}$/i.test(id))
+    ) {
+      throw new ServiceUnavailableException('Invalid catalogue batch identifiers');
+    }
+    if (!uniqueIds.length) return { read: 0, created: 0, refreshed: 0, preserved: 0 };
+    return this.runImport(user, ip, uniqueIds);
+  }
+
+  private async runImport(user: AuthenticatedUser, ip?: string, ids?: string[]) {
     const base = process.env.SUPABASE_URL?.replace(/\/$/, '');
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!base || !key) {
@@ -96,11 +119,12 @@ export class SupabaseCandidateImportService {
     const pageSize = 250;
     while (true) {
       const params = new URLSearchParams({
-        select,
+        select: 'id,' + select,
         review_status: 'eq.PENDING',
         order: 'id.asc',
-        limit: String(pageSize),
+        limit: String(ids ? Math.min(pageSize, ids.length) : pageSize),
         offset: String(read),
+        ...(ids ? { id: 'in.(' + ids.slice(read, read + pageSize).join(',') + ')' } : {}),
       });
       const response = await fetch(
         `${base}/rest/v1/mitra_catalogue_candidates?${params}`,
@@ -163,6 +187,8 @@ export class SupabaseCandidateImportService {
           category: row.category,
           productType: row.product_type,
           imageUrl: row.image_url,
+          imageSourceName: row.image_source_name,
+          imageSourceUrl: row.image_source_url,
           datasheetUrl: row.datasheet_url,
           specifications: row.specifications as Prisma.InputJsonObject,
           sourceProvider: row.source_provider,
@@ -197,7 +223,7 @@ export class SupabaseCandidateImportService {
         preserved += createData.length - inserted.count;
       }
       read += page.length;
-      if (page.length < pageSize) break;
+      if (ids ? read >= ids.length : page.length < pageSize) break;
       if (read > 100_000) {
         throw new ServiceUnavailableException(
           'Supabase pending candidate count exceeds the supported limit',

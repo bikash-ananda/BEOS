@@ -930,3 +930,17 @@ WP-0 exit assessment:
 8. Exit only when the downloadable template, upload parser, Supabase candidate mapping and VPS review queue agree on the same documented field mapping.
 
 Do not begin WP-2/large-scale product collection or upload until WP-1 is implemented and verified.
+
+
+### 2026-12-25 — WP-1 implementation committed; validation pending
+
+- Expanded the canonical CSV template with separate product-source and image-source fields, source record ID and technical specifications.
+- Added `docs/MITRA_CATALOGUE_IMPORT_GUIDE.md` with field definitions, initial category paths, exact-MPN matching rules, source requirements and image-rights rules.
+- Extended the Supabase candidate → VPS review-queue mapping to retain image source name and image source page independently from the product-facts source.
+- Added `REVIEW_REQUIRED` as a candidate image-rights state. Only `APPROVED` with exact image URL, image source name and image source page may be applied to a BEOS Product and synchronized to the public catalogue.
+- Changed a bulk upload to mirror only newly inserted Supabase candidate IDs into the VPS review queue. It no longer rescans all pending Supabase candidates on every upload. The existing manual pending-import action remains as a recovery/backfill operation.
+- Removed the supplier API lookup panel from the normal Master Library staff workflow. Existing backend API code is retained but is not the approved catalogue collection path.
+- Added Supabase and VPS migration files for the candidate image-provenance columns and the `REVIEW_REQUIRED` state. These are repository files only; **neither migration has been applied to a database**.
+- Added tests for ID-scoped candidate mirroring and exact image-source matching. Full CI validation is pending.
+- No product rows were uploaded or modified. No production migration or deployment was run.
+- WP-1 remains **in progress** until CI confirms API tests, Prisma schema/client, web lint/type checks and builds. Then apply the two migrations through the controlled release process, verify schema and uploader behavior, and close WP-1 before WP-2.

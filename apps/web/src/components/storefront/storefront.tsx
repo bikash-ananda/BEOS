@@ -417,9 +417,9 @@ export default function Storefront({ lang }: { lang: string }) {
                           name: product.name,
                           slug: product.slug,
                           unitPrice:
-                           product.unitPrice == null
-                             ? null
-                             : Number(product.unitPrice),
+                            product.unitPrice == null
+                              ? null
+                              : Number(product.unitPrice),
                           currency: product.currency,
                         });
                         if (accepted)

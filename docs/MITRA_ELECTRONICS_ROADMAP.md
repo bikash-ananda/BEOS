@@ -973,3 +973,58 @@ WP-1 integrated review:
 WP-1 status: **implementation complete; final CI verification pending; production migration/release separately gated**.
 
 Next: once CI passes, WP-1's code/template exit gate is complete. Proceed to WP-2 with a read-only, reversible 1,073-row audit manifest; do not upload or mass-update records. WP-2 must report duplicates, category distribution, specification completeness and prioritized enrichment batches.
+
+
+### 2026-12-25 — WP-2 read-only audit and WP-3 source pilot prepared
+
+#### WP-2 audit findings (1,073 existing records)
+
+- 1,073/1,073 have manufacturer, exact MPN, name and category.
+- No duplicate groups were found after lower-case/whitespace normalization of manufacturer + MPN.
+- 1,073/1,073 descriptions are non-empty but only 11–32 characters (median 29); these are not useful full product descriptions.
+- 1,073/1,073 have exactly five specification keys: `family`, `footprint`, `source_snapshot`, `source_part_status`, `digikey_part_number`. These are catalogue/EDA metadata, not the electrical/technical specifications customers need.
+- 535 have a datasheet URL; 538 do not. URL presence is not verification of exact MPN/revision or reachability.
+- 0 have an image URL; 0 have image rights status APPROVED; 0 have `verified_at`; 0 have a unit price.
+- All 1,073 have `is_published=true` and candidate `review_status=PENDING`. The published flag means directory visibility only; none is sale-ready.
+- Source provider on all existing rows is `Digi-Key KiCad Library (CC BY-SA 4.0)`; `source_snapshot` is `2022-02-02`. Do not describe the snapshot or source lifecycle values as current stock or current availability.
+- Category distribution: Power electronics 356; Semiconductors 174; Connectors 109; Communication & RF 103; Optoelectronics 95; Sensors 92; Displays & HMI 33; Passives 29; Protection 29; Test & measurement 22; Robotics & automation 13; PCB & prototyping 12; Development boards 3; Batteries & energy 2; Materials & accessories 1.
+
+Audit artefacts prepared (read-only; no catalogue rows changed):
+- `docs/catalogue-audit/2026-12-25-existing-1073-audit.md`
+- `docs/catalogue-audit/2026-12-25-existing-1073-manifest.csv` (all 1,073 IDs and audit flags)
+- `docs/catalogue-audit/2026-12-25-priority-enrichment-pilot.md`
+- `docs/catalogue-audit/2026-12-25-priority-enrichment-pilot.csv` (7 exact-MPN source research examples; no image URLs, prices or stock)
+
+#### New prerequisite discovered before WP-3 upload
+
+The existing bulk uploader uses `resolution=ignore-duplicates`. All seven pilot MPNs already exist, so re-uploading the richer manufacturer data would skip them instead of enriching the existing candidate records. **Do not upload the pilot yet.**
+
+Add WP-1.2 / WP-3 prerequisite: a safe batch merge path for existing candidates:
+- Match normalized manufacturer + exact MPN only.
+- Insert genuinely new records.
+- Enrich only existing `PENDING` candidates; preserve VERIFIED, REJECTED and LINKED records without modification.
+- Merge new technical specification keys without deleting existing keys; retain exact source URLs and lifecycle status.
+- Upgrade a short description only when the incoming manufacturer-sourced description is more informative; never invent missing values.
+- Do not change candidate review state or auto-approve image rights. Any new image remains REVIEW_REQUIRED until a separate reviewer approves it.
+- Return row-level counts: inserted, enriched, unchanged, and preserved.
+- Test both small and multi-page batches, duplicate MPNs, and reviewed-record protection.
+
+#### Production migration boundary
+
+The live `mitra_catalogue_candidates` table currently lacks `image_source_name` and `image_source_url`; the migration adding them exists in the repository and has passed the isolated CI migration step only. The migration has **not** been applied to production Supabase or the VPS database. No bulk upload using these new fields may be run until the additive migration is explicitly approved and applied through the controlled release process.
+
+#### Priority source pilot — review notes
+
+The seven-row draft includes exact-MPN manufacturer source references for ADXL345BCCZ, 74HC595D,118, ESP32-WROOM-32, L293D, PCA9685PW,112, ATMEGA328P-AU and WIZ820IO. Lifecycle findings are material: ESP32-WROOM-32 is NRND; PCA9685PW,112 is EOL even though the base PCA9685 family remains active; ATMEGA328P is NRND; WIZ820io is not recommended for new designs and support has ended. Keep these distinctions attached to the exact MPN, not just the base family.
+
+No image URL is included in this pilot. Manufacturer pages displaying an image do not automatically grant Mitra permission to copy, host, hotlink or republish it. Image URLs must remain blank until rights are documented; a generic or similar-looking image must never be presented as the exact component.
+
+#### Current validation state
+
+- Latest implementation HEAD before this roadmap update: `4bf0fd973f64fddce9b66ff84e46c44657979c1f`.
+- CI run #508 passed Prisma, API/web lint/type-check, API/web unit tests, isolated migrations, API integration tests and both production builds, but failed API lint on three final issues.
+- The three issues have been corrected in the current HEAD; the complete CI run for this HEAD is pending.
+- No production migration, catalogue upload or deployment has been run.
+
+WP-2 status: **read-only audit complete; manifest and source pilot ready for repository commit**.
+WP-3 status: **blocked on safe pending-candidate merge and approved production schema migration**.

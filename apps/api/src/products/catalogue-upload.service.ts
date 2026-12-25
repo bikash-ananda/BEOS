@@ -165,6 +165,10 @@ export class CatalogueUploadService {
       const imageUrl = parseUrl(row.imageurl, 'imageUrl');
       const imageSourceUrl = parseUrl(row.imagesourceurl, 'imageSourceUrl');
       const imageSourceName = clean(row.imagesourcename) || null;
+      const sourceUrl = parseUrl(row.sourceurl, 'sourceUrl');
+      if (!sourceUrl) {
+        issues.push('Row ' + rowNumber + ': sourceUrl is required for source traceability');
+      }
       if (imageUrl && (!imageSourceName || !imageSourceUrl)) {
         issues.push(
           'Row ' + rowNumber + ': imageUrl requires imageSourceName and imageSourceUrl',
@@ -187,9 +191,11 @@ export class CatalogueUploadService {
         image_source_url: imageSourceUrl,
         datasheet_url: parseUrl(row.datasheeturl, 'datasheetUrl'),
         specifications,
-        source_provider: clean(row.sourceprovider) || 'MANUAL_IMPORT',
+        source_provider:
+          clean(row.sourceprovider) ||
+          (sourceUrl ? new URL(sourceUrl).hostname : 'MANUAL_IMPORT'),
         source_record_id: clean(row.sourcerecordid) || null,
-        source_url: parseUrl(row.sourceurl, 'sourceUrl'),
+        source_url: sourceUrl,
         licence_status: licenceStatus,
         review_status: 'PENDING',
         review_notes:

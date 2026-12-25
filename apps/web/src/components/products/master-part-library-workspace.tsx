@@ -369,7 +369,7 @@ export default function MasterPartLibraryWorkspace() {
                   : 'Enrich pending datasheets'}
             </Button>
 
-            <p>Upload CSV or Excel (.xlsx). Required: manufacturer, mpn, name, category. Optional: brand, model, description, productType, specifications (JSON), imageUrl, imageSourceName, imageSourceUrl, licenceStatus, datasheetUrl, sourceProvider, sourceUrl. Every image URL must include its image source name and source page. Unknown rights remain UNKNOWN or REVIEW_REQUIRED.</p>
+            <p>Upload CSV or Excel (.xlsx). Required: manufacturer, mpn, name, category, sourceUrl. Optional: brand, model, description, productType, specifications (JSON), imageUrl, imageSourceName, imageSourceUrl, licenceStatus, datasheetUrl, sourceProvider. Every image URL must include its image source name and source page. Unknown rights remain UNKNOWN or REVIEW_REQUIRED.</p>
             <div className="master-part-link-row">
               <label>Product list (CSV / XLSX)<input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setCatalogueFile(event.target.files?.[0] ?? null)} /></label>
               <Button type="button" disabled={!catalogueFile || uploadCatalogue.isPending} onClick={() => uploadCatalogue.mutate()}>{uploadCatalogue.isPending ? 'Importing…' : 'Upload and import'}</Button>

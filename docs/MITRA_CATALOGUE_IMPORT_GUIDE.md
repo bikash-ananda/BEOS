@@ -9,12 +9,13 @@ Required columns:
 - `mpn`: exact manufacturer part number, including package, suffix and revision.
 - `name`: product/part name supported by the source.
 - `category`: use one of the suggested category paths below.
+- `sourceUrl`: HTTPS page that supports the product identity and collected facts.
 
 Optional columns (leave blank when unknown):
 - `brand`, `model`, `description`, `productType`.
 - `specifications`: one valid JSON object; keep original units and exact values. Example shape only: `{"package":"SOT-23","interface":"I2C"}`.
 - `datasheetUrl`: direct HTTPS datasheet link for the exact MPN/variant.
-- `sourceProvider`, `sourceRecordId`, `sourceUrl`: identify the public page or catalogue used for product facts.
+- `sourceProvider`, `sourceRecordId`: identify the publisher/catalogue and its record identifier; provider defaults to the source hostname if blank.
 - `imageUrl`: HTTPS image URL only when the image belongs to the exact product.
 - `imageSourceName`, `imageSourceUrl`: the image rights-holder/publisher and the page that identifies the image. These are distinct from the general product source.
 - `licenceStatus`: `UNKNOWN` (default), `REVIEW_REQUIRED`, `LINK_ONLY`, `APPROVED`, or `RESTRICTED`.

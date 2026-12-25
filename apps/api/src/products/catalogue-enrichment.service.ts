@@ -161,7 +161,6 @@ export class CatalogueEnrichmentService {
             where: { id: candidate.id, verificationStatus: 'PENDING' },
             data: {
               specifications: { ...current, ...additions } as Prisma.InputJsonObject,
-              reviewNotes: 'Datasheet text extracted automatically; verify values and package against the original PDF before approval.',
             },
           });
           enriched += 1;

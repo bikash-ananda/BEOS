@@ -718,3 +718,176 @@ Next sequence:
 - Project budget lines and project expenses are included only when the requester also has `projects.finance`.
 - Agent Workspace shows the projects supplied as evidence. No project, milestone, task, budget or expense records are mutated.
 - Complete CI, authorization tests and UAT remain required before acceptance.
+
+---
+
+## 14. Owner-approved catalogue execution reset — 2026-12-25
+
+**This section is the current execution authority for the public electronic-components catalogue.** If older catalogue notes below describe supplier API onboarding as the next step, this section supersedes that sequence. Historical implementation notes remain for traceability; they are not current instructions.
+
+### 14.1 Owner's confirmed direction
+
+- First update and commit this roadmap; only then execute work in the documented order.
+- Use the simple, batch-oriented catalogue workflow previously used for the B&B Machinery catalogue: collect structured product facts from public manufacturer and supplier product pages, datasheets and other lawful public sources; normalize them into one consistent catalogue format; review; then bulk upload.
+- Do **not** make supplier API integrations, API keys, OAuth, developer accounts or provider onboarding a prerequisite. Do not continue expanding the supplier-API lookup feature as the main data acquisition path. Existing code may be retained only where it provides reusable review, source, media-rights or import functionality.
+- Do not assume that every public webpage grants republication rights. Follow the source's terms and applicable rights. Where reuse permission is unclear, keep the record internal or link to the source; do not publish the image/content as Mitra-owned media.
+- Never invent product images, descriptions, electrical specifications, datasheets, prices, stock or verification. Unknown fields remain blank/unknown.
+- Preserve the existing 1,073 catalogue records. Enrich and correct them; do not delete or replace the dataset as a shortcut.
+- Keep the two data domains separate:
+  - Supabase project `mitra-public-catalogue`: public catalogue identity, descriptions, specifications, approved image/document references, source and rights metadata, publication state.
+  - Azure VPS / BEOS PostgreSQL: private stock/inventory, Mitra selling price, cost, orders, customers, quotations, accounting, RBAC and operational records.
+- Public Shop reads public catalogue data from Supabase. Price and stock shown for purchase must come from the authoritative private BEOS operational data and must never be inferred from distributor offers.
+- Staff should not have to manually author manufacturer descriptions/specifications or upload an image for each known part. Their routine operational work should remain simple: search/select the exact part, then maintain Mitra's own stock and selling-price fields through the authorized workflow.
+
+### 14.2 Verified starting position — 2026-12-25
+
+Supabase project `mitra-public-catalogue` was audited with the following snapshot:
+
+| Measure | Observed |
+|---|---:|
+| Existing catalogue product records | 1,073 |
+| Published flag | 1,073 |
+| Records with `verified_at` | 0 |
+| Records with `image_url` | 0 |
+| Records with `unit_price` | 0 |
+| Records with a datasheet URL | 535 |
+
+Interpretation:
+- These are existing catalogue directory records, **not 1,073 verified, image-complete, priced or sale-ready products**.
+- They may be browsable as directory entries only when the public page clearly represents their actual data completeness and does not imply verified purchase availability.
+- A published flag alone must not be treated as engineering verification, image-rights approval, stock availability or permission to purchase.
+- Current priority is to make real images and useful product details visible on the public Shop without fabricating missing data.
+- Re-run the audit before each major import so progress numbers are based on current database state, not this historical snapshot.
+
+### 14.3 Canonical product data template
+
+Maintain one versioned CSV/XLSX template for all sources. One row represents one exact manufacturer part/variant.
+
+Required identity fields:
+- `manufacturer`
+- `mpn` (exact manufacturer part number; preserve suffixes, package and revision)
+- `name`
+- `category`
+
+Enrichment fields (leave blank if unavailable):
+- `brand`, `model`, `product_type`, `description`
+- `specifications` (valid JSON object with original units and explicit values)
+- `image_url`, `image_source_name`, `image_source_url`, `image_licence_status`
+- `datasheet_url`
+- `source_provider`, `source_url`, `source_record_id`
+- `verification_status`, `review_notes`
+
+Rules:
+- Manufacturer + exact MPN is the deduplication identity. Do not merge package, suffix, voltage, temperature, revision or other variants merely because their base part number looks similar.
+- Use canonical categories and category-appropriate specifications. Preserve source units; do not silently convert or round ratings.
+- Keep a source URL for each sourced record. Keep image provenance and rights status separately from general product provenance.
+- Image rights values must distinguish at least UNKNOWN, REVIEW_REQUIRED, APPROVED, LINK_ONLY and REJECTED. Only APPROVED images may be rendered as Mitra-hosted/reused catalogue images. LINK_ONLY may be presented as a source link where legally and technically appropriate.
+- A datasheet URL is not proof that every field in a record is correct; verify exact MPN/revision in the document before using its values.
+- No public sale price or Mitra stock is imported from a manufacturer/distributor source.
+
+### 14.4 Source and collection policy
+
+Preferred source order:
+1. Manufacturer's official product page and official datasheet.
+2. Established distributor's public product page for missing catalogue attributes or a discoverable manufacturer reference.
+3. Other reliable public sources only when the exact MPN and variant can be independently matched.
+
+Collection method:
+- Start with public pages and downloadable manufacturer catalogues/datasheets. Use a repeatable research-and-import workflow and batch processing; do not build a new provider API integration merely to collect the catalogue.
+- Public-page collection may be manual or automated only where the site's terms, robots policy, rate limits and applicable law allow it. Do not bypass login, paywalls, bot protections or access controls.
+- Prefer direct manufacturer image/document references when reuse is permitted. If permission is not clear, retain a source link and keep the image unpublished.
+- Never use search thumbnails, generic stock images, image-gen output, visually similar parts or guessed image URLs as product images.
+- Record the source page and review outcome so errors and takedown requests can be traced.
+
+### 14.5 Ordered delivery work packages
+
+Work strictly in this order. Do not skip to bulk upload before the preceding gate is met.
+
+**WP-0 — Roadmap and baseline**
+- This owner-approved execution reset is committed before implementation.
+- Re-read this section before each catalogue work batch.
+- Confirm latest `main`, inspect the current catalogue import/review code and public Shop integration, and record the exact starting commit.
+- Re-run the live catalogue counts and completeness audit; retain the result as a dated execution-log entry.
+- Identify reusable code and unnecessary supplier-API UI separately. Do not remove working import/review/media-rights functionality just because it was originally added beside an API feature.
+- Exit: roadmap is committed; current data and code baseline are recorded; no production data changed.
+
+**WP-1 — Final schema, taxonomy and template**
+- Inspect the actual Supabase tables, constraints, RLS, storage bucket and current CSV/XLSX bulk-upload endpoint.
+- Finalize category/subcategory taxonomy and field mapping against the existing tables; do not create duplicate tables or fields without a demonstrated gap.
+- Create a downloadable CSV template and a matching XLSX template if the current upload workflow supports it; document accepted headers, examples and validation.
+- Make unknown/optional data valid and preserve existing records.
+- Exit: one approved import format maps deterministically to existing candidate/product records; template and validation are tested.
+
+**WP-2 — Existing 1,073-record audit and cleanup plan**
+- Export or page through all existing records without deleting them.
+- Classify each row: identity incomplete, duplicate/conflict, description missing, specifications missing, datasheet missing, image missing, image-rights unknown, review required, ready for public directory, or eligible for verified publication.
+- Identify exact-MPN variants and category mismatches for human review.
+- Produce counts and a prioritized batch manifest. Do not mass-mark records verified or change publication status to make counts look complete.
+- Exit: all existing rows are accounted for in an auditable manifest; any corrections are reversible.
+
+**WP-3 — Public-source enrichment batches**
+- Enrich records in small resumable batches, prioritized by common components and categories with high customer value.
+- For each item, confirm exact manufacturer + MPN; collect description, category, specifications, official datasheet, image reference and source metadata where available.
+- Validate image-to-part matching and rights separately. Missing image rights means no public image.
+- Save batch output to the canonical CSV/XLSX format; do not upload unreviewed research directly to published products.
+- Exit: each batch has a source trail, row-level outcome, duplicate report and review state.
+
+**WP-4 — Quality review and import preparation**
+- Validate required identity, exact MPN, JSON specifications, HTTPS source URLs, datasheet/MPN match, image match and rights status.
+- Detect duplicates against both the file and Supabase using normalized manufacturer + MPN while preserving exact original strings.
+- Separate accepted, needs-review, rejected and duplicate rows; never silently discard conflicts.
+- Produce a batch summary: attempted, accepted, updated, skipped, duplicate, rejected, image-approved, datasheet-verified and unresolved counts.
+- Exit: a reviewed, idempotent upload file and explicit batch report are ready.
+
+**WP-5 — Supabase bulk upload**
+- Upload only the reviewed batch to `mitra_catalogue_candidates` / `mitra_catalogue_products` through the existing secure bulk-import path.
+- Preserve all existing records; use deterministic upsert/deduplication and bounded batches.
+- Do not automatically mark candidates verified or publish images whose rights are not APPROVED.
+- Verify inserted/updated counts, row samples, RLS behavior and storage references after every batch.
+- Exit: database counts match the batch report; no duplicate rows or accidental publication; errors are recorded for retry.
+
+**WP-6 — Public Shop catalogue display**
+- Ensure all legitimate directory records can be browsed with clear completeness labels and category/search filters.
+- Product cards/details show the real image only when its rights state allows publication; otherwise show a neutral no-image state, not a generated or guessed substitute.
+- Show product name, manufacturer, MPN, category, available specifications and datasheet link where present.
+- Keep source/rights review metadata private unless a source licence explicitly requires public attribution.
+- Never display a blank/unknown price as zero or fabricate stock. Disable Add to Cart/Buy Now unless the exact canonical Product has an approved, positive NPR selling price and available Mitra inventory, rechecked server-side.
+- Exit: public Shop shows accurate product information and honest availability; incomplete records remain discoverable without false purchase claims.
+
+**WP-7 — Staff operating workflow**
+- Staff can search by manufacturer, MPN, model, name and category; select the exact part and maintain Mitra's own price/stock through existing permissions and inventory ledger.
+- Staff must not be required to rewrite imported technical details or manage supplier API credentials.
+- Keep review controls for correcting product identity, specs, image rights, datasheet and publication status.
+- Exit: routine staff workflow is search/select/update Mitra commercial fields; all changes are authorized and audited.
+
+**WP-8 — Integrated review and release readiness**
+- Review end-to-end: source → template → validation → candidate review → Supabase → public Shop → private inventory/price → checkout guard.
+- Test duplicate imports, partial rows, invalid URLs, wrong MPN datasheets, unapproved images, RLS denial, retry/resume, pagination and mobile storefront.
+- Run integrated lint, type checks, unit/integration tests, migration checks and production builds as a parallel quality process. CI failures are fixed, but they must not cause unrelated feature work to stop; continue other approved WP tasks while checks run.
+- Update this roadmap with exact commit, batch IDs, data counts, files, tests and remaining gaps.
+- Production deployment, production migrations and public data release remain separate actions requiring explicit owner approval.
+
+### 14.6 Execution rules from now on
+
+1. **Roadmap first:** before a new feature or data batch, update this roadmap if scope, order, acceptance criteria or status changes; commit that update before implementing the changed work.
+2. **Follow the sequence:** work only on the earliest incomplete work package unless a dependency or owner-approved change is documented.
+3. **Batch development:** implement a cohesive batch, perform integrated review, run one complete CI cycle for the batch, and record the result. Do not run CI after every tiny edit.
+4. **CI is quality control, not the product objective:** keep building approved features while CI runs; do not wait idle for CI unless a failure blocks safe work on the affected code.
+5. **No repeated confirmation:** continue within this approved scope without asking the owner to re-approve already-decided steps.
+6. **No silent scope drift:** supplier APIs are optional future integrations only if the owner later approves a clear business need; they are not the catalogue collection plan.
+7. **No false completion:** distinguish implemented, imported, reviewed, verified, published and sale-ready counts. Record evidence and limitations.
+8. **No production action:** do not deploy, run production migrations, modify live stock/prices/orders, or publicly release unreviewed data without explicit approval.
+
+### 14.7 Immediate next task
+
+Start WP-0 after this roadmap commit:
+1. Re-read the committed roadmap and confirm the new section is on `main`.
+2. Inspect the current live Supabase catalogue and current bulk-upload/public-Shop code.
+3. Record a fresh dated baseline and identify the smallest WP-1 changes needed.
+4. Do not perform the bulk upload yet. The next deliverable is the tested canonical CSV/XLSX template and data-quality rules.
+
+### 2026-12-25 — Roadmap execution reset committed
+
+- This section supersedes older supplier-API-first catalogue instructions.
+- The owner-approved workflow is public-source research → canonical CSV/XLSX → validation/review → bounded Supabase bulk upload → accurate public Shop display.
+- No product data was uploaded and no production system was changed by this roadmap update.

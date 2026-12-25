@@ -5,7 +5,7 @@ import { SupplierCatalogueQueryDto } from './dto/supplier-catalogue.dto';
 import { SupplierCatalogueService } from './supplier-catalogue.service';
 
 @Controller('products/supplier-offers')
-@RequirePermissions(PERMISSION_KEYS.productsCatalogueManage)
+@RequirePermissions(PERMISSION_KEYS.productsManage)
 export class SupplierCatalogueController {
   constructor(private readonly suppliers: SupplierCatalogueService) {}
 

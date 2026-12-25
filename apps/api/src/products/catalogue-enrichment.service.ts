@@ -200,18 +200,26 @@ export class CatalogueEnrichmentService {
   async enrichPending(
     user: AuthenticatedUser,
     ip?: string,
-    requestedLimit = 10,
+    requestedLimit = 20,
+    requestedOffset = 0,
   ) {
     const limit = Math.min(
       20,
-      Math.max(1, Number.isFinite(requestedLimit) ? requestedLimit : 10),
+      Math.max(1, Number.isFinite(requestedLimit) ? requestedLimit : 20),
     );
+    const offset = Math.max(
+      0,
+      Math.min(5000, Number.isFinite(requestedOffset) ? requestedOffset : 0),
+    );
+    const where = {
+      verificationStatus: 'PENDING' as const,
+      datasheetUrl: { not: null },
+    };
+    const total = await this.prisma.masterPartCandidate.count({ where });
     const candidates = await this.prisma.masterPartCandidate.findMany({
-      where: {
-        verificationStatus: 'PENDING',
-        datasheetUrl: { not: null },
-      },
-      orderBy: { updatedAt: 'asc' },
+      where,
+      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      skip: offset,
       take: limit,
       select: {
         id: true,
@@ -355,6 +363,10 @@ export class CatalogueEnrichmentService {
       processed,
       enriched,
       skipped,
+      total,
+      offset,
+      nextOffset: offset + processed,
+      remaining: Math.max(0, total - offset - processed),
       remainingBatchSize: limit,
       outcomes,
     };

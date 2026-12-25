@@ -108,12 +108,14 @@ export class ProductsController {
   enrichDatasheets(
     @CurrentUser() user: AuthenticatedUser,
     @Query('limit') limit: string | undefined,
+    @Query('offset') offset: string | undefined,
     @Req() request: Request,
   ) {
     return this.catalogueEnrichment?.enrichPending(
       user,
       request.ip,
-      Number(limit ?? 10),
+      Number(limit ?? 20),
+      Number(offset ?? 0),
     );
   }
 

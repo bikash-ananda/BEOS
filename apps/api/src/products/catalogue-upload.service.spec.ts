@@ -61,9 +61,9 @@ describe('CatalogueUploadService', () => {
   it('requires an HTTPS product source and keeps image provenance separate', async () => {
     const { service, importByIds } = setup();
     const id = '123e4567-e89b-42d3-a456-426614174000';
-    const request = jest.fn().mockResolvedValue(
-      new Response(JSON.stringify([{ id }])),
-    );
+    const request = jest
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify([{ id }])));
     global.fetch = request as typeof fetch;
 
     await expect(
@@ -85,10 +85,7 @@ describe('CatalogueUploadService', () => {
       ),
     ).resolves.toMatchObject({ rows: 1, inserted: 1 });
 
-    const [, init] = request.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
+    const [, init] = request.mock.calls[0] as unknown as [string, RequestInit];
     const payload = JSON.parse(init.body as string) as Array<
       Record<string, unknown>
     >;

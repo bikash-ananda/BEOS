@@ -105,11 +105,8 @@ describe('catalogue publication', () => {
       imageSourceVerifiedAt: new Date('2026-12-20'),
     };
     expect(
-      cataloguePublishPayload(
-        approvedCandidate,
-        approvedProduct,
-        new Date(),
-      ).image_url,
+      cataloguePublishPayload(approvedCandidate, approvedProduct, new Date())
+        .image_url,
     ).toBe(approvedCandidate.imageUrl);
     expect(
       cataloguePublishPayload(

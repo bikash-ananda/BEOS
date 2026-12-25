@@ -171,7 +171,11 @@ export class CatalogueUploadService {
       const imageSourceName = clean(row.imagesourcename) || null;
       const sourceUrl = parseUrl(row.sourceurl, 'sourceUrl');
       if (!sourceUrl) {
-        issues.push('Row ' + rowNumber + ': sourceUrl is required for source traceability');
+        issues.push(
+          'Row ' +
+            rowNumber +
+            ': sourceUrl is required for source traceability',
+        );
       }
       if (imageUrl && (!imageSourceName || !imageSourceUrl)) {
         issues.push(

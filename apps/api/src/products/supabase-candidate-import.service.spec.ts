@@ -215,8 +215,10 @@ describe('SupabaseCandidateImportService', () => {
   it('mirrors batches larger than one page without skipping IDs', async () => {
     process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
-    const ids = Array.from({ length: 300 }, (_, index) =>
-      '00000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+    const ids = Array.from(
+      { length: 300 },
+      (_, index) =>
+        '00000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
     );
     const findMany = jest.fn().mockResolvedValue([]);
     const createMany = jest
@@ -250,8 +252,9 @@ describe('SupabaseCandidateImportService', () => {
       preserved: 0,
     });
     expect(request).toHaveBeenCalledTimes(2);
-    const firstUrl = new URL(request.mock.calls[0]?.[0] as string);
-    const secondUrl = new URL(request.mock.calls[1]?.[0] as string);
+    const calls = request.mock.calls as unknown as Array<[string]>;
+    const firstUrl = new URL(calls[0]?.[0] ?? '');
+    const secondUrl = new URL(calls[1]?.[0] ?? '');
     expect(firstUrl.searchParams.get('offset')).toBe('0');
     expect(secondUrl.searchParams.get('offset')).toBe('0');
     expect(firstUrl.searchParams.get('id')?.split(',')).toHaveLength(250);

@@ -704,6 +704,50 @@ export default function MasterPartLibraryWorkspace() {
                           />
                         </label>
                         <label>
+                          Product image URL
+                          <input
+                            type="url"
+                            value={editing.imageUrl ?? ''}
+                            onChange={(event) =>
+                              setEditing({ ...editing, imageUrl: event.target.value || null })
+                            }
+                          />
+                        </label>
+                        <label>
+                          Datasheet URL
+                          <input
+                            type="url"
+                            value={editing.datasheetUrl ?? ''}
+                            onChange={(event) =>
+                              setEditing({ ...editing, datasheetUrl: event.target.value || null })
+                            }
+                          />
+                        </label>
+                        <label>
+                          Source product URL
+                          <input
+                            type="url"
+                            value={editing.sourceUrl ?? ''}
+                            onChange={(event) =>
+                              setEditing({ ...editing, sourceUrl: event.target.value || null })
+                            }
+                          />
+                        </label>
+                        <label>
+                          Image licence status
+                          <select
+                            value={editing.licenceStatus}
+                            onChange={(event) =>
+                              setEditing({ ...editing, licenceStatus: event.target.value })
+                            }
+                          >
+                            <option value="UNKNOWN">Unknown — do not publish image</option>
+                            <option value="LINK_ONLY">Link only</option>
+                            <option value="APPROVED">Approved for reuse</option>
+                            <option value="RESTRICTED">Restricted — do not publish</option>
+                          </select>
+                        </label>
+                        <label>
                           Specifications (JSON)
                           <textarea
                             rows={8}

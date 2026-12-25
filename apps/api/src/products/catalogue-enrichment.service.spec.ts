@@ -16,9 +16,9 @@ describe('catalogue datasheet enrichment', () => {
   it('rejects unknown hosts, HTTP and credential-bearing URLs', () => {
     expect(isTrustedDatasheetUrl('https://example.com/part.pdf')).toBe(false);
     expect(isTrustedDatasheetUrl('http://www.ti.com/part.pdf')).toBe(false);
-    expect(
-      isTrustedDatasheetUrl('https://user:pass@ti.com/part.pdf'),
-    ).toBe(false);
+    expect(isTrustedDatasheetUrl('https://user:pass@ti.com/part.pdf')).toBe(
+      false,
+    );
   });
 
   it('extracts only supported technical fields from readable datasheet text', () => {

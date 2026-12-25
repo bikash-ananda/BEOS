@@ -141,20 +141,12 @@ export class CatalogueUploadService {
             typeof rawSpecifications === 'string'
               ? (JSON.parse(rawSpecifications) as unknown)
               : rawSpecifications;
-          if (
-            !parsed ||
-            typeof parsed !== 'object' ||
-            Array.isArray(parsed)
-          ) {
+          if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
             throw new Error('Expected an object');
           }
           specifications = parsed as Record<string, unknown>;
         } catch {
-          issues.push(
-            'Row ' +
-              rowNumber +
-              ': specifications must be a JSON object',
-          );
+          issues.push('Row ' + rowNumber + ': specifications must be a JSON object');
         }
       }
 

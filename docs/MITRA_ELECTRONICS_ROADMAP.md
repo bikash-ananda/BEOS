@@ -944,3 +944,32 @@ Do not begin WP-2/large-scale product collection or upload until WP-1 is impleme
 - Added tests for ID-scoped candidate mirroring and exact image-source matching. Full CI validation is pending.
 - No product rows were uploaded or modified. No production migration or deployment was run.
 - WP-1 remains **in progress** until CI confirms API tests, Prisma schema/client, web lint/type checks and builds. Then apply the two migrations through the controlled release process, verify schema and uploader behavior, and close WP-1 before WP-2.
+
+
+### 2026-12-25 — WP-1 integrated review and fresh catalogue baseline
+
+Latest implementation HEAD before this roadmap update: `db18184496d67a79ef6c1f909e027b1ee10f12c5`.
+
+Fresh read-only audit of `mitra_catalogue_products`:
+- Total records: 1,073.
+- Required identity fields missing: manufacturer 0; MPN 0; name 0; category 0.
+- Descriptions missing: 0.
+- Records with a datasheet URL: 535.
+- Records with an image URL: 0.
+- Records with `verified_at`: 0.
+- Records with a unit price: 0.
+- Records with `image_licence_status='APPROVED'`: 0.
+- All 1,073 still have `is_published=true`; this remains a directory visibility flag, not proof of verification or sale readiness.
+
+WP-1 integrated review:
+- Canonical CSV now includes independent product and image source fields. A collection guide explains exact MPN, HTTPS source, category, specifications and rights handling.
+- Upload requires an HTTPS product `sourceUrl`; any `imageUrl` requires separate image-source name and HTTPS image-source URL. New candidates remain PENDING.
+- The normal staff data-collection UI no longer promotes supplier API search; the existing backend provider code has not been expanded.
+- Incremental Supabase-to-VPS mirroring uses inserted candidate IDs. A paging correction and a 300-ID regression test cover batches larger than the 250-row API page.
+- Supabase candidate and VPS review-queue migration files add image provenance fields; Supabase also accepts `REVIEW_REQUIRED`. These migrations have only been exercised by the isolated CI migration job; **they have not been applied to production Supabase or the VPS database**.
+- The first integrated CI attempt (#501) failed API lint and two new upload tests. Formatting corrections were committed, and the two tests were corrected to assert the structured `BadRequestException` response rather than expecting the issue text as the Error message. The corrected test is in HEAD `db18184496d67a79ef6c1f909e027b1ee10f12c5`; run #503 is queued. Do not treat WP-1 as fully verified until a complete run on this HEAD succeeds.
+- No catalogue records were inserted, updated, deleted, verified or unpublished. No production migration or deployment was run.
+
+WP-1 status: **implementation complete; final CI verification pending; production migration/release separately gated**.
+
+Next: once CI passes, WP-1's code/template exit gate is complete. Proceed to WP-2 with a read-only, reversible 1,073-row audit manifest; do not upload or mass-update records. WP-2 must report duplicates, category distribution, specification completeness and prioritized enrichment batches.

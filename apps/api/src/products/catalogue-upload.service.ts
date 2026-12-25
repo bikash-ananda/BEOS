@@ -146,7 +146,9 @@ export class CatalogueUploadService {
           }
           specifications = parsed as Record<string, unknown>;
         } catch {
-          issues.push('Row ' + rowNumber + ': specifications must be a JSON object');
+          issues.push(
+            'Row ' + rowNumber + ': specifications must be a JSON object',
+          );
         }
       }
 

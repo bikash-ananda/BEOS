@@ -156,6 +156,22 @@ export default function MasterPartLibraryWorkspace() {
     onSuccess: async (result) => { toast.success(result.inserted + ' products imported; ' + result.duplicatesSkipped + ' duplicates skipped'); setCatalogueFile(null); await client.invalidateQueries({ queryKey: ['master-part-candidates'] }); },
     onError: (error: Error) => toast.error(error.message),
   });
+  const enrichDatasheets = useMutation({
+    mutationFn: () =>
+      apiFetch<{
+        processed: number;
+        enriched: number;
+        skipped: number;
+        outcomes: Array<{ mpn: string; status: string; fieldsAdded?: string[] }>;
+      }>('/products/master-library/enrich-datasheets?limit=10', { method: 'POST' }),
+    onSuccess: async (result) => {
+      toast.success(
+        'Datasheets checked: ' + result.processed + ', enriched: ' + result.enriched + ', skipped: ' + result.skipped,
+      );
+      await client.invalidateQueries({ queryKey: ['master-part-candidates'] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
   const importSupabaseCandidates = useMutation({
     mutationFn: () =>
       apiFetch<{
@@ -310,6 +326,15 @@ export default function MasterPartLibraryWorkspace() {
         <section className="master-part-card" aria-label="Bulk catalogue upload">
           <div className="master-part-content">
             <h2>Bulk product import</h2>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={enrichDatasheets.isPending}
+              onClick={() => enrichDatasheets.mutate()}
+            >
+              {enrichDatasheets.isPending ? 'Reading datasheets…' : 'Enrich from datasheets'}
+            </Button>
+
             <p>Upload CSV or Excel (.xlsx). Required columns: Manufacturer, MPN, Name, Category. Optional: Brand, Model, Description, ImageUrl, DatasheetUrl, Specifications (JSON), SourceProvider, SourceUrl, LicenceStatus.</p>
             <div className="master-part-link-row">
               <label>Product list (CSV / XLSX)<input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setCatalogueFile(event.target.files?.[0] ?? null)} /></label>

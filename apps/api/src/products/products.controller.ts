@@ -13,6 +13,7 @@ import {
 import type { Request } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CatalogueUploadService } from './catalogue-upload.service';
+import { CatalogueEnrichmentService } from './catalogue-enrichment.service';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
@@ -47,6 +48,7 @@ export class ProductsController {
     private readonly catalogueSync?: CatalogueSyncService,
     private readonly candidateImport?: SupabaseCandidateImportService,
     private readonly catalogueUpload?: CatalogueUploadService,
+    private readonly catalogueEnrichment?: CatalogueEnrichmentService,
   ) {}
 
   @Get()
@@ -99,6 +101,16 @@ export class ProductsController {
     @Req() request: Request,
   ) {
     return this.catalogueUpload?.upload(user, file, request.ip);
+  }
+
+  @Post('master-library/enrich-datasheets')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  enrichDatasheets(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('limit') limit: string | undefined,
+    @Req() request: Request,
+  ) {
+    return this.catalogueEnrichment?.enrichPending(user, request.ip, Number(limit ?? 10));
   }
 
   @Post('master-library/import-supabase')

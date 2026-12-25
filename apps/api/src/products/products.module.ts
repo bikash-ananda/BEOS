@@ -11,6 +11,7 @@ import { SupplierCatalogueController } from './supplier-catalogue.controller';
 import { SupplierCatalogueService } from './supplier-catalogue.service';
 import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
 import { CatalogueUploadService } from './catalogue-upload.service';
+import { CatalogueEnrichmentService } from './catalogue-enrichment.service';
 
 @Module({
   imports: [AuditModule, FilesModule],
@@ -27,6 +28,7 @@ import { CatalogueUploadService } from './catalogue-upload.service';
     SupplierCatalogueService,
     SupabaseCandidateImportService,
     CatalogueUploadService,
+    CatalogueEnrichmentService,
   ],
   exports: [ProductsService, ProductDocumentsService],
 })

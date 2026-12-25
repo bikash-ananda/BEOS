@@ -97,7 +97,7 @@ export class ProductsController {
   )
   bulkUpload(
     @CurrentUser() user: AuthenticatedUser,
-    @UploadedFile() file: Express.Multer.File,
+    @UploadedFile() file: { originalname: string; buffer: Buffer },
     @Req() request: Request,
   ) {
     return this.catalogueUpload?.upload(user, file, request.ip);

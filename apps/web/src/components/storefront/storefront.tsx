@@ -369,7 +369,9 @@ export default function Storefront({ lang }: { lang: string }) {
                       type="button"
                       className="store-add-to-quote"
                       disabled={
+                        product.verificationStatus !== 'verified' ||
                         product.unitPrice == null ||
+                        Number(product.unitPrice) <= 0 ||
                         product.stockStatus !== 'in_stock'
                       }
                       title={

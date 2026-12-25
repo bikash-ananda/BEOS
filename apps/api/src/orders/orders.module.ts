@@ -144,9 +144,42 @@ class OrdersService {
         if (ids.length !== input.items.length) throw new BadRequestException('Duplicate products must be combined into one cart line');
         const products = await tx.product.findMany({
           where: { id: { in: ids }, isActive: true, isPublished: true },
-          select: { id: true, sku: true, name: true, unitPrice: true, currency: true },
+          select: {
+            id: true,
+            sku: true,
+            name: true,
+            unitPrice: true,
+            currency: true,
+            masterPartCandidates: {
+              where: { verificationStatus: 'LINKED' },
+              select: { id: true },
+              take: 1,
+            },
+            catalogueSyncJob: {
+              select: { action: true, status: true },
+            },
+          },
         });
         if (products.length !== ids.length) throw new BadRequestException('One or more products are unavailable');
+        if (
+          products.some(
+            (product) =>
+              product.masterPartCandidates.length === 0 ||
+              product.catalogueSyncJob?.action !== 'PUBLISH' ||
+              product.catalogueSyncJob?.status !== 'SYNCED',
+          )
+        ) {
+          throw new BadRequestException(
+            'One or more products have not passed catalogue verification and publication',
+          );
+        }
+        if (
+          products.some((product) => new Prisma.Decimal(product.unitPrice).lte(0))
+        ) {
+          throw new BadRequestException(
+            'One or more products do not have a valid sale price',
+          );
+        }
         if (products.some((product) => product.currency !== 'NPR')) {
           throw new BadRequestException('Online checkout currently supports NPR-priced products only');
         }

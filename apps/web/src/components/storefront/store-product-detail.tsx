@@ -273,7 +273,10 @@ export default function StoreProductDetail({
             })),
         }
       : {}),
-    ...(Number.isFinite(numericPrice) && numericPrice >= 0
+    ...(Number.isFinite(numericPrice) &&
+    numericPrice > 0 &&
+    item.verificationStatus === 'verified' &&
+    item.stockStatus === 'in_stock'
       ? {
           offers: {
             '@type': 'Offer',
@@ -387,7 +390,12 @@ export default function StoreProductDetail({
             <button
               className="store-enquiry-button"
               type="button"
-              disabled={item.stockStatus !== 'in_stock'}
+              disabled={
+                item.verificationStatus !== 'verified' ||
+                item.unitPrice == null ||
+                Number(item.unitPrice) <= 0 ||
+                item.stockStatus !== 'in_stock'
+              }
               title={
                 item.stockStatus === 'out_of_stock'
                   ? t('Out of stock', 'स्टकमा छैन')

@@ -5,8 +5,8 @@ import { AuditService } from '../audit/audit.service';
 import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
 type Row = Record<string, unknown>;
 const clean = (v: unknown) => v === undefined || v === null ? '' : String(v).trim();
-const norm = (v: string) => v.normalize('NFKC').trim().toUpperCase().replace(/[\\s\\u200B-\\u200D]+/g, '');
-const key = (v: string) => v.trim().replace(/[\\s_-]+/g, '').toLowerCase();
+const norm = (v: string) => v.normalize('NFKC').trim().toUpperCase().replace(/[\s\u200B-\u200D]+/g, '');
+const key = (v: string) => v.trim().replace(/[\s_-]+/g, '').toLowerCase();
 @Injectable()
 export class CatalogueUploadService {
   constructor(private readonly importer: SupabaseCandidateImportService, private readonly audit: AuditService) {}
@@ -34,7 +34,7 @@ export class CatalogueUploadService {
       data.push({ manufacturer, manufacturer_normalized: mn, brand: clean(r.brand) || null, mpn, mpn_normalized: pn, model: clean(r.model) || null, name, description: clean(r.description) || null, category, product_type: clean(r.producttype) || 'Component', image_url: url(r.imageurl,'imageUrl'), datasheet_url: url(r.datasheeturl,'datasheetUrl'), specifications, source_provider: clean(r.sourceprovider) || 'MANUAL_IMPORT', source_record_id: clean(r.sourcerecordid) || null, source_url: url(r.sourceurl,'sourceUrl'), licence_status: licence, review_status: 'PENDING', review_notes: 'Bulk imported as pending; verify exact MPN, technical details, source and image rights before publication.' });
     });
     if (issues.length) throw new BadRequestException({ message: 'Correct the file rows and upload again', issueCount: issues.length, issues: issues.slice(0,30) });
-    const base = process.env.SUPABASE_URL?.replace(/\\/$/, ''), secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const base = process.env.SUPABASE_URL?.replace(/\/$/, ''), secret = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!base || !secret) throw new ServiceUnavailableException('Public catalogue import is not configured');
     let inserted = 0;
     for (let i=0; i<data.length; i+=100) { const response = await fetch(base + '/rest/v1/mitra_catalogue_candidates?on_conflict=manufacturer_normalized,mpn_normalized', { method:'POST', headers:{ apikey:secret, authorization:'Bearer '+secret, 'content-type':'application/json', prefer:'resolution=ignore-duplicates,return=representation' }, body:JSON.stringify(data.slice(i,i+100)), signal:AbortSignal.timeout(20000) }); if (!response.ok) throw new ServiceUnavailableException('Catalogue import stopped at row ' + (i+1) + '; Supabase returned ' + response.status); inserted += ((await response.json()) as unknown[]).length; }

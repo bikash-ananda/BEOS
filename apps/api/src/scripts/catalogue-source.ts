@@ -41,7 +41,6 @@ export function summarizeCatalogueSource(rows: SourceRow[]) {
       mpn,
       name: field(row, 'name'),
       category,
-      
     };
     for (const [name, value] of Object.entries(required)) {
       if (!value) reasons.push(`Missing ${name}`);

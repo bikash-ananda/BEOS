@@ -93,12 +93,7 @@ function parseRow(raw: CatalogueRow, rowNumber: number): Candidate {
   const sourceProvider =
     pick(raw, 'sourceProvider', 'source_provider') || 'MANUAL_IMPORT';
   const sourceUrl = pick(raw, 'sourceUrl', 'source_url');
-  if (
-    !manufacturer ||
-    !mpn ||
-    !name ||
-    !category
-  ) {
+  if (!manufacturer || !mpn || !name || !category) {
     throw new Error(
       `Row ${rowNumber}: manufacturer, mpn, name and category are required`,
     );

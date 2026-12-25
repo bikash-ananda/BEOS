@@ -110,7 +110,11 @@ export class ProductsController {
     @Query('limit') limit: string | undefined,
     @Req() request: Request,
   ) {
-    return this.catalogueEnrichment?.enrichPending(user, request.ip, Number(limit ?? 10));
+    return this.catalogueEnrichment?.enrichPending(
+      user,
+      request.ip,
+      Number(limit ?? 10),
+    );
   }
 
   @Post('master-library/import-supabase')

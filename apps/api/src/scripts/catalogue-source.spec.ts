@@ -61,7 +61,12 @@ describe('catalogue source inventory', () => {
   });
   it('accepts the four essential fields without inventing source provenance', () => {
     const report = summarizeCatalogueSource([
-      { manufacturer: 'Example', mpn: 'AB-12', name: 'Example AB-12', category: 'Sensors' },
+      {
+        manufacturer: 'Example',
+        mpn: 'AB-12',
+        name: 'Example AB-12',
+        category: 'Sensors',
+      },
     ]);
     expect(report.rowsWithIssues).toBe(0);
     expect(report.uniqueIdentities).toBe(1);

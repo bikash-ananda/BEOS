@@ -153,10 +153,10 @@ function offer(
     item.ProductDetailUrl ?? item.ProductUrl ?? item.productUrl,
   );
   const imageUrl = safeProductUrl(
-    item.PhotoUrl ?? item.photoUrl ?? item.ImageUrl ?? item.imageUrl,
+    item.PhotoUrl ?? item.photoUrl ?? item.ImageUrl ?? item.imageUrl ?? item.ImagePath ?? item.imagePath ?? item.ProductImageUrl ?? item.productImageUrl,
   );
   const datasheetUrl = safeProductUrl(
-    item.DatasheetUrl ?? item.DataSheetUrl ?? item.datasheetUrl,
+    item.DatasheetUrl ?? item.DataSheetUrl ?? item.datasheetUrl ?? item.DataSheetLink ?? item.dataSheetLink,
   );
   return {
     provider,

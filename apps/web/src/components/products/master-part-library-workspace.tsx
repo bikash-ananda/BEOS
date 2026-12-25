@@ -660,7 +660,7 @@ export default function MasterPartLibraryWorkspace() {
                                       <span>Supplier reported quantity: {offer.supplierQuantityAvailable} (not MITRA stock)</span>
                                     )}
                                     {offer.productUrl && <a href={offer.productUrl} target="_blank" rel="noreferrer">Source <ExternalLink size={13} /></a>}
-                                    {offer.imageUrl && <a href={offer.imageUrl} target="_blank" rel="noreferrer">Image preview <ExternalLink size={13} /></a>}
+                                    {offer.imageUrl && <><a href={offer.imageUrl} target="_blank" rel="noreferrer">Image source <ExternalLink size={13} /></a><img src={offer.imageUrl} alt={'Supplier preview for ' + (offer.mpn ?? offer.supplierPartNumber)} loading="lazy" referrerPolicy="no-referrer" style={{ width: 112, height: 88, objectFit: 'contain', background: '#fff', borderRadius: 6 }} /></>}
                                     {offer.datasheetUrl && <a href={offer.datasheetUrl} target="_blank" rel="noreferrer">Datasheet <ExternalLink size={13} /></a>}
                                     <Button
                                       type="button"

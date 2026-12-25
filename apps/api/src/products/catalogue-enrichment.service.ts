@@ -23,7 +23,22 @@ const TRUSTED_DATASHEET_HOSTS = [
   'diodes.com', 'skyworksinc.com', 'qorvo.com', 'broadcom.com',
   'intel.com', 'amd.com', 'samsung.com', 'panasonic.com',
   'nichicon.com', 'kemet.com', 'taiyo-yuden.com', 'digikey.com',
-  'mouser.com', 'lcsc.com',
+  'mouser.com', 'lcsc.com', 'maximintegrated.com', 'mccsemi.com',
+  'centralsemi.com', 'digi.com', 'osram.info', 'allegromicro.com',
+  'cui.com', 'omron.com', 'silabs.com', 'semtech.com', 'nexperia.com',
+  'harwin.com', 'amphenol-icc.com', 'bosch.com', 'sparkfun.com',
+  'linxtechnologies.com', 'jae.com', 'ams.com', 'ftdichip.com',
+  'flir.com', 'nordicsemi.com', 'ckswitches.com', 'idt.com', 'lumex.com',
+  'toshiba.com', 'murata-ps.com', 'hirose.com', 'wiznet.io',
+  'pulseeng.com', 'belfuse.com', 'melexis.com', 'we-online.de',
+  'ametherm.com', 'decawave.com', 'ttelectronics.com', 'nimbelink.com',
+  'schurter.com', 'power.com', 'invensense.com', 'johansontechnology.com',
+  'abracon.com', 'lairdtech.com', 'particle.io', 'psemi.com',
+  'parallax.com', 'amphenolcanada.com', 'qualcomm.com', 'tdk-lambda.com',
+  'u-blox.com', 'simblee.com', 'monolithicpower.com', 'recom-power.com',
+  'honeywell.com', 'mill-max.com', 'maxlinear.com', 'everspin.com',
+  'espressif.com', 'trinamic.com', 'nidec-copal-electronics.com',
+  'nurdspace.nl', 'cotorelay.com', 'sitime.com', 'adafruit.com',
 ];
 
 export function isTrustedDatasheetUrl(value: string): boolean {

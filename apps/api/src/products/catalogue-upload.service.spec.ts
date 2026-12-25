@@ -121,7 +121,7 @@ describe('CatalogueUploadService', () => {
       [string, RequestInit?]
     >;
     const payload = JSON.parse(
-      String(calls[1]?.[1]?.body),
+      calls[1]?.[1]?.body as string,
     ) as Array<Record<string, unknown>>;
     expect(payload[0]).toMatchObject({
       source_url: 'https://manufacturer.example/EX-101',
@@ -178,7 +178,7 @@ describe('CatalogueUploadService', () => {
     expect(calls).toHaveLength(2);
     expect(calls[1]?.[1]?.method).toBe('PATCH');
     const patch = JSON.parse(
-      String(calls[1]?.[1]?.body),
+      calls[1]?.[1]?.body as string,
     ) as Record<string, unknown>;
     expect(patch).toMatchObject({
       name: 'Precision environmental sensor EX-100',

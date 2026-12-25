@@ -45,6 +45,9 @@ type SupplierOffer = {
   productUrl: string | null;
   imageUrl: string | null;
   datasheetUrl: string | null;
+  currency: string | null;
+  supplierPrice: number | null;
+  supplierQuantityAvailable: number | null;
 };
 type SupplierLookupResult = {
   provider: 'mouser' | 'digikey' | 'lcsc';
@@ -283,7 +286,6 @@ export default function MasterPartLibraryWorkspace() {
       const params = new URLSearchParams({
         mpn: candidate.mpn,
         manufacturer: candidate.manufacturer,
-        provider: 'digikey',
       });
       return apiFetch<SupplierLookupResult[]>(
         `/products/supplier-offers?${params.toString()}`,
@@ -293,9 +295,9 @@ export default function MasterPartLibraryWorkspace() {
       setSupplierResults(results);
       const match = results.find((result) => result.status === 'ok');
       if (!match?.offers.length) {
-        toast.info('No DigiKey product match returned. Check API credentials and MPN.');
+        toast.info('No supplier result returned. Check provider credentials and the exact MPN.');
       } else {
-        toast.success(match.offers.length + ' DigiKey result(s) found. Review before applying.');
+        toast.success(results.reduce((count, result) => count + result.offers.length, 0) + ' supplier result(s) found. Review exact matches before applying.');
       }
     },
     onError: (error: Error) => toast.error(error.message),
@@ -627,41 +629,58 @@ export default function MasterPartLibraryWorkspace() {
                       >
                         <div className="master-part-card">
                           <h3>Find official supplier data</h3>
-                          <p>Search DigiKey by exact manufacturer and MPN. Returned media remains unapproved until its reuse rights are reviewed.</p>
+                          <p>Search configured Mouser, DigiKey and LCSC sources by manufacturer and MPN. Supplier prices and stock are references only; they never change MITRA selling prices or inventory. Confirm exact part identity and image reuse rights before saving.</p>
                           <Button
                             type="button"
                             variant="secondary"
                             disabled={supplierLookup.isPending}
                             onClick={() => supplierLookup.mutate(editing)}
                           >
-                            {supplierLookup.isPending ? 'Searching DigiKey…' : 'Search DigiKey'}
+                            {supplierLookup.isPending ? 'Searching suppliers…' : 'Search all configured suppliers'}
                           </Button>
                           {supplierResults.map((result) => (
                             <div key={result.provider}>
                               <p>{result.provider}: {result.status}</p>
-                              {result.offers.map((offer) => (
-                                <div key={offer.supplierPartNumber} className="master-part-meta">
-                                  <span>{offer.manufacturer ?? 'Manufacturer unknown'} · {offer.mpn ?? offer.supplierPartNumber}</span>
-                                  {offer.productUrl && <a href={offer.productUrl} target="_blank" rel="noreferrer">Source <ExternalLink size={13} /></a>}
-                                  {offer.imageUrl && <a href={offer.imageUrl} target="_blank" rel="noreferrer">Image preview <ExternalLink size={13} /></a>}
-                                  {offer.datasheetUrl && <a href={offer.datasheetUrl} target="_blank" rel="noreferrer">Datasheet <ExternalLink size={13} /></a>}
-                                  <Button
-                                    type="button"
-                                    variant="secondary"
-                                    onClick={() => setEditing({
-                                      ...editing,
-                                      description: editing.description || offer.description,
-                                      imageUrl: editing.imageUrl || offer.imageUrl,
-                                      datasheetUrl: editing.datasheetUrl || offer.datasheetUrl,
-                                      sourceProvider: 'DIGIKEY',
-                                      sourceUrl: editing.sourceUrl || offer.productUrl,
-                                      licenceStatus: editing.licenceStatus || 'UNKNOWN',
-                                    })}
-                                  >
-                                    Apply missing details
-                                  </Button>
-                                </div>
-                              ))}
+                              {result.offers.map((offer) => {
+                                const normalizePart = (value: string | null | undefined) =>
+                                  (value ?? '').normalize('NFKC').toUpperCase().replace(/[^A-Z0-9]/g, '');
+                                const exactMpn =
+                                  normalizePart(offer.mpn) === normalizePart(editing.mpn);
+                                const exactManufacturer =
+                                  normalizePart(offer.manufacturer) === normalizePart(editing.manufacturer);
+                                const exactMatch = exactMpn && exactManufacturer;
+                                return (
+                                  <div key={offer.supplierPartNumber} className="master-part-meta">
+                                    <strong>{offer.manufacturer ?? 'Manufacturer unknown'} · {offer.mpn ?? offer.supplierPartNumber}</strong>
+                                    <span>{exactMatch ? 'Exact manufacturer + MPN match' : 'Identity not confirmed — do not apply automatically'}</span>
+                                    {offer.currency && offer.supplierPrice !== null && (
+                                      <span>Supplier reference: {offer.currency} {offer.supplierPrice} (not MITRA selling price)</span>
+                                    )}
+                                    {offer.supplierQuantityAvailable !== null && (
+                                      <span>Supplier reported quantity: {offer.supplierQuantityAvailable} (not MITRA stock)</span>
+                                    )}
+                                    {offer.productUrl && <a href={offer.productUrl} target="_blank" rel="noreferrer">Source <ExternalLink size={13} /></a>}
+                                    {offer.imageUrl && <a href={offer.imageUrl} target="_blank" rel="noreferrer">Image preview <ExternalLink size={13} /></a>}
+                                    {offer.datasheetUrl && <a href={offer.datasheetUrl} target="_blank" rel="noreferrer">Datasheet <ExternalLink size={13} /></a>}
+                                    <Button
+                                      type="button"
+                                      variant="secondary"
+                                      disabled={!exactMatch}
+                                      onClick={() => setEditing({
+                                        ...editing,
+                                        description: editing.description || offer.description,
+                                        imageUrl: editing.imageUrl || offer.imageUrl,
+                                        datasheetUrl: editing.datasheetUrl || offer.datasheetUrl,
+                                        sourceProvider: result.provider.toUpperCase(),
+                                        sourceUrl: editing.sourceUrl || offer.productUrl,
+                                        licenceStatus: editing.licenceStatus || 'UNKNOWN',
+                                      })}
+                                    >
+                                      Apply missing details
+                                    </Button>
+                                  </div>
+                                );
+                              })}
                             </div>
                           ))}
                         </div>

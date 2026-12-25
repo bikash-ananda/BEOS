@@ -52,16 +52,16 @@ describe('SupabaseCandidateImportService', () => {
   it('adds pending records to the review queue without approving or publishing them', async () => {
     process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co/';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
-    const findUnique = jest.fn().mockResolvedValue(null);
+    const findMany = jest.fn().mockResolvedValue([]);
     let createdData: unknown;
-    const create = jest.fn(({ data }: { data: unknown }) => {
+    const createMany = jest.fn(({ data }: { data: unknown }) => {
       createdData = data;
-      return Promise.resolve({ id: 'candidate-1' });
+      return Promise.resolve({ count: 1 });
     });
-    const update = jest.fn();
+    const updateMany = jest.fn();
     const record = jest.fn().mockResolvedValue(undefined);
     const prisma = {
-      masterPartCandidate: { findUnique, create, update },
+      masterPartCandidate: { findMany, createMany, updateMany },
     } as unknown as PrismaService;
     const service = new SupabaseCandidateImportService(prisma, {
       record,
@@ -75,13 +75,15 @@ describe('SupabaseCandidateImportService', () => {
       { read: 1, created: 1, refreshed: 0, preserved: 0 },
     );
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(createdData).toMatchObject({
-      manufacturer: row.manufacturer,
-      mpn: row.mpn,
-      verificationStatus: 'PENDING',
-      licenceStatus: 'APPROVED',
-    });
-    expect(update).not.toHaveBeenCalled();
+    expect(createdData).toMatchObject([
+      {
+        manufacturer: row.manufacturer,
+        mpn: row.mpn,
+        verificationStatus: 'PENDING',
+        licenceStatus: 'APPROVED',
+      },
+    ]);
+    expect(updateMany).not.toHaveBeenCalled();
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({
         action: 'product.master_part_supabase_imported',
@@ -94,21 +96,28 @@ describe('SupabaseCandidateImportService', () => {
   it('refreshes pending records and preserves reviewed records', async () => {
     process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co';
     process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
-    const findUnique = jest
-      .fn()
-      .mockResolvedValueOnce({ id: 'pending-1', verificationStatus: 'PENDING' })
-      .mockResolvedValueOnce({
+    const findMany = jest.fn().mockResolvedValueOnce([
+      {
+        id: 'pending-1',
+        manufacturerNormalized: row.manufacturer_normalized,
+        mpnNormalized: row.mpn_normalized,
+        verificationStatus: 'PENDING',
+      },
+      {
         id: 'verified-1',
+        manufacturerNormalized: row.manufacturer_normalized,
+        mpnNormalized: 'EX-101',
         verificationStatus: 'VERIFIED',
-      });
+      },
+    ]);
     let updatedData: unknown;
-    const update = jest.fn(({ data }: { data: unknown }) => {
+    const updateMany = jest.fn(({ data }: { data: unknown }) => {
       updatedData = data;
-      return Promise.resolve({ id: 'pending-1' });
+      return Promise.resolve({ count: 1 });
     });
-    const create = jest.fn();
+    const createMany = jest.fn();
     const prisma = {
-      masterPartCandidate: { findUnique, create, update },
+      masterPartCandidate: { findMany, createMany, updateMany },
     } as unknown as PrismaService;
     const service = new SupabaseCandidateImportService(prisma, {
       record: jest.fn().mockResolvedValue(undefined),
@@ -130,8 +139,47 @@ describe('SupabaseCandidateImportService', () => {
       refreshed: 1,
       preserved: 1,
     });
-    expect(updatedData).toMatchObject({ verificationStatus: 'PENDING' });
-    expect(create).not.toHaveBeenCalled();
+    expect(updatedData).toMatchObject({ name: row.name });
+    expect(updatedData).not.toHaveProperty('verificationStatus');
+    expect(createMany).not.toHaveBeenCalled();
+  });
+
+  it('preserves a record reviewed after the batch lookup', async () => {
+    process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
+    const updateMany = jest.fn().mockResolvedValue({ count: 0 });
+    const prisma = {
+      masterPartCandidate: {
+        findMany: jest.fn().mockResolvedValue([
+          {
+            id: 'pending-1',
+            manufacturerNormalized: row.manufacturer_normalized,
+            mpnNormalized: row.mpn_normalized,
+            verificationStatus: 'PENDING',
+          },
+        ]),
+        createMany: jest.fn(),
+        updateMany,
+      },
+    } as unknown as PrismaService;
+    const service = new SupabaseCandidateImportService(prisma, {
+      record: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService);
+    global.fetch = (jest.fn() as jest.MockedFunction<typeof fetch>)
+      .mockResolvedValueOnce(new Response(JSON.stringify([row])))
+      .mockResolvedValueOnce(new Response('[]'));
+
+    await expect(service.importPending(reviewer)).resolves.toEqual({
+      read: 1,
+      created: 0,
+      refreshed: 0,
+      preserved: 1,
+    });
+    expect(updateMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'pending-1', verificationStatus: 'PENDING' },
+      }),
+    );
   });
 
   it('requires server-only Supabase credentials', async () => {

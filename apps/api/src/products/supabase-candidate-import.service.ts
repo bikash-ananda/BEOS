@@ -125,28 +125,38 @@ export class SupabaseCandidateImportService {
       }
       if (page.length === 0) break;
 
-      for (const row of page) {
-        const unique = {
-          manufacturerNormalized_mpnNormalized: {
+      const existingRows = await this.prisma.masterPartCandidate.findMany({
+        where: {
+          OR: page.map((row) => ({
             manufacturerNormalized: row.manufacturer_normalized,
             mpnNormalized: row.mpn_normalized,
-          },
-        };
-        const existing = await this.prisma.masterPartCandidate.findUnique({
-          where: unique,
-          select: { id: true, verificationStatus: true },
-        });
-        if (existing && existing.verificationStatus !== 'PENDING') {
-          preserved += 1;
-          continue;
-        }
+          })),
+        },
+        select: {
+          id: true,
+          manufacturerNormalized: true,
+          mpnNormalized: true,
+          verificationStatus: true,
+        },
+      });
+      const identityKey = (manufacturer: string, mpn: string) =>
+        `${manufacturer}\u0000${mpn}`;
+      const existingByIdentity = new Map(
+        existingRows.map((existing) => [
+          identityKey(existing.manufacturerNormalized, existing.mpnNormalized),
+          existing,
+        ]),
+      );
+      const createData: Prisma.MasterPartCandidateCreateManyInput[] = [];
 
-        const data = {
+      for (const row of page) {
+        const existing = existingByIdentity.get(
+          identityKey(row.manufacturer_normalized, row.mpn_normalized),
+        );
+        const data: Prisma.MasterPartCandidateUpdateManyMutationInput = {
           manufacturer: row.manufacturer,
-          manufacturerNormalized: row.manufacturer_normalized,
           brand: row.brand,
           mpn: row.mpn,
-          mpnNormalized: row.mpn_normalized,
           model: row.model,
           name: row.name,
           description: row.description,
@@ -159,18 +169,32 @@ export class SupabaseCandidateImportService {
           sourceRecordId: row.source_record_id,
           sourceUrl: row.source_url,
           licenceStatus: row.licence_status,
-          verificationStatus: 'PENDING' as const,
         };
         if (!existing) {
-          await this.prisma.masterPartCandidate.create({ data });
-          created += 1;
+          createData.push({
+            ...data,
+            manufacturerNormalized: row.manufacturer_normalized,
+            mpnNormalized: row.mpn_normalized,
+            verificationStatus: 'PENDING',
+          } as Prisma.MasterPartCandidateCreateManyInput);
+        } else if (existing.verificationStatus !== 'PENDING') {
+          preserved += 1;
         } else {
-          await this.prisma.masterPartCandidate.update({
-            where: { id: existing.id },
+          const updated = await this.prisma.masterPartCandidate.updateMany({
+            where: { id: existing.id, verificationStatus: 'PENDING' },
             data,
           });
-          refreshed += 1;
+          if (updated.count > 0) refreshed += 1;
+          else preserved += 1;
         }
+      }
+      if (createData.length > 0) {
+        const inserted = await this.prisma.masterPartCandidate.createMany({
+          data: createData,
+          skipDuplicates: true,
+        });
+        created += inserted.count;
+        preserved += createData.length - inserted.count;
       }
       read += page.length;
       if (page.length < pageSize) break;

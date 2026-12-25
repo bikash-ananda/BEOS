@@ -41,8 +41,7 @@ export function summarizeCatalogueSource(rows: SourceRow[]) {
       mpn,
       name: field(row, 'name'),
       category,
-      sourceProvider: field(row, 'sourceProvider', 'source_provider'),
-      sourceUrl: field(row, 'sourceUrl', 'source_url'),
+      
     };
     for (const [name, value] of Object.entries(required)) {
       if (!value) reasons.push(`Missing ${name}`);

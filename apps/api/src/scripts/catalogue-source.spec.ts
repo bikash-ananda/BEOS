@@ -9,8 +9,6 @@ describe('catalogue source inventory', () => {
     mpn: 'AB-12',
     name: 'Example AB-12',
     category: 'Sensors',
-    source_provider: 'Source',
-    source_url: 'https://example.com/part',
     specifications: '{"interface":"I2C"}',
   };
 
@@ -60,5 +58,12 @@ describe('catalogue source inventory', () => {
         reasons: ['Missing manufacturer', 'Invalid specifications JSON'],
       },
     ]);
+  });
+  it('accepts the four essential fields without inventing source provenance', () => {
+    const report = summarizeCatalogueSource([
+      { manufacturer: 'Example', mpn: 'AB-12', name: 'Example AB-12', category: 'Sensors' },
+    ]);
+    expect(report.rowsWithIssues).toBe(0);
+    expect(report.uniqueIdentities).toBe(1);
   });
 });

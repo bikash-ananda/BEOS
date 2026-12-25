@@ -20,7 +20,7 @@ type SupabaseCandidate = {
   specifications: Record<string, unknown>;
   source_provider: string;
   source_record_id: string | null;
-  source_url: string;
+  source_url: string | null;
   licence_status: string;
   review_status: string;
 };
@@ -58,7 +58,7 @@ function isCandidate(value: unknown): value is SupabaseCandidate {
     typeof row.category === 'string' &&
     typeof row.product_type === 'string' &&
     typeof row.source_provider === 'string' &&
-    typeof row.source_url === 'string' &&
+    (row.source_url === null || typeof row.source_url === 'string') &&
     typeof row.licence_status === 'string' &&
     row.review_status === 'PENDING' &&
     typeof row.specifications === 'object' &&

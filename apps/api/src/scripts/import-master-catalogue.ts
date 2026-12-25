@@ -25,7 +25,7 @@ type Candidate = {
   specifications: Record<string, unknown>;
   source_provider: string;
   source_record_id: string | null;
-  source_url: string;
+  source_url: string | null;
   licence_status: string;
   review_status: 'PENDING';
   review_notes: string;
@@ -90,18 +90,17 @@ function parseRow(raw: CatalogueRow, rowNumber: number): Candidate {
   const mpn = pick(raw, 'mpn');
   const name = pick(raw, 'name');
   const category = pick(raw, 'category');
-  const sourceProvider = pick(raw, 'sourceProvider', 'source_provider');
+  const sourceProvider =
+    pick(raw, 'sourceProvider', 'source_provider') || 'MANUAL_IMPORT';
   const sourceUrl = pick(raw, 'sourceUrl', 'source_url');
   if (
     !manufacturer ||
     !mpn ||
     !name ||
-    !category ||
-    !sourceProvider ||
-    !sourceUrl
+    !category
   ) {
     throw new Error(
-      `Row ${rowNumber}: manufacturer, mpn, name, category, sourceProvider and sourceUrl are required`,
+      `Row ${rowNumber}: manufacturer, mpn, name and category are required`,
     );
   }
 
@@ -145,7 +144,7 @@ function parseRow(raw: CatalogueRow, rowNumber: number): Candidate {
     specifications,
     source_provider: sourceProvider,
     source_record_id: pick(raw, 'sourceRecordId', 'source_record_id') ?? null,
-    source_url: sourceUrl,
+    source_url: sourceUrl ?? null,
     licence_status: licenceStatus,
     review_status: 'PENDING',
     review_notes:

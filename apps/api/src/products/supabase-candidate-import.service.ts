@@ -113,6 +113,7 @@ export class SupabaseCandidateImportService {
     }
 
     let read = 0;
+    let idOffset = 0;
     let created = 0;
     let refreshed = 0;
     let preserved = 0;
@@ -122,9 +123,13 @@ export class SupabaseCandidateImportService {
         select: 'id,' + select,
         review_status: 'eq.PENDING',
         order: 'id.asc',
-        limit: String(ids ? Math.min(pageSize, ids.length) : pageSize),
-        offset: String(read),
-        ...(ids ? { id: 'in.(' + ids.slice(read, read + pageSize).join(',') + ')' } : {}),
+        limit: String(ids ? Math.min(pageSize, ids.length - idOffset) : pageSize),
+        offset: String(ids ? 0 : read),
+        ...(ids
+          ? {
+              id: 'in.(' + ids.slice(idOffset, idOffset + pageSize).join(',') + ')',
+            }
+          : {}),
       });
       const response = await fetch(
         `${base}/rest/v1/mitra_catalogue_candidates?${params}`,
@@ -223,7 +228,12 @@ export class SupabaseCandidateImportService {
         preserved += createData.length - inserted.count;
       }
       read += page.length;
-      if (ids ? read >= ids.length : page.length < pageSize) break;
+      if (ids) {
+        idOffset += Math.min(pageSize, ids.length - idOffset);
+        if (idOffset >= ids.length) break;
+      } else if (page.length < pageSize) {
+        break;
+      }
       if (read > 100_000) {
         throw new ServiceUnavailableException(
           'Supabase pending candidate count exceeds the supported limit',

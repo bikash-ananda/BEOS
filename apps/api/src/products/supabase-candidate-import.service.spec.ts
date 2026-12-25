@@ -212,6 +212,48 @@ describe('SupabaseCandidateImportService', () => {
     expect(request).toHaveBeenCalledTimes(1);
   });
 
+  it('mirrors batches larger than one page without skipping IDs', async () => {
+    process.env.SUPABASE_URL = 'https://catalogue.example.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-key';
+    const ids = Array.from({ length: 300 }, (_, index) =>
+      '00000000-0000-4000-8000-' + String(index + 1).padStart(12, '0'),
+    );
+    const findMany = jest.fn().mockResolvedValue([]);
+    const createMany = jest
+      .fn()
+      .mockResolvedValueOnce({ count: 250 })
+      .mockResolvedValueOnce({ count: 50 });
+    const prisma = {
+      masterPartCandidate: { findMany, createMany, updateMany: jest.fn() },
+    } as unknown as PrismaService;
+    const service = new SupabaseCandidateImportService(prisma, {
+      record: jest.fn().mockResolvedValue(undefined),
+    } as unknown as AuditService);
+    const request = jest
+      .fn()
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(ids.slice(0, 250).map((id) => ({ ...row, id })))),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(ids.slice(250).map((id) => ({ ...row, id })))),
+      );
+    global.fetch = request as typeof fetch;
+
+    await expect(service.importByIds(reviewer, ids)).resolves.toEqual({
+      read: 300,
+      created: 300,
+      refreshed: 0,
+      preserved: 0,
+    });
+    expect(request).toHaveBeenCalledTimes(2);
+    const firstUrl = new URL(request.mock.calls[0]?.[0] as string);
+    const secondUrl = new URL(request.mock.calls[1]?.[0] as string);
+    expect(firstUrl.searchParams.get('offset')).toBe('0');
+    expect(secondUrl.searchParams.get('offset')).toBe('0');
+    expect(firstUrl.searchParams.get('id')?.split(',')).toHaveLength(250);
+    expect(secondUrl.searchParams.get('id')?.split(',')).toHaveLength(50);
+  });
+
   it('requires server-only Supabase credentials', async () => {
     delete process.env.SUPABASE_URL;
     delete process.env.SUPABASE_SERVICE_ROLE_KEY;

@@ -563,7 +563,8 @@ export class ProductsService {
       unitPrice: metadata.unit_price,
       currency: metadata.currency,
       warrantyMonths: null,
-      stockStatus: 'out_of_stock' as const,
+      // A catalogue-only record has no linked inventory ledger. Do not claim it is out of stock.
+      stockStatus: 'not_stocked' as const,
       availableQuantity: 0,
       reservedQuantity: 0,
       verificationStatus: metadata.verified_at ? 'verified' : 'unverified',

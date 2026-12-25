@@ -10,6 +10,7 @@ import { CatalogueSyncService } from './catalogue-sync.service';
 import { SupplierCatalogueController } from './supplier-catalogue.controller';
 import { SupplierCatalogueService } from './supplier-catalogue.service';
 import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
+import { CatalogueUploadService } from './catalogue-upload.service';
 
 @Module({
   imports: [AuditModule, FilesModule],
@@ -25,6 +26,7 @@ import { SupabaseCandidateImportService } from './supabase-candidate-import.serv
     CatalogueSyncService,
     SupplierCatalogueService,
     SupabaseCandidateImportService,
+    CatalogueUploadService,
   ],
   exports: [ProductsService, ProductDocumentsService],
 })

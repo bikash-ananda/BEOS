@@ -146,6 +146,16 @@ export default function MasterPartLibraryWorkspace() {
     },
     onError: (error: Error) => toast.error(error.message),
   });
+  const [catalogueFile, setCatalogueFile] = useState<File | null>(null);
+  const uploadCatalogue = useMutation({
+    mutationFn: async () => {
+      if (!catalogueFile) throw new Error('Choose a CSV or XLSX file first');
+      const body = new FormData(); body.append('file', catalogueFile);
+      return apiFetch<{ rows: number; inserted: number; duplicatesSkipped: number }>('/products/master-library/bulk-upload', { method: 'POST', body });
+    },
+    onSuccess: async (result) => { toast.success(result.inserted + ' products imported; ' + result.duplicatesSkipped + ' duplicates skipped'); setCatalogueFile(null); await client.invalidateQueries({ queryKey: ['master-part-candidates'] }); },
+    onError: (error: Error) => toast.error(error.message),
+  });
   const importSupabaseCandidates = useMutation({
     mutationFn: () =>
       apiFetch<{
@@ -296,6 +306,19 @@ export default function MasterPartLibraryWorkspace() {
           </Link>
         </div>
       </section>
+      {canManage && (
+        <section className="master-part-card" aria-label="Bulk catalogue upload">
+          <div className="master-part-content">
+            <h2>Bulk product import</h2>
+            <p>Upload CSV or Excel (.xlsx). Required columns: Manufacturer, MPN, Name, Category. Optional: Brand, Model, Description, ImageUrl, DatasheetUrl, Specifications (JSON), SourceProvider, SourceUrl, LicenceStatus.</p>
+            <div className="master-part-link-row">
+              <label>Product list (CSV / XLSX)<input type="file" accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" onChange={(event) => setCatalogueFile(event.target.files?.[0] ?? null)} /></label>
+              <Button type="button" disabled={!catalogueFile || uploadCatalogue.isPending} onClick={() => uploadCatalogue.mutate()}>{uploadCatalogue.isPending ? 'Importing…' : 'Upload and import'}</Button>
+            </div>
+            <p className="muted-copy">Maximum 10 MB and 5,000 rows. All imported rows enter Pending Review; price, stock and publication are not created.</p>
+          </div>
+        </section>
+      )}
       {canManage && (
         <p className="muted-copy">
           Import adds pending records to this review queue. It does not verify,

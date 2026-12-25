@@ -6,9 +6,9 @@ import {
   Patch,
   Post,
   Query,
+  Req,
   UploadedFile,
   UseInterceptors,
-  Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
@@ -90,8 +90,14 @@ export class ProductsController {
 
   @Post('master-library/bulk-upload')
   @RequirePermissions(PERMISSION_KEYS.productsManage)
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024 } }))
-  bulkUpload(@CurrentUser() user: AuthenticatedUser, @UploadedFile() file: Express.Multer.File, @Req() request: Request) {
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024 } }),
+  )
+  bulkUpload(
+    @CurrentUser() user: AuthenticatedUser,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() request: Request,
+  ) {
     return this.catalogueUpload?.upload(user, file, request.ip);
   }
 

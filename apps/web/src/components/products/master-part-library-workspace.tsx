@@ -166,15 +166,28 @@ export default function MasterPartLibraryWorkspace() {
         total: number;
         nextOffset: number;
         remaining: number;
-        outcomes: Array<{ mpn: string; status: string; fieldsAdded?: string[] }>;
+        outcomes: Array<{
+          mpn: string;
+          status: string;
+          fieldsAdded?: string[];
+        }>;
       }>(
-        '/products/master-library/enrich-datasheets?limit=20&offset=' + enrichmentOffset,
+        `/products/master-library/enrich-datasheets?limit=20&offset=${enrichmentOffset}`,
         { method: 'POST' },
       ),
     onSuccess: async (result) => {
       setEnrichmentOffset(result.remaining > 0 ? result.nextOffset : 0);
       toast.success(
-        'Datasheets checked: ' + result.processed + '/' + result.total + ', enriched: ' + result.enriched + ', skipped: ' + result.skipped + ', remaining: ' + result.remaining,
+        'Datasheets checked: ' +
+          result.processed +
+          '/' +
+          result.total +
+          ', enriched: ' +
+          result.enriched +
+          ', skipped: ' +
+          result.skipped +
+          ', remaining: ' +
+          result.remaining,
       );
       await client.invalidateQueries({ queryKey: ['master-part-candidates'] });
     },
@@ -341,7 +354,11 @@ export default function MasterPartLibraryWorkspace() {
               disabled={enrichDatasheets.isPending}
               onClick={() => enrichDatasheets.mutate()}
             >
-              {enrichDatasheets.isPending ? 'Reading datasheets…' : enrichmentOffset > 0 ? 'Continue datasheet enrichment (' + enrichmentOffset + ')' : 'Enrich pending datasheets'}
+              {enrichDatasheets.isPending
+                ? 'Reading datasheets…'
+                : enrichmentOffset > 0
+                  ? 'Continue datasheet enrichment (' + enrichmentOffset + ')'
+                  : 'Enrich pending datasheets'}
             </Button>
 
             <p>Upload CSV or Excel (.xlsx). Required columns: Manufacturer, MPN, Name, Category. Optional: Brand, Model, Description, ImageUrl, DatasheetUrl, Specifications (JSON), SourceProvider, SourceUrl, LicenceStatus.</p>

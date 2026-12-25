@@ -1028,3 +1028,13 @@ No image URL is included in this pilot. Manufacturer pages displaying an image d
 
 WP-2 status: **read-only audit complete; manifest and source pilot ready for repository commit**.
 WP-3 status: **blocked on safe pending-candidate merge and approved production schema migration**.
+
+### 2026-12-25 — WP-3 safe pending-candidate enrichment implemented; release gate pending
+
+- Rechecked the live Supabase catalogue: 1,073 candidates and 1,073 directory records; 535 datasheet links; 0 image URLs; 0 approved image rights; 0 verified candidates; 0 sale prices. All candidates remain PENDING. The directory `is_published` flag is not verification or sale readiness.
+- Confirmed the 1,073-row audit manifest and seven-part exact-MPN manufacturer-source pilot are committed. The pilot intentionally has no image URLs because visible manufacturer imagery does not itself establish reuse permission.
+- Implemented safe re-import merge in `apps/api/src/products/catalogue-upload.service.ts`: match normalized manufacturer + exact MPN; insert new candidates; enrich only PENDING candidates; preserve reviewed candidates; retain existing specification keys; improve generic descriptions only with richer source content; keep image rights in REVIEW_REQUIRED unless explicitly link-only/restricted; and scope VPS review-queue mirroring to affected candidate IDs.
+- Added regression coverage for pending enrichment, reviewed-record protection, stale source-record-ID clearing and upload request typing. Current main head: `61ff710a6538684c270edca6dd7e39b48a9ddb44`.
+- GitHub Actions validation run #517 for this head is still in progress. Prisma validation, API/web lint and type checks, API/web unit tests, and isolated migration steps have passed; API integration tests are running and production builds/Compose validation remain pending. Do not mark WP-1/WP-3 complete until the whole run succeeds.
+- Live Supabase schema still lacks candidate `image_source_name` and `image_source_url`; additive migrations are committed and passed isolated CI only. They have not been applied to production Supabase or the VPS database. No production data, image rights, stock, prices, publication state, or deployment was changed.
+- **Next:** finish CI run #517; if green, proceed with the next bounded manufacturer-source enrichment batch using the canonical CSV and exact-MPN review. Keep images blank unless reuse rights are established. Production migration and upload remain gated and must not be run implicitly.

@@ -156,9 +156,13 @@ export class CatalogueUploadService {
         clean(row.licencestatus) || 'UNKNOWN'
       ).toUpperCase();
       if (
-        !['UNKNOWN', 'REVIEW_REQUIRED', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'].includes(
-          licenceStatus,
-        )
+        ![
+          'UNKNOWN',
+          'REVIEW_REQUIRED',
+          'LINK_ONLY',
+          'APPROVED',
+          'RESTRICTED',
+        ].includes(licenceStatus)
       ) {
         issues.push('Row ' + rowNumber + ': invalid licenceStatus');
       }
@@ -171,7 +175,9 @@ export class CatalogueUploadService {
       }
       if (imageUrl && (!imageSourceName || !imageSourceUrl)) {
         issues.push(
-          'Row ' + rowNumber + ': imageUrl requires imageSourceName and imageSourceUrl',
+          'Row ' +
+            rowNumber +
+            ': imageUrl requires imageSourceName and imageSourceUrl',
         );
       }
 
@@ -250,12 +256,16 @@ export class CatalogueUploadService {
       }
       const returned: unknown = await response.json();
       if (!Array.isArray(returned)) {
-        throw new ServiceUnavailableException('Supabase returned an invalid import response');
+        throw new ServiceUnavailableException(
+          'Supabase returned an invalid import response',
+        );
       }
       for (const item of returned) {
-        if (item && typeof item === 'object' && 'id' in item && typeof item.id === 'string') {
-          insertedIds.push(item.id);
-        }
+        const row =
+          item && typeof item === 'object'
+            ? (item as Record<string, unknown>)
+            : undefined;
+        if (typeof row?.id === 'string') insertedIds.push(row.id);
       }
       inserted += returned.length;
     }

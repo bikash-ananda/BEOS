@@ -702,8 +702,12 @@ export class ProductsService {
         category: input.category.trim(),
         productType: input.productType ?? 'Component',
         ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-        ...(input.imageSourceName !== undefined ? { imageSourceName: input.imageSourceName } : {}),
-        ...(input.imageSourceUrl !== undefined ? { imageSourceUrl: input.imageSourceUrl } : {}),
+        ...(input.imageSourceName !== undefined
+          ? { imageSourceName: input.imageSourceName }
+          : {}),
+        ...(input.imageSourceUrl !== undefined
+          ? { imageSourceUrl: input.imageSourceUrl }
+          : {}),
         ...(input.datasheetUrl !== undefined
           ? { datasheetUrl: input.datasheetUrl }
           : {}),

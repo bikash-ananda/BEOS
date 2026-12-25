@@ -72,8 +72,10 @@ function isCandidate(value: unknown): value is SupabaseCandidate {
     (row.model === null || typeof row.model === 'string') &&
     (row.description === null || typeof row.description === 'string') &&
     (row.image_url === null || typeof row.image_url === 'string') &&
-    (row.image_source_name === null || typeof row.image_source_name === 'string') &&
-    (row.image_source_url === null || typeof row.image_source_url === 'string') &&
+    (row.image_source_name === null ||
+      typeof row.image_source_name === 'string') &&
+    (row.image_source_url === null ||
+      typeof row.image_source_url === 'string') &&
     (row.datasheet_url === null || typeof row.datasheet_url === 'string') &&
     (row.source_record_id === null || typeof row.source_record_id === 'string')
   );
@@ -97,13 +99,21 @@ export class SupabaseCandidateImportService {
       uniqueIds.length > 5000 ||
       uniqueIds.some((id) => !/^[0-9a-f-]{36}$/i.test(id))
     ) {
-      throw new ServiceUnavailableException('Invalid catalogue batch identifiers');
+      throw new ServiceUnavailableException(
+        'Invalid catalogue batch identifiers',
+      );
     }
-    if (!uniqueIds.length) return { read: 0, created: 0, refreshed: 0, preserved: 0 };
+    if (!uniqueIds.length) {
+      return { read: 0, created: 0, refreshed: 0, preserved: 0 };
+    }
     return this.runImport(user, ip, uniqueIds);
   }
 
-  private async runImport(user: AuthenticatedUser, ip?: string, ids?: string[]) {
+  private async runImport(
+    user: AuthenticatedUser,
+    ip?: string,
+    ids?: string[],
+  ) {
     const base = process.env.SUPABASE_URL?.replace(/\/$/, '');
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!base || !key) {
@@ -123,11 +133,16 @@ export class SupabaseCandidateImportService {
         select: 'id,' + select,
         review_status: 'eq.PENDING',
         order: 'id.asc',
-        limit: String(ids ? Math.min(pageSize, ids.length - idOffset) : pageSize),
+        limit: String(
+          ids ? Math.min(pageSize, ids.length - idOffset) : pageSize,
+        ),
         offset: String(ids ? 0 : read),
         ...(ids
           ? {
-              id: 'in.(' + ids.slice(idOffset, idOffset + pageSize).join(',') + ')',
+              id:
+                'in.(' +
+                ids.slice(idOffset, idOffset + pageSize).join(',') +
+                ')',
             }
           : {}),
       });
@@ -152,7 +167,13 @@ export class SupabaseCandidateImportService {
           'Supabase returned an invalid candidate page',
         );
       }
-      if (page.length === 0) break;
+      if (page.length === 0) {
+        if (ids) {
+          idOffset += Math.min(pageSize, ids.length - idOffset);
+          if (idOffset < ids.length) continue;
+        }
+        break;
+      }
 
       const existingRows = await this.prisma.masterPartCandidate.findMany({
         where: {

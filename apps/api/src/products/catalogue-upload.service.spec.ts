@@ -17,10 +17,17 @@ const user: AuthenticatedUser = {
 
 function csvFile(rows: Array<Record<string, string>>) {
   const workbook = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows), 'Parts');
+  XLSX.utils.book_append_sheet(
+    workbook,
+    XLSX.utils.json_to_sheet(rows),
+    'Parts',
+  );
   return {
     originalname: 'parts.csv',
-    buffer: XLSX.write(workbook, { type: 'buffer', bookType: 'csv' }) as Buffer,
+    buffer: XLSX.write(workbook, {
+      type: 'buffer',
+      bookType: 'csv',
+    }) as Buffer,
   };
 }
 
@@ -78,7 +85,10 @@ describe('CatalogueUploadService', () => {
       ),
     ).resolves.toMatchObject({ rows: 1, inserted: 1 });
 
-    const [, init] = request.mock.calls[0] as unknown as [string, RequestInit];
+    const [, init] = request.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
     const payload = JSON.parse(init.body as string) as Array<
       Record<string, unknown>
     >;

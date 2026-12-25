@@ -162,7 +162,8 @@ describe('supplier catalogue lookups', () => {
                 ManufacturerPartNumber: 'ABC-200',
                 ImagePath: 'https://images.example.com/abc-200.jpg',
                 DataSheetLink: 'https://www.mouser.com/datasheet/abc-200.pdf',
-                ProductDetailUrl: 'https://www.mouser.com/ProductDetail/Example/M-200',
+                ProductDetailUrl:
+                  'https://www.mouser.com/ProductDetail/Example/M-200',
               },
             ],
           },

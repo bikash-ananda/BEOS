@@ -196,9 +196,9 @@ describe('SupabaseCandidateImportService', () => {
     const service = new SupabaseCandidateImportService(prisma, {
       record: jest.fn().mockResolvedValue(undefined),
     } as unknown as AuditService);
-    const request = jest.fn().mockResolvedValue(
-      new Response(JSON.stringify([{ ...row, id }])),
-    );
+    const request = jest
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify([{ ...row, id }])));
     global.fetch = request as typeof fetch;
 
     await expect(service.importByIds(reviewer, [id])).resolves.toEqual({
@@ -232,10 +232,14 @@ describe('SupabaseCandidateImportService', () => {
     const request = jest
       .fn()
       .mockResolvedValueOnce(
-        new Response(JSON.stringify(ids.slice(0, 250).map((id) => ({ ...row, id })))),
+        new Response(
+          JSON.stringify(ids.slice(0, 250).map((id) => ({ ...row, id }))),
+        ),
       )
       .mockResolvedValueOnce(
-        new Response(JSON.stringify(ids.slice(250).map((id) => ({ ...row, id })))),
+        new Response(
+          JSON.stringify(ids.slice(250).map((id) => ({ ...row, id }))),
+        ),
       );
     global.fetch = request as typeof fetch;
 

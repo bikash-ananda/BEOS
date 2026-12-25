@@ -473,51 +473,51 @@ describe('ProductsService', () => {
     process.env.MITRA_CATALOGUE_READ_ENABLED = 'true';
     process.env.SUPABASE_URL = 'https://catalogue.example.test';
     process.env.SUPABASE_ANON_KEY = 'test-anon-key';
-    const fetchMock = jest.spyOn(global, 'fetch').mockImplementation(
-      (input) =>
-        Promise.resolve(
-          new Response(
-            JSON.stringify(
-              new URL(String(input)).searchParams.get('offset') === '0'
-                ? [
-                    {
-                      id: 'catalogue-1',
-                      beos_product_id: null,
-                      slug: 'onsemi-test-part',
-                      manufacturer: 'onsemi',
-                      brand: 'onsemi',
-                      mpn: 'TEST123',
-                      model: null,
-                      name: 'Test semiconductor',
-                      description: 'Catalogue-only part',
-                      category: 'Semiconductors',
-                      product_type: 'Component',
-                      image_url: null,
-                      image_source_name: null,
-                      image_licence_status: null,
-                      datasheet_url: null,
-                      specifications: { voltage: '5 V' },
-                      unit_price: null,
-                      currency: 'NPR',
-                      stock_status: 'out_of_stock',
-                      source_provider: 'Test source',
-                      source_url: 'https://example.test/part',
-                      updated_at: '2026-12-25T00:00:00.000Z',
-                      verified_at: null,
-                    },
-                  ]
-                : [],
-            ),
-            {
-              status: 200,
-              headers: { 'content-type': 'application/json' },
-            },
-          ),
-        ),
-    );
+    const fetchMock = jest.spyOn(global, 'fetch').mockImplementation((input) => {
+      const requestUrl =
+        input instanceof Request
+          ? input.url
+          : input instanceof URL
+            ? input.href
+            : input;
+      const catalogueRow = {
+        id: 'catalogue-1',
+        beos_product_id: null,
+        slug: 'onsemi-test-part',
+        manufacturer: 'onsemi',
+        brand: 'onsemi',
+        mpn: 'TEST123',
+        model: null,
+        name: 'Test semiconductor',
+        description: 'Catalogue-only part',
+        category: 'Semiconductors',
+        product_type: 'Component',
+        image_url: null,
+        image_source_name: null,
+        image_licence_status: null,
+        datasheet_url: null,
+        specifications: { voltage: '5 V' },
+        unit_price: null,
+        currency: 'NPR',
+        stock_status: 'out_of_stock',
+        source_provider: 'Test source',
+        source_url: 'https://example.test/part',
+        updated_at: '2026-12-25T00:00:00.000Z',
+        verified_at: null,
+      };
+      const rows = new URL(requestUrl).searchParams.get('offset') === '0'
+        ? [catalogueRow]
+        : [];
+      return Promise.resolve(
+        new Response(JSON.stringify(rows), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        }),
+      );
+    });
     try {
       const service = new ProductsService(
-        { product: { findMany: jest.fn() } } as unknown as PrismaService,
+        { product: { findMany: jest.fn().mockResolvedValue([]) } } as unknown as PrismaService,
         {} as unknown as AuditService,
       );
       const result = await service.publicList({ page: 1, limit: 25 });

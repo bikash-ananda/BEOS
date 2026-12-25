@@ -505,9 +505,10 @@ describe('ProductsService', () => {
         updated_at: '2026-12-25T00:00:00.000Z',
         verified_at: null,
       };
-      const rows = new URL(requestUrl).searchParams.get('offset') === '0'
-        ? [catalogueRow]
-        : [];
+      const rows =
+        new URL(requestUrl).searchParams.get('offset') === '0'
+          ? [catalogueRow]
+          : [];
       return Promise.resolve(
         new Response(JSON.stringify(rows), {
           status: 200,
@@ -517,7 +518,9 @@ describe('ProductsService', () => {
     });
     try {
       const service = new ProductsService(
-        { product: { findMany: jest.fn().mockResolvedValue([]) } } as unknown as PrismaService,
+        {
+          product: { findMany: jest.fn().mockResolvedValue([]) },
+        } as unknown as PrismaService,
         {} as unknown as AuditService,
       );
       const result = await service.publicList({ page: 1, limit: 25 });

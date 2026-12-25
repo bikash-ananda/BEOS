@@ -23,6 +23,7 @@ export default function SiteHeader({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const home = `/${lang}`;
+  const adminLogin = "https://admin.mitrasolution.com.np/login";
 
   const isActive = (href: string) =>
     href === home
@@ -33,9 +34,9 @@ export default function SiteHeader({
     <header className="s-header">
       <div className="s-container s-header-inner">
         <Link
-          href={home}
+          href={adminLogin}
           className="s-logo"
-          aria-label="Mitra home"
+          aria-label="Mitra admin login"
           onClick={() => setOpen(false)}
         >
           <SiteLogo className="s-logo-mark" />

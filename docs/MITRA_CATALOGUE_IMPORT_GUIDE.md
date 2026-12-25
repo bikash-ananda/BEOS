@@ -61,5 +61,6 @@ These are initial working values. Extend only when a product does not fit an exi
 - HTTPS is required for image, image-source, datasheet and product-source URLs.
 - Specifications must be a JSON object.
 - New rows enter the pending review queue. Upload does not verify, publish, price or stock products.
-- Re-uploading an existing manufacturer + MPN skips the duplicate; it does not silently overwrite reviewed data.
+- Re-uploading an existing manufacturer + MPN enriches only a `PENDING` candidate: it adds missing fields/specification keys, upgrades only a generic name or shorter description, and replaces the old Digi-Key source with the supplied manufacturer source. Existing specification values and category are preserved; category differences are reported for review.
+- Candidates already marked VERIFIED, REJECTED or LINKED are preserved without update. If a reviewer changes a candidate during upload, the conditional update protects the reviewed row.
 - Upload batches are limited to 5,000 rows and 10 MB.

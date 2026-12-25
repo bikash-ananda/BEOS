@@ -9,6 +9,77 @@ import { AuditService } from '../audit/audit.service';
 import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
 
 type UploadRow = Record<string, unknown>;
+type CandidatePayload = {
+  manufacturer: string;
+  manufacturer_normalized: string;
+  brand: string | null;
+  mpn: string;
+  mpn_normalized: string;
+  model: string | null;
+  name: string;
+  description: string | null;
+  category: string;
+  product_type: string;
+  image_url: string | null;
+  image_source_name: string | null;
+  image_source_url: string | null;
+  datasheet_url: string | null;
+  specifications: Record<string, unknown>;
+  source_provider: string;
+  source_record_id: string | null;
+  source_url: string | null;
+  licence_status: string;
+  review_status: 'PENDING';
+  review_notes: string;
+};
+type ExistingCandidate = {
+  id: string;
+  manufacturer: string;
+  manufacturer_normalized: string;
+  brand: string | null;
+  mpn: string;
+  mpn_normalized: string;
+  model: string | null;
+  name: string;
+  description: string | null;
+  category: string;
+  product_type: string;
+  image_url: string | null;
+  image_source_name: string | null;
+  image_source_url: string | null;
+  datasheet_url: string | null;
+  specifications: Record<string, unknown>;
+  source_provider: string;
+  source_record_id: string | null;
+  source_url: string | null;
+  licence_status: string;
+  review_status: string;
+};
+type PendingPatch = { id: string; patch: Record<string, unknown> };
+
+const EXISTING_CANDIDATE_SELECT = [
+  'id',
+  'manufacturer',
+  'manufacturer_normalized',
+  'brand',
+  'mpn',
+  'mpn_normalized',
+  'model',
+  'name',
+  'description',
+  'category',
+  'product_type',
+  'image_url',
+  'image_source_name',
+  'image_source_url',
+  'datasheet_url',
+  'specifications',
+  'source_provider',
+  'source_record_id',
+  'source_url',
+  'licence_status',
+  'review_status',
+].join(',');
 
 function clean(value: unknown): string {
   if (typeof value === 'string' || typeof value === 'number') {
@@ -30,6 +101,147 @@ function normalizeHeader(value: string): string {
     .trim()
     .replace(/[\s_-]+/g, '')
     .toLowerCase();
+}
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string';
+}
+
+function isExistingCandidate(value: unknown): value is ExistingCandidate {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const row = value as Record<string, unknown>;
+  return (
+    typeof row.id === 'string' &&
+    typeof row.manufacturer === 'string' &&
+    typeof row.manufacturer_normalized === 'string' &&
+    typeof row.mpn === 'string' &&
+    typeof row.mpn_normalized === 'string' &&
+    typeof row.name === 'string' &&
+    typeof row.category === 'string' &&
+    typeof row.product_type === 'string' &&
+    typeof row.source_provider === 'string' &&
+    typeof row.licence_status === 'string' &&
+    typeof row.review_status === 'string' &&
+    typeof row.specifications === 'object' &&
+    row.specifications !== null &&
+    !Array.isArray(row.specifications) &&
+    isNullableString(row.brand) &&
+    isNullableString(row.model) &&
+    isNullableString(row.description) &&
+    isNullableString(row.image_url) &&
+    isNullableString(row.image_source_name) &&
+    isNullableString(row.image_source_url) &&
+    isNullableString(row.datasheet_url) &&
+    isNullableString(row.source_record_id) &&
+    isNullableString(row.source_url)
+  );
+}
+
+function identityKey(manufacturer: string, mpn: string): string {
+  return manufacturer + '\u0000' + mpn;
+}
+
+function safeImageLicenceStatus(
+  imageUrl: string | null,
+  requestedStatus: string,
+): string {
+  if (!imageUrl) return requestedStatus === 'APPROVED' ? 'UNKNOWN' : requestedStatus;
+  if (requestedStatus === 'LINK_ONLY' || requestedStatus === 'RESTRICTED') {
+    return requestedStatus;
+  }
+  return 'REVIEW_REQUIRED';
+}
+
+function buildPendingMerge(
+  existing: ExistingCandidate,
+  incoming: CandidatePayload,
+): { patch: Record<string, unknown>; categoryConflict: boolean } {
+  const patch: Record<string, unknown> = {};
+  const legacySource = existing.source_provider.includes(
+    'Digi-Key KiCad Library',
+  );
+
+  if (!existing.brand && incoming.brand) patch.brand = incoming.brand;
+  if (!existing.model && incoming.model) patch.model = incoming.model;
+
+  const genericName = existing.manufacturer + ' ' + existing.mpn;
+  if (
+    existing.name === genericName &&
+    incoming.name !== existing.name &&
+    incoming.name.length > existing.name.length
+  ) {
+    patch.name = incoming.name;
+  }
+  if (
+    incoming.description &&
+    incoming.description.length > (existing.description?.length ?? 0)
+  ) {
+    patch.description = incoming.description;
+  }
+  if (
+    existing.product_type === 'Component' &&
+    incoming.product_type !== 'Component'
+  ) {
+    patch.product_type = incoming.product_type;
+  }
+
+  const newSpecificationKeys = Object.keys(incoming.specifications).filter(
+    (key) => !(key in existing.specifications),
+  );
+  if (newSpecificationKeys.length) {
+    // Existing values win; new source keys are added without deleting old metadata.
+    patch.specifications = {
+      ...incoming.specifications,
+      ...existing.specifications,
+    };
+  }
+
+  if (legacySource && incoming.source_url) {
+    patch.source_url = incoming.source_url;
+    patch.source_provider = incoming.source_provider;
+    if (incoming.source_record_id) {
+      patch.source_record_id = incoming.source_record_id;
+    }
+    if (incoming.datasheet_url) {
+      patch.datasheet_url = incoming.datasheet_url;
+    }
+  } else {
+    if (!existing.source_url && incoming.source_url) {
+      patch.source_url = incoming.source_url;
+      patch.source_provider = incoming.source_provider;
+    }
+    if (!existing.source_record_id && incoming.source_record_id) {
+      patch.source_record_id = incoming.source_record_id;
+    }
+    if (!existing.datasheet_url && incoming.datasheet_url) {
+      patch.datasheet_url = incoming.datasheet_url;
+    }
+  }
+
+  if (!existing.image_url && incoming.image_url) {
+    patch.image_url = incoming.image_url;
+    patch.image_source_name = incoming.image_source_name;
+    patch.image_source_url = incoming.image_source_url;
+    patch.licence_status = incoming.licence_status;
+  } else if (existing.image_url && existing.image_url === incoming.image_url) {
+    if (!existing.image_source_name && incoming.image_source_name) {
+      patch.image_source_name = incoming.image_source_name;
+    }
+    if (!existing.image_source_url && incoming.image_source_url) {
+      patch.image_source_url = incoming.image_source_url;
+    }
+    if (
+      existing.licence_status === 'UNKNOWN' &&
+      incoming.licence_status !== 'UNKNOWN'
+    ) {
+      patch.licence_status = incoming.licence_status;
+    }
+  }
+
+  return {
+    patch,
+    categoryConflict: existing.category !== incoming.category,
+  };
 }
 
 @Injectable()
@@ -80,7 +292,7 @@ export class CatalogueUploadService {
       throw new BadRequestException('Upload up to 5,000 products at a time');
     }
 
-    const candidates: UploadRow[] = [];
+    const candidates: CandidatePayload[] = [];
     const seen = new Set<string>();
     const issues: string[] = [];
 
@@ -110,7 +322,7 @@ export class CatalogueUploadService {
 
       const manufacturerNormalized = normalize(manufacturer);
       const mpnNormalized = normalize(mpn);
-      const identity = manufacturerNormalized + ':' + mpnNormalized;
+      const identity = identityKey(manufacturerNormalized, mpnNormalized);
       if (seen.has(identity)) {
         issues.push('Row ' + rowNumber + ': duplicate manufacturer + MPN');
         return;
@@ -206,7 +418,7 @@ export class CatalogueUploadService {
           (sourceUrl ? new URL(sourceUrl).hostname : 'MANUAL_IMPORT'),
         source_record_id: clean(row.sourcerecordid) || null,
         source_url: sourceUrl,
-        licence_status: licenceStatus,
+        licence_status: safeImageLicenceStatus(imageUrl, licenceStatus),
         review_status: 'PENDING',
         review_notes:
           'Bulk imported as pending; verify exact MPN, technical details, source and image rights before publication.',
@@ -232,9 +444,93 @@ export class CatalogueUploadService {
       );
     }
 
+    const existingCandidates = await this.loadExistingCandidates(base, secret);
+    const newCandidates: CandidatePayload[] = [];
+    const patches: PendingPatch[] = [];
+    const idsToImport: string[] = [];
+    let enriched = 0;
+    let unchanged = 0;
+    let preserved = 0;
+    let categoryConflicts = 0;
+
+    for (const candidate of candidates) {
+      const existing = existingCandidates.get(
+        identityKey(
+          candidate.manufacturer_normalized,
+          candidate.mpn_normalized,
+        ),
+      );
+      if (!existing) {
+        newCandidates.push(candidate);
+        continue;
+      }
+      if (existing.review_status !== 'PENDING') {
+        preserved += 1;
+        continue;
+      }
+      const merged = buildPendingMerge(existing, candidate);
+      if (merged.categoryConflict) categoryConflicts += 1;
+      if (Object.keys(merged.patch).length === 0) {
+        unchanged += 1;
+        idsToImport.push(existing.id);
+        continue;
+      }
+      patches.push({ id: existing.id, patch: merged.patch });
+    }
+
+    for (let offset = 0; offset < patches.length; offset += 10) {
+      const batch = patches.slice(offset, offset + 10);
+      const results = await Promise.all(
+        batch.map(async ({ id, patch }) => {
+          const params = new URLSearchParams({
+            id: 'eq.' + id,
+            review_status: 'eq.PENDING',
+          });
+          const response = await fetch(
+            base +
+              '/rest/v1/mitra_catalogue_candidates?' +
+              params.toString(),
+            {
+              method: 'PATCH',
+              headers: {
+                apikey: secret,
+                authorization: 'Bearer ' + secret,
+                'content-type': 'application/json',
+                prefer: 'return=representation',
+              },
+              body: JSON.stringify(patch),
+              signal: AbortSignal.timeout(20000),
+            },
+          );
+          if (!response.ok) {
+            throw new ServiceUnavailableException(
+              'Catalogue enrichment failed for candidate ' + id,
+            );
+          }
+          const returned: unknown = await response.json();
+          if (!Array.isArray(returned)) {
+            throw new ServiceUnavailableException(
+              'Supabase returned an invalid enrichment response',
+            );
+          }
+          return { id, updated: returned.length > 0 };
+        }),
+      );
+      for (const result of results) {
+        if (result.updated) {
+          enriched += 1;
+          idsToImport.push(result.id);
+        } else {
+          preserved += 1;
+        }
+      }
+    }
+
     let inserted = 0;
+    let duplicatesSkipped = 0;
     const insertedIds: string[] = [];
-    for (let offset = 0; offset < candidates.length; offset += 100) {
+    for (let offset = 0; offset < newCandidates.length; offset += 100) {
+      const batch = newCandidates.slice(offset, offset + 100);
       const response = await fetch(
         base +
           '/rest/v1/mitra_catalogue_candidates?on_conflict=manufacturer_normalized,mpn_normalized',
@@ -246,7 +542,7 @@ export class CatalogueUploadService {
             'content-type': 'application/json',
             prefer: 'resolution=ignore-duplicates,return=representation',
           },
-          body: JSON.stringify(candidates.slice(offset, offset + 100)),
+          body: JSON.stringify(batch),
           signal: AbortSignal.timeout(20000),
         },
       );
@@ -272,15 +568,21 @@ export class CatalogueUploadService {
         if (typeof row?.id === 'string') insertedIds.push(row.id);
       }
       inserted += returned.length;
+      duplicatesSkipped += batch.length - returned.length;
     }
 
-    const reviewQueue = insertedIds.length
-      ? await this.importer.importByIds(user, insertedIds, ip)
+    const reviewQueueIds = [...new Set([...idsToImport, ...insertedIds])];
+    const reviewQueue = reviewQueueIds.length
+      ? await this.importer.importByIds(user, reviewQueueIds, ip)
       : { read: 0, created: 0, refreshed: 0, preserved: 0 };
     const result = {
       rows: candidates.length,
       inserted,
-      duplicatesSkipped: candidates.length - inserted,
+      enriched,
+      unchanged,
+      preserved,
+      categoryConflicts,
+      duplicatesSkipped,
       reviewQueue,
     };
     await this.audit.record({
@@ -291,9 +593,68 @@ export class CatalogueUploadService {
       metadata: {
         rows: result.rows,
         inserted,
-        duplicatesSkipped: result.duplicatesSkipped,
+        enriched,
+        unchanged,
+        preserved,
+        categoryConflicts,
+        duplicatesSkipped,
       },
     });
     return result;
+  }
+
+  private async loadExistingCandidates(
+    base: string,
+    secret: string,
+  ): Promise<Map<string, ExistingCandidate>> {
+    const candidates = new Map<string, ExistingCandidate>();
+    const pageSize = 1000;
+    let offset = 0;
+    while (true) {
+      const params = new URLSearchParams({
+        select: EXISTING_CANDIDATE_SELECT,
+        order: 'id.asc',
+        limit: String(pageSize),
+        offset: String(offset),
+      });
+      const response = await fetch(
+        base + '/rest/v1/mitra_catalogue_candidates?' + params.toString(),
+        {
+          headers: {
+            apikey: secret,
+            authorization: 'Bearer ' + secret,
+          },
+          signal: AbortSignal.timeout(20000),
+        },
+      );
+      if (!response.ok) {
+        throw new ServiceUnavailableException(
+          'Existing catalogue candidates could not be loaded. Apply the catalogue provenance migration before importing.',
+        );
+      }
+      const page: unknown = await response.json();
+      if (!Array.isArray(page) || !page.every(isExistingCandidate)) {
+        throw new ServiceUnavailableException(
+          'Supabase returned an invalid existing candidate page',
+        );
+      }
+      for (const candidate of page) {
+        candidates.set(
+          identityKey(
+            candidate.manufacturer_normalized,
+            candidate.mpn_normalized,
+          ),
+          candidate,
+        );
+      }
+      if (page.length < pageSize) break;
+      offset += page.length;
+      if (offset > 100_000) {
+        throw new ServiceUnavailableException(
+          'Existing catalogue candidate count exceeds the supported limit',
+        );
+      }
+    }
+    return candidates;
   }
 }

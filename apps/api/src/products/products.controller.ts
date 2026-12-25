@@ -6,13 +6,9 @@ import {
   Patch,
   Post,
   Query,
-  UploadedFile,
-  UseInterceptors,
   Req,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import { FileInterceptor } from '@nestjs/platform-express';
-import { CatalogueUploadService } from './catalogue-upload.service';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
@@ -46,7 +42,6 @@ export class ProductsController {
     private readonly documents: ProductDocumentsService,
     private readonly catalogueSync?: CatalogueSyncService,
     private readonly candidateImport?: SupabaseCandidateImportService,
-    private readonly catalogueUpload?: CatalogueUploadService,
   ) {}
 
   @Get()
@@ -86,13 +81,6 @@ export class ProductsController {
   @Get('master-library')
   listMasterPartCandidates(@Query() query: MasterPartCandidateListQueryDto) {
     return this.products.listMasterPartCandidates(query);
-  }
-
-  @Post('master-library/bulk-upload')
-  @RequirePermissions(PERMISSION_KEYS.productsManage)
-  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 10 * 1024 * 1024 } }))
-  bulkUpload(@CurrentUser() user: AuthenticatedUser, @UploadedFile() file: Express.Multer.File, @Req() request: Request) {
-    return this.catalogueUpload?.upload(user, file, request.ip);
   }
 
   @Post('master-library/import-supabase')

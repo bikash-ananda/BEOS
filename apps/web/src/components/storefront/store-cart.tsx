@@ -16,7 +16,7 @@ export interface QuoteCartItem {
   sku: string;
   name: string;
   slug: string;
-  unitPrice: number;
+  unitPrice: number | null;
   currency: string;
   quantity: number;
 }
@@ -55,8 +55,9 @@ export function QuoteCartProvider({ children }: { children: ReactNode }) {
                 typeof item.sku === "string" &&
                 typeof item.name === "string" &&
                 typeof item.slug === "string" &&
-                typeof item.unitPrice === "number" &&
-                Number.isFinite(item.unitPrice) &&
+                (item.unitPrice === null ||
+                  (typeof item.unitPrice === "number" &&
+                    Number.isFinite(item.unitPrice))) &&
                 typeof item.currency === "string" &&
                 ["NPR", "USD", "EUR", "INR"].includes(item.currency) &&
                 Number.isInteger(item.quantity) &&

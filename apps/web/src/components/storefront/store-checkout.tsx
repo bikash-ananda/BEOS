@@ -55,7 +55,7 @@ export default function StoreCheckout({ lang }: { lang: string }) {
   const [form, setForm] = useState<CheckoutForm>(initialForm);
   const [result, setResult] = useState<CheckoutResult | null>(null);
   const total = checkoutItems.reduce(
-    (sum, item) => sum + item.unitPrice * item.quantity,
+    (sum, item) => sum + (item.unitPrice ?? 0) * item.quantity,
     0,
   );
   const currency = checkoutItems[0]?.currency ?? "NPR";
@@ -131,7 +131,15 @@ export default function StoreCheckout({ lang }: { lang: string }) {
                 <div className="store-quote-item-info">
                   <strong>{item.name}</strong>
                   <span>SKU: {item.sku}</span>
-                  <small>{new Intl.NumberFormat("en-NP", { style: "currency", currency: item.currency }).format(item.unitPrice)} × {item.quantity}</small>
+                  <small>
+                    {item.unitPrice == null
+                      ? "Price unavailable"
+                      : new Intl.NumberFormat("en-NP", {
+                          style: "currency",
+                          currency: item.currency,
+                        }).format(item.unitPrice)}{" "}
+                    × {item.quantity}
+                  </small>
                 </div>
                 <div className="store-quote-item-actions">
                   <div className="store-quantity-control">

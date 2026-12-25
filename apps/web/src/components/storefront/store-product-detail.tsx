@@ -422,14 +422,14 @@ export default function StoreProductDetail({
             <button
               className="store-secondary-enquiry-button"
               type="button"
-              disabled={item.unitPrice == null}
               onClick={() => {
                 const accepted = addItem({
                   id: item.id,
                   sku: item.sku,
                   name: item.name,
                   slug: item.slug,
-                  unitPrice: Number(item.unitPrice),
+                  unitPrice:
+                    item.unitPrice == null ? null : Number(item.unitPrice),
                   currency: item.currency,
                 });
                 if (accepted)

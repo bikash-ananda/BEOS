@@ -101,7 +101,11 @@ export default function StoreQuoteRequest({ lang }: { lang: string }) {
                 <div className="store-quote-item-info">
                   <strong>{item.name}</strong>
                   <span>SKU: {item.sku}</span>
-                  <small>{t("Indicative unit price:", "अनुमानित प्रति थान मूल्य:")} {new Intl.NumberFormat("en-NP", { style: "currency", currency: item.currency, maximumFractionDigits: 2 }).format(item.unitPrice)}</small>
+                  <small>
+                      {item.unitPrice == null
+                        ? t("Price to be confirmed", "मूल्य पुष्टि हुन बाँकी")
+                        : `${t("Indicative unit price:", "अनुमानित प्रति थान मूल्य:")} ${new Intl.NumberFormat("en-NP", { style: "currency", currency: item.currency, maximumFractionDigits: 2 }).format(item.unitPrice)}`}
+                    </small>
                 </div>
                 <div className="store-quote-item-actions">
                   <div className="store-quantity-control">

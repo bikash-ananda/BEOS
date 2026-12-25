@@ -326,6 +326,7 @@ export default function MasterPartLibraryWorkspace() {
         <section className="master-part-card" aria-label="Bulk catalogue upload">
           <div className="master-part-content">
             <h2>Bulk product import</h2>
+            <p><a href="/templates/mitra-catalogue-template.csv" download>Download CSV template</a></p>
             <Button
               type="button"
               variant="secondary"

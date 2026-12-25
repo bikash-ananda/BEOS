@@ -148,4 +148,37 @@ describe('supplier catalogue lookups', () => {
     expect(parameters.get('signature')).toBe(expectedSignature);
     expect(requestUrl.href).not.toContain('private-test-secret');
   });
+
+  it('returns safe supplier image and datasheet URLs for staff review', async () => {
+    process.env.MOUSER_SEARCH_API_KEY = 'test-key';
+    global.fetch = jest.fn(async () =>
+      new Response(
+        JSON.stringify({
+          SearchResults: {
+            Parts: [
+              {
+                MouserPartNumber: 'M-200',
+                Manufacturer: 'Example Devices',
+                ManufacturerPartNumber: 'ABC-200',
+                ImagePath: 'https://images.example.com/abc-200.jpg',
+                DataSheetLink: 'https://www.mouser.com/datasheet/abc-200.pdf',
+                ProductDetailUrl: 'https://www.mouser.com/ProductDetail/Example/M-200',
+              },
+            ],
+          },
+        }),
+      ),
+    ) as typeof fetch;
+
+    const [result] = await new SupplierCatalogueService().lookup({
+      provider: 'mouser',
+      mpn: 'ABC-200',
+      manufacturer: 'Example Devices',
+    });
+
+    expect(result?.offers[0]).toMatchObject({
+      imageUrl: 'https://images.example.com/abc-200.jpg',
+      datasheetUrl: 'https://www.mouser.com/datasheet/abc-200.pdf',
+    });
+  });
 });

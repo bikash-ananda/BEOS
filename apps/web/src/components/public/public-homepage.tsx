@@ -27,13 +27,13 @@ export function PublicHomePage() {
   return (
     <main className="mitra-site">
       <header className="mitra-header">
-        <Link className="mitra-logo" href="/login" aria-label="Mitra sign in"><span>M</span>ITRA</Link>
+        <Link className="mitra-logo" href="https://admin.mitrasolution.com.np/login" aria-label="Mitra sign in"><span>M</span>ITRA</Link>
         <nav className="mitra-nav" aria-label="Public navigation">
           {copy.nav.map((label, index) => <a href={`#${["about", "engineering", "services", "projects", "technology", "team", "careers", "insights", "contact"][index]}`} key={label}>{label}</a>)}
         </nav>
         <div className="mitra-header-actions">
           <label className="mitra-language"><span className="sr-only">Language</span><select value={locale} onChange={(event) => changeLocale(event.target.value as Locale)}><option value="en">EN</option><option value="ne">ने</option></select><ChevronDown size={14} /></label>
-          <Link className="beos-link" href="/login">Mitra sign in <ArrowUpRight size={13} /></Link>
+          <Link className="beos-link" href="https://admin.mitrasolution.com.np/login">Mitra sign in <ArrowUpRight size={13} /></Link>
         </div>
       </header>
 
@@ -79,7 +79,7 @@ export function PublicHomePage() {
 
       <section className="mitra-contact" id="contact"><p className="mitra-kicker"><span />06 / OPEN CHANNEL</p><h2>{copy.contact}</h2><div className="mitra-actions"><a className="mitra-button mitra-button-primary" href="#contact">{copy.conversation} <ArrowUpRight size={17} /></a><a className="mitra-button mitra-button-quiet" href="#about">{copy.explore}</a></div></section>
 
-      <footer className="mitra-footer"><Link className="mitra-logo" href="/login" aria-label="Mitra sign in"><span>M</span>ITRA</Link><div className="footer-links">{copy.nav.map((label, index) => <a href={`#${["about", "engineering", "services", "projects", "technology", "team", "careers", "insights", "contact"][index]}`} key={label}>{label}</a>)}</div><div className="footer-meta"><span>EN / ने</span><Link href="/login">{copy.official}</Link></div></footer>
+      <footer className="mitra-footer"><Link className="mitra-logo" href="https://admin.mitrasolution.com.np/login" aria-label="Mitra sign in"><span>M</span>ITRA</Link><div className="footer-links">{copy.nav.map((label, index) => <a href={`#${["about", "engineering", "services", "projects", "technology", "team", "careers", "insights", "contact"][index]}`} key={label}>{label}</a>)}</div><div className="footer-meta"><span>EN / ने</span><Link href="https://admin.mitrasolution.com.np/login">{copy.official}</Link></div></footer>
 
       <button className="mitra-assistant-trigger" onClick={() => setAssistantOpen((open) => !open)} aria-expanded={assistantOpen} aria-controls="mitra-assistant">MITRA</button>
       {assistantOpen && <aside className="mitra-assistant" id="mitra-assistant" aria-label="MITRA assistant"><button className="assistant-close" onClick={() => setAssistantOpen(false)} aria-label="Close assistant"><X size={17} /></button><p className="mitra-kicker"><span />MITRA / ASSISTANT</p><h2>{copy.assistant}</h2><div>{copy.assistantOptions.map((option) => <a href="#contact" key={option} onClick={() => setAssistantOpen(false)}>{option}<ArrowUpRight size={15} /></a>)}</div></aside>}

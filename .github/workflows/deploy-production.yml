@@ -418,7 +418,9 @@ jobs:
           for attempt in $(seq 1 36); do
             if "${compose[@]}" exec --no-TTY api node -e 'fetch("http://127.0.0.1:3001/api/v1/ready").then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))' >/dev/null 2>&1 &&
               curl --fail --silent http://127.0.0.1:8081/ >/dev/null &&
-              curl --fail --silent http://127.0.0.1:8081/api/v1/health >/dev/null; then
+              curl --fail --silent http://127.0.0.1:8081/api/v1/health >/dev/null &&
+              curl --fail --silent "http://127.0.0.1:8081/api/v1/catalogue/products?page=1&limit=1" |
+                node -e 'let body = ""; process.stdin.setEncoding("utf8"); process.stdin.on("data", (chunk) => body += chunk); process.stdin.on("end", () => { try { const page = JSON.parse(body); const item = page.items?.[0]; process.exit(page.total > 0 && item?.name && item?.manufacturer && item?.mpn ? 0 : 1); } catch { process.exit(1); } });'; then
               ready=1
               break
             fi

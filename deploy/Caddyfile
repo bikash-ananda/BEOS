@@ -55,13 +55,15 @@
 	handle @admin {
 		header X-Robots-Tag "noindex, nofollow"
 
-		handle /api/* {
-			reverse_proxy api:3001
-		}
+		route {
+			handle /api/* {
+				reverse_proxy api:3001
+			}
 
-		root * /srv
-		try_files {path} {path}.html {path}/index.html /index.html
-		file_server
+			root * /srv
+			try_files {path} {path}.html {path}/index.html /index.html
+			file_server
+		}
 	}
 
 	@staffPortal path /login /dashboard* /admin* /products* /orders* /inventory* /customers* /enquiries* /quotations* /accounting* /people* /files* /projects* /communication* /work* /meetings* /tasks*

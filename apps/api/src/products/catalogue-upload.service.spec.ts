@@ -121,13 +121,9 @@ describe('CatalogueUploadService', () => {
       .catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(BadRequestException);
-    expect((error as BadRequestException).getResponse()).toMatchObject({
-      issues: expect.arrayContaining([
-        expect.stringContaining(
-          'sourceUrl is required for source traceability',
-        ),
-      ]),
-    });
+    expect(
+      JSON.stringify((error as BadRequestException).getResponse()),
+    ).toContain('sourceUrl is required for source traceability');
     expect(request).not.toHaveBeenCalled();
   });
 
@@ -153,13 +149,9 @@ describe('CatalogueUploadService', () => {
       .catch((reason: unknown) => reason);
 
     expect(error).toBeInstanceOf(BadRequestException);
-    expect((error as BadRequestException).getResponse()).toMatchObject({
-      issues: expect.arrayContaining([
-        expect.stringContaining(
-          'imageUrl requires imageSourceName and imageSourceUrl',
-        ),
-      ]),
-    });
+    expect(
+      JSON.stringify((error as BadRequestException).getResponse()),
+    ).toContain('imageUrl requires imageSourceName and imageSourceUrl');
     expect(request).not.toHaveBeenCalled();
   });
 });

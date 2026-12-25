@@ -119,8 +119,7 @@ export function isTrustedDatasheetUrl(value: string): boolean {
       !url.username &&
       !url.password &&
       TRUSTED_DATASHEET_HOSTS.some(
-        (host) =>
-          url.hostname === host || url.hostname.endsWith('.' + host),
+        (host) => url.hostname === host || url.hostname.endsWith('.' + host),
       )
     );
   } catch {

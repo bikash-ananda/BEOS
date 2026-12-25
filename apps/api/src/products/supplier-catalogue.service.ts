@@ -12,6 +12,8 @@ export type SupplierOffer = {
   mpn: string | null;
   description: string | null;
   productUrl: string | null;
+  imageUrl: string | null;
+  datasheetUrl: string | null;
   currency: string | null;
   supplierPrice: number | null;
   supplierPriceBreaks: PriceBreak[];
@@ -150,6 +152,12 @@ function offer(
   const productUrl = safeProductUrl(
     item.ProductDetailUrl ?? item.ProductUrl ?? item.productUrl,
   );
+  const imageUrl = safeProductUrl(
+    item.PhotoUrl ?? item.photoUrl ?? item.ImageUrl ?? item.imageUrl,
+  );
+  const datasheetUrl = safeProductUrl(
+    item.DatasheetUrl ?? item.DataSheetUrl ?? item.datasheetUrl,
+  );
   return {
     provider,
     supplierPartNumber,
@@ -157,6 +165,8 @@ function offer(
     mpn,
     description,
     productUrl,
+    imageUrl,
+    datasheetUrl,
     currency,
     supplierPrice: directPrice ?? priceBreaks[0]?.unitPrice ?? null,
     supplierPriceBreaks: priceBreaks,

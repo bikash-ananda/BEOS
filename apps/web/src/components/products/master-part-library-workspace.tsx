@@ -36,6 +36,22 @@ type Candidate = {
   reviewNotes: string | null;
   linkedProductId: string | null;
 };
+type SupplierOffer = {
+  provider: 'mouser' | 'digikey' | 'lcsc';
+  supplierPartNumber: string;
+  manufacturer: string | null;
+  mpn: string | null;
+  description: string | null;
+  productUrl: string | null;
+  imageUrl: string | null;
+  datasheetUrl: string | null;
+};
+type SupplierLookupResult = {
+  provider: 'mouser' | 'digikey' | 'lcsc';
+  status: 'ok' | 'not_configured' | 'unavailable';
+  retrievedAt: string;
+  offers: SupplierOffer[];
+};
 type CandidatePage = {
   items: Candidate[];
   total: number;
@@ -65,6 +81,7 @@ export default function MasterPartLibraryWorkspace() {
   const [editing, setEditing] = useState<Candidate | null>(null);
   const [specificationText, setSpecificationText] = useState('');
   const [editError, setEditError] = useState('');
+  const [supplierResults, setSupplierResults] = useState<SupplierLookupResult[]>([]);
   const [approvals, setApprovals] = useState<
     Record<string, { technical: boolean; publication: boolean }>
   >({});
@@ -257,6 +274,29 @@ export default function MasterPartLibraryWorkspace() {
         client.invalidateQueries({ queryKey: ['master-part-candidates'] }),
         client.invalidateQueries({ queryKey: ['products'] }),
       ]);
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  const supplierLookup = useMutation({
+    mutationFn: (candidate: Candidate) => {
+      const params = new URLSearchParams({
+        mpn: candidate.mpn,
+        manufacturer: candidate.manufacturer,
+        provider: 'digikey',
+      });
+      return apiFetch<SupplierLookupResult[]>(
+        `/products/supplier-offers?${params.toString()}`,
+      );
+    },
+    onSuccess: (results) => {
+      setSupplierResults(results);
+      const match = results.find((result) => result.status === 'ok');
+      if (!match?.offers.length) {
+        toast.info('No DigiKey product match returned. Check API credentials and MPN.');
+      } else {
+        toast.success(match.offers.length + ' DigiKey result(s) found. Review before applying.');
+      }
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -571,6 +611,7 @@ export default function MasterPartLibraryWorkspace() {
                               ),
                             );
                             setEditError('');
+                            setSupplierResults([]);
                           }}
                         >
                           Edit technical data
@@ -584,6 +625,46 @@ export default function MasterPartLibraryWorkspace() {
                           saveCandidate.mutate(editing);
                         }}
                       >
+                        <div className="master-part-card">
+                          <h3>Find official supplier data</h3>
+                          <p>Search DigiKey by exact manufacturer and MPN. Returned media remains unapproved until its reuse rights are reviewed.</p>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            disabled={supplierLookup.isPending}
+                            onClick={() => supplierLookup.mutate(editing)}
+                          >
+                            {supplierLookup.isPending ? 'Searching DigiKey…' : 'Search DigiKey'}
+                          </Button>
+                          {supplierResults.map((result) => (
+                            <div key={result.provider}>
+                              <p>{result.provider}: {result.status}</p>
+                              {result.offers.map((offer) => (
+                                <div key={offer.supplierPartNumber} className="master-part-meta">
+                                  <span>{offer.manufacturer ?? 'Manufacturer unknown'} · {offer.mpn ?? offer.supplierPartNumber}</span>
+                                  {offer.productUrl && <a href={offer.productUrl} target="_blank" rel="noreferrer">Source <ExternalLink size={13} /></a>}
+                                  {offer.imageUrl && <a href={offer.imageUrl} target="_blank" rel="noreferrer">Image preview <ExternalLink size={13} /></a>}
+                                  {offer.datasheetUrl && <a href={offer.datasheetUrl} target="_blank" rel="noreferrer">Datasheet <ExternalLink size={13} /></a>}
+                                  <Button
+                                    type="button"
+                                    variant="secondary"
+                                    onClick={() => setEditing({
+                                      ...editing,
+                                      description: editing.description || offer.description,
+                                      imageUrl: editing.imageUrl || offer.imageUrl,
+                                      datasheetUrl: editing.datasheetUrl || offer.datasheetUrl,
+                                      sourceProvider: 'DIGIKEY',
+                                      sourceUrl: editing.sourceUrl || offer.productUrl,
+                                      licenceStatus: editing.licenceStatus || 'UNKNOWN',
+                                    })}
+                                  >
+                                    Apply missing details
+                                  </Button>
+                                </div>
+                              ))}
+                            </div>
+                          ))}
+                        </div>
                         <label>
                           Product name
                           <input

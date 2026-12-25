@@ -201,9 +201,7 @@ function buildPendingMerge(
   if (legacySource && incoming.source_url) {
     patch.source_url = incoming.source_url;
     patch.source_provider = incoming.source_provider;
-    if (incoming.source_record_id) {
-      patch.source_record_id = incoming.source_record_id;
-    }
+    patch.source_record_id = incoming.source_record_id;
     if (incoming.datasheet_url) {
       patch.datasheet_url = incoming.datasheet_url;
     }

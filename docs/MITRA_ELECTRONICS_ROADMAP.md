@@ -891,3 +891,42 @@ Start WP-0 after this roadmap commit:
 - This section supersedes older supplier-API-first catalogue instructions.
 - The owner-approved workflow is public-source research → canonical CSV/XLSX → validation/review → bounded Supabase bulk upload → accurate public Shop display.
 - No product data was uploaded and no production system was changed by this roadmap update.
+
+### 2026-12-25 — WP-0 baseline audit completed
+
+Roadmap commit verified on `main`:
+- Roadmap reset commit: `6dc8be40d4544cb99a26af7275ddadf0cea2d313`.
+- The new Section 14 is present in the committed file.
+- No product data, production application, stock, selling prices or production configuration was changed by the roadmap commit.
+
+Fresh read-only Supabase audit (project `mitra-public-catalogue`, ref `gvtuuxbxpmzllqjoqyzh`):
+- `mitra_catalogue_candidates`: 1,073 rows; RLS enabled.
+- `mitra_catalogue_products`: 1,073 rows; RLS enabled.
+- `mitra_catalogue_products`: 1,073 published; 0 verified; 0 with image URL; 0 with unit price; 535 with datasheet URL; 0 with image licence marked APPROVED.
+- This confirms the Section 14.2 snapshot. The existing published flag must not be interpreted as verification or image permission.
+
+Code inspection at `main` commit `6dc8be40d4544cb99a26af7275ddadf0cea2d313`:
+- Existing bulk upload: `apps/api/src/products/catalogue-upload.service.ts`; CSV/XLSX, 10 MB limit, 5,000-row limit, required Manufacturer/MPN/Name/Category, optional descriptions/specifications/image/datasheet/source fields, duplicate checks and HTTPS URL validation.
+- Existing admin UI: `apps/web/src/components/products/master-part-library-workspace.tsx`; bulk upload and a CSV download link already exist. The current template is only a one-line header, so it is not yet a usable data-collection workbook.
+- Existing template: `apps/web/public/templates/mitra-catalogue-template.csv`; currently contains only `manufacturer,mpn,name,category,brand,model,description,productType,imageUrl,datasheetUrl,specifications,sourceProvider,sourceUrl,licenceStatus`.
+- Uploads enter Supabase `mitra_catalogue_candidates` as PENDING and then call the VPS candidate mirror/import service. That mirror currently scans all pending Supabase candidates in pages, not only the rows inserted by the current upload; WP-1 must assess and correct this behavior safely before large repeated imports.
+- Existing public Shop integration: `apps/api/src/products/public-catalogue-reader.ts` reads published Supabase catalogue metadata using the public anon key and merges exact manufacturer+MPN matches with BEOS operational Product records. Unmapped catalogue records are represented as not-stocked and unverified; mapped products retain BEOS operational price/stock. Images are returned only when image licence status is APPROVED.
+- Current public storefront: `apps/web/src/components/storefront/storefront.tsx`; it already has search, category and specification filters, pagination, image placeholder, product detail navigation and purchase/quote actions. The live catalogue currently has no image URLs, so no real product photos can appear yet.
+- Supplier API search UI remains present in the Master Library. It is not the approved collection workflow and must be de-emphasized or removed from the active staff workflow in a later focused change; retain reusable candidate review, image preview, source and rights controls.
+
+WP-0 exit assessment:
+- **Completed:** roadmap committed and verified; fresh database baseline captured; relevant upload, mirror/import, template, and public Shop code paths identified.
+- **Not done:** no product data has been collected or uploaded; no existing record has been changed; no production deployment occurred.
+
+### WP-1 — next approved work
+
+1. Define the canonical CSV header set and a human-usable sample/template with clear instructions and blank unknown values.
+2. Add a matching XLSX template if it can be done without introducing an unnecessary dependency; otherwise CSV remains the canonical format.
+3. Extend the upload parser and candidate schema mapping only for fields genuinely missing from the current pipeline, especially distinct image-source provenance versus general product-source URL.
+4. Ensure image rights are stored separately and consistently; only APPROVED may render an image publicly. UNKNOWN/REVIEW_REQUIRED/RESTRICTED must never be treated as approved.
+5. Make candidate mirroring incremental/idempotent so a new batch does not needlessly rescan every pending row, while preserving already reviewed VPS candidates.
+6. Remove or hide the supplier API lookup panel from the normal data-collection path; keep the manual/bulk upload, candidate review and link workflow.
+7. Add tests for template headers, blank optional fields, image-source provenance, duplicate handling, rights status and incremental mirroring.
+8. Exit only when the downloadable template, upload parser, Supabase candidate mapping and VPS review queue agree on the same documented field mapping.
+
+Do not begin WP-2/large-scale product collection or upload until WP-1 is implemented and verified.

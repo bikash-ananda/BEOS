@@ -120,9 +120,9 @@ describe('CatalogueUploadService', () => {
     const calls = request.mock.calls as unknown as Array<
       [string, RequestInit?]
     >;
-    const payload = JSON.parse(
-      calls[1]?.[1]?.body as string,
-    ) as Array<Record<string, unknown>>;
+    const payload = JSON.parse(calls[1]?.[1]?.body as string) as Array<
+      Record<string, unknown>
+    >;
     expect(payload[0]).toMatchObject({
       source_url: 'https://manufacturer.example/EX-101',
       image_url: 'https://assets.example/EX-101.png',
@@ -177,9 +177,10 @@ describe('CatalogueUploadService', () => {
     >;
     expect(calls).toHaveLength(2);
     expect(calls[1]?.[1]?.method).toBe('PATCH');
-    const patch = JSON.parse(
-      calls[1]?.[1]?.body as string,
-    ) as Record<string, unknown>;
+    const patch = JSON.parse(calls[1]?.[1]?.body as string) as Record<
+      string,
+      unknown
+    >;
     expect(patch).toMatchObject({
       name: 'Precision environmental sensor EX-100',
       description:

@@ -54,12 +54,12 @@ export class ProductImageUploadService {
     if (!detected || detected.mime !== file.mimetype) {
       throw new BadRequestException('Only valid JPEG, PNG and WebP images are accepted');
     }
-    const name = sourceName.trim();
+    const name = typeof sourceName === 'string' ? sourceName.trim() : '';
     if (name.length < 2 || name.length > 180) {
       throw new BadRequestException('Image source name is required');
     }
     let source: URL;
-    try { source = new URL(sourceUrl); } catch {
+    try { source = new URL(typeof sourceUrl === 'string' ? sourceUrl : ''); } catch {
       throw new BadRequestException('A valid image source page URL is required');
     }
     if (source.protocol !== 'https:') {

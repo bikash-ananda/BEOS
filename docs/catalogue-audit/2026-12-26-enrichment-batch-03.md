@@ -18,7 +18,7 @@
 ## Official source references
 
 - LM358N / LM358AN: [ON Semiconductor datasheet](https://www.onsemi.com/pdf/datasheet/lm358a-d.pdf). Ordering information lists both exact variants as 8-DIP, 0–70 °C; separate electrical tables specify their different offset performance.
-- 2N3904BU: [ON Semiconductor product page](https://www.onsemi.com/products/discrete-power-modules/general-purpose-and-low-vcesat-transistors/2n3904t). Exact BU orderable part and package/electrical parametrics are listed.
+- 2N3904BU: [ON Semiconductor product page](https://www.onsemi.com/products/discrete-power-modules/general-purpose-and-low-vcesat-transistors/2n3904t), [official datasheet](https://www.onsemi.com/download/data-sheet/pdf/pzt3904-d.pdf). Exact BU order code and TO-92 package are listed in the datasheet; the TO-92 dissipation limit is 625 mW.
 - 2N3906BU: [ON Semiconductor datasheet](https://www.onsemi.com/download/data-sheet/pdf/pzt3906-d.pdf). Exact BU code and TO-92 3L package are listed alongside the shared series electrical limits.
 - IRF540NPBF: [Infineon product page](https://www.infineon.com/part/IRF540N), [official datasheet](https://www.infineon.com/assets/row/public/documents/24/49/infineon-irf540npbf-datasheet-en.pdf).
 - ESP32-WROOM-32: [Espressif official datasheet](https://documentation.espressif.com/esp32_wroom-32_datasheet_en.pdf). The document explicitly marks this module NRND.

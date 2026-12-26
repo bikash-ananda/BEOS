@@ -19,7 +19,7 @@ on:
         type: boolean
 
 concurrency:
-  group: mitra-beos-production
+  group: mitra-beos-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: false
 
 jobs:

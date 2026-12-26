@@ -119,4 +119,29 @@ describe('ProductImageUploadService', () => {
       ),
     ).rejects.toThrow('Image source name is required');
   });
+  it('rejects a missing candidate without attempting a storage upload', async () => {
+    const prisma = {
+      masterPartCandidate: {
+        findUnique: jest.fn().mockResolvedValue(null),
+        update: jest.fn(),
+      },
+    } as unknown as PrismaService;
+    const storage = jest.spyOn(global, 'fetch');
+    const service = new ProductImageUploadService(
+      prisma,
+      { record: jest.fn() } as unknown as AuditService,
+    );
+
+    await expect(
+      service.upload(
+        user,
+        'missing-candidate',
+        { buffer: png, mimetype: 'image/png', size: png.length },
+        'Manufacturer',
+        'https://manufacturer.example/products/part',
+      ),
+    ).rejects.toThrow('Master part candidate not found');
+    expect(storage).not.toHaveBeenCalled();
+  });
+
 });

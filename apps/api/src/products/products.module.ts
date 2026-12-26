@@ -12,6 +12,7 @@ import { SupplierCatalogueService } from './supplier-catalogue.service';
 import { SupabaseCandidateImportService } from './supabase-candidate-import.service';
 import { CatalogueUploadService } from './catalogue-upload.service';
 import { CatalogueEnrichmentService } from './catalogue-enrichment.service';
+import { ProductImageUploadService } from './product-image-upload.service';
 
 @Module({
   imports: [AuditModule, FilesModule],
@@ -29,6 +30,7 @@ import { CatalogueEnrichmentService } from './catalogue-enrichment.service';
     SupabaseCandidateImportService,
     CatalogueUploadService,
     CatalogueEnrichmentService,
+    ProductImageUploadService,
   ],
   exports: [ProductsService, ProductDocumentsService],
 })

@@ -134,7 +134,7 @@ export class UpsertMasterPartCandidateDto {
 
   @IsOptional()
   @IsIn(['UNKNOWN', 'REVIEW_REQUIRED', 'LINK_ONLY', 'APPROVED', 'RESTRICTED'])
-  licenceStatus?: 'UNKNOWN' | 'LINK_ONLY' | 'APPROVED' | 'RESTRICTED';
+  licenceStatus?: 'UNKNOWN' | 'REVIEW_REQUIRED' | 'LINK_ONLY' | 'APPROVED' | 'RESTRICTED';
 }
 
 export class ReviewMasterPartCandidateDto {

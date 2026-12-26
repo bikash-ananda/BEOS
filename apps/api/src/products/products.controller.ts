@@ -14,6 +14,7 @@ import type { Request } from 'express';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CatalogueUploadService } from './catalogue-upload.service';
 import { CatalogueEnrichmentService } from './catalogue-enrichment.service';
+import { ProductImageUploadService } from './product-image-upload.service';
 import type { AuthenticatedUser } from '../auth/auth-user';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
 import { RequirePermissions } from '../auth/decorators/permissions.decorator';
@@ -49,6 +50,7 @@ export class ProductsController {
     private readonly candidateImport?: SupabaseCandidateImportService,
     private readonly catalogueUpload?: CatalogueUploadService,
     private readonly catalogueEnrichment?: CatalogueEnrichmentService,
+    private readonly productImages?: ProductImageUploadService,
   ) {}
 
   @Get()
@@ -101,6 +103,24 @@ export class ProductsController {
     @Req() request: Request,
   ) {
     return this.catalogueUpload?.upload(user, file, request.ip);
+  }
+
+  @Post('master-library/:candidateId/image')
+  @RequirePermissions(PERMISSION_KEYS.productsManage)
+  @UseInterceptors(
+    FileInterceptor('file', { limits: { fileSize: 5 * 1024 * 1024, files: 1 } }),
+  )
+  uploadMasterPartImage(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('candidateId') candidateId: string,
+    @UploadedFile() file: { buffer: Buffer; mimetype: string; size: number } | undefined,
+    @Body('sourceName') sourceName: string,
+    @Body('sourceUrl') sourceUrl: string,
+    @Req() request: Request,
+  ) {
+    return this.productImages?.upload(
+      user, candidateId, file, sourceName, sourceUrl, request.ip,
+    );
   }
 
   @Post('master-library/enrich-datasheets')

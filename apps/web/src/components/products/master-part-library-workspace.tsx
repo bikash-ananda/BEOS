@@ -65,6 +65,7 @@ export default function MasterPartLibraryWorkspace() {
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
   const [editing, setEditing] = useState<Candidate | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
   const [specificationText, setSpecificationText] = useState('');
   const [editError, setEditError] = useState('');
   const [approvals, setApprovals] = useState<
@@ -290,6 +291,29 @@ export default function MasterPartLibraryWorkspace() {
         client.invalidateQueries({ queryKey: ['master-part-candidates'] }),
         client.invalidateQueries({ queryKey: ['products'] }),
       ]);
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  const uploadCandidateImage = useMutation({
+    mutationFn: async () => {
+      if (!editing || !imageFile) throw new Error('Choose a product image first');
+      if (!editing.imageSourceName?.trim() || !editing.imageSourceUrl?.trim()) {
+        throw new Error('Enter the image source name and source page URL first');
+      }
+      const body = new FormData();
+      body.append('file', imageFile);
+      body.append('sourceName', editing.imageSourceName);
+      body.append('sourceUrl', editing.imageSourceUrl);
+      return apiFetch(`/products/master-library/${editing.id}/image`, {
+        method: 'POST',
+        body,
+      });
+    },
+    onSuccess: async () => {
+      setImageFile(null);
+      toast.success('Image uploaded; rights status set to review required');
+      await client.invalidateQueries({ queryKey: ['master-part-candidates'] });
     },
     onError: (error: Error) => toast.error(error.message),
   });
@@ -608,6 +632,7 @@ export default function MasterPartLibraryWorkspace() {
                           variant="secondary"
                           onClick={() => {
                             setEditing(candidate);
+                            setImageFile(null);
                             setSpecificationText(
                               JSON.stringify(
                                 candidate.specifications ?? {},
@@ -677,6 +702,25 @@ export default function MasterPartLibraryWorkspace() {
                             }
                           />
                         </label>
+                        <label>
+                          Upload product image (JPEG, PNG or WebP; max 5 MB)
+                          <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            onChange={(event) => setImageFile(event.target.files?.[0] ?? null)}
+                          />
+                        </label>
+                        <Button
+                          type="button"
+                          variant="secondary"
+                          disabled={!imageFile || uploadCandidateImage.isPending || !editing.imageSourceName?.trim() || !editing.imageSourceUrl?.trim()}
+                          onClick={() => uploadCandidateImage.mutate()}
+                        >
+                          {uploadCandidateImage.isPending ? 'Uploading image…' : 'Upload image to Supabase'}
+                        </Button>
+                        <p className="muted-copy">
+                          Uploaded images stay unpublished until image reuse rights are reviewed and approved.
+                        </p>
                         <label>
                           Image source name
                           <input

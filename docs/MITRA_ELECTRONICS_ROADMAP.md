@@ -1056,3 +1056,14 @@ WP-3 status: **blocked on safe pending-candidate merge and approved production s
 - Batch 03 correction: the exact 2N3904BU manufacturer datasheet is now linked; TO-92 package power dissipation is recorded as 625 mW, not the higher family-page figure. No image rights or sale data are asserted.
 - CI #522 is validating the formatting fix; #527 was queued for the batch-03 evidence updates. This migration commit will be validated by the newest workflow run. No production Supabase migration has been applied.
 - **Next:** confirm latest complete CI; only then request/obtain explicit approval before applying the additive schema and rights-normalization migrations to production. Upload and publication remain separate gated steps.
+
+
+### 2026-12-26 — Manufacturer-source enrichment batch 04 prepared; production gates unchanged
+
+- Added three exact-MPN research records matched to existing PENDING candidates: Analog Devices AD8302ARUZ; Semtech SX1276IMLTRT; Microchip ATWINC1500-MR210PB.
+- AD8302ARUZ is the exact 14-lead TSSOP RU-14 orderable variant; ADI marks the AD8302 family recommended for new designs. No distributor price/stock is imported.
+- SX1276IMLTRT is explicitly listed by Semtech as the QFN-28 order code. The official product page confirms LoRa/FSK-family features and the order code. Its existing candidate datasheet URL appears to be an errata document, not the full datasheet; do not present it as the datasheet until replaced with the exact official PDF.
+- ATWINC1500-MR210PB is a 28-pin certified Wi-Fi module with 4 Mb flash and PCB antenna. Microchip labels ATWINC1500 a legacy device with limited support while separately showing status In Production; preserve both facts rather than calling it NRND or discontinued.
+- No image URLs, image permissions, supplier offers, prices, stock, verification, or publication approvals were added. This is a repository research/import draft only.
+- CI #528 passed on `e5648de`. Production Supabase migration inventory still shows only the four earlier migrations; the two candidate image-provenance/rights migrations remain unapplied. Production data and deployment were not changed.
+- **Next:** continue exact-MPN batches and resolve the SX1276 datasheet URL; before the first production upload, obtain explicit approval for the two ordered additive migrations, then run post-migration schema/count checks. Upload, candidate review, product publication, and image-rights approval remain separate gates.

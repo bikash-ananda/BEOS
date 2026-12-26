@@ -104,16 +104,27 @@ export class ProductImageUploadService {
     }
 
     const imageUrl = `${base}/storage/v1/object/public/${BUCKET}/${objectPath.split('/').map(encodeURIComponent).join('/')}`;
-    const updated = await this.prisma.masterPartCandidate.update({
-      where: { id: candidateId },
-      data: {
-        imageUrl,
-        imageSourceName: name,
-        imageSourceUrl: source.toString(),
-        licenceStatus: 'REVIEW_REQUIRED',
-      },
-      select: { id: true, imageUrl: true, imageSourceName: true, imageSourceUrl: true, licenceStatus: true },
-    });
+    let updated;
+    try {
+      updated = await this.prisma.masterPartCandidate.update({
+        where: { id: candidateId },
+        data: {
+          imageUrl,
+          imageSourceName: name,
+          imageSourceUrl: source.toString(),
+          licenceStatus: 'REVIEW_REQUIRED',
+        },
+        select: { id: true, imageUrl: true, imageSourceName: true, imageSourceUrl: true, licenceStatus: true },
+      });
+    } catch (error) {
+      // Avoid leaving an unreferenced public object when the metadata write fails.
+      await fetch(endpoint, {
+        method: 'DELETE',
+        headers: { apikey: key, authorization: `Bearer ${key}` },
+        signal: AbortSignal.timeout(10_000),
+      }).catch(() => undefined);
+      throw error;
+    }
     await this.audit.record({
       action: 'product.master_part_image_uploaded',
       entityType: 'MasterPartCandidate',
